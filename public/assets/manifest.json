@@ -1,0 +1,270 @@
+{
+  "landmarks": {
+    "gwangalli": {
+      "png": "/assets/landmarks/gwangalli.png",
+      "webp": "/assets/landmarks/gwangalli.webp"
+    },
+    "haeundae": {
+      "png": "/assets/landmarks/haeundae.png",
+      "webp": "/assets/landmarks/haeundae.webp"
+    },
+    "gijang": {
+      "png": "/assets/landmarks/gijang.png",
+      "webp": "/assets/landmarks/gijang.webp"
+    },
+    "station": {
+      "webp": "/assets/landmarks/station.webp"
+    },
+    "nampo": {
+      "webp": "/assets/landmarks/nampo.webp"
+    },
+    "seomyeon": {
+      "webp": "/assets/landmarks/seomyeon.webp"
+    },
+    "gamcheon": {
+      "png": "/assets/landmarks/gamcheon.png",
+      "webp": "/assets/landmarks/gamcheon.webp"
+    },
+    "dadaepo": {
+      "webp": "/assets/landmarks/dadaepo.webp"
+    },
+    "gijangmarket": {
+      "webp": "/assets/landmarks/gijangmarket.webp"
+    },
+    "songjeong": {
+      "webp": "/assets/landmarks/songjeong.webp"
+    },
+    "jagalchi": {
+      "webp": "/assets/landmarks/jagalchi.webp"
+    },
+    "gukje": {
+      "webp": "/assets/landmarks/gukje.webp"
+    },
+    "bupyeong": {
+      "webp": "/assets/landmarks/bupyeong.webp"
+    },
+    "asiad": {
+      "webp": "/assets/landmarks/asiad.webp"
+    },
+    "citizens": {
+      "webp": "/assets/landmarks/citizens.webp"
+    },
+    "huinnyeoul": {
+      "webp": "/assets/landmarks/huinnyeoul.webp"
+    },
+    "taejongdae": {
+      "webp": "/assets/landmarks/taejongdae.webp"
+    },
+    "maritime": {
+      "webp": "/assets/landmarks/maritime.webp"
+    },
+    "ahopsan": {
+      "webp": "/assets/landmarks/ahopsan.webp"
+    },
+    "orangdae": {
+      "webp": "/assets/landmarks/orangdae.webp"
+    },
+    "bosubooks": {
+      "webp": "/assets/landmarks/bosubooks.webp"
+    },
+    "yongdusan": {
+      "png": "/assets/landmarks/yongdusan.png",
+      "webp": "/assets/landmarks/yongdusan.webp"
+    },
+    "dongnaefort": {
+      "webp": "/assets/landmarks/dongnaefort.webp"
+    },
+    "sajik": {
+      "webp": "/assets/landmarks/sajik.webp"
+    },
+    "songdo": {
+      "webp": "/assets/landmarks/songdo.webp"
+    },
+    "songdobridge": {
+      "webp": "/assets/landmarks/songdobridge.webp"
+    },
+    "oryukdo": {
+      "webp": "/assets/landmarks/oryukdo.webp"
+    },
+    "busanmuseum": {
+      "webp": "/assets/landmarks/busanmuseum.webp"
+    },
+    "bexco": {
+      "webp": "/assets/landmarks/bexco.webp"
+    },
+    "cinemacenter": {
+      "webp": "/assets/landmarks/cinemacenter.webp"
+    },
+    "f1963": {
+      "webp": "/assets/landmarks/f1963.webp"
+    },
+    "jangnim": {
+      "webp": "/assets/landmarks/jangnim.webp"
+    },
+    "beomeosa": {
+      "webp": "/assets/landmarks/beomeosa.webp"
+    },
+    "hoedong": {
+      "webp": "/assets/landmarks/hoedong.webp"
+    },
+    "hwamyeongarb": {
+      "webp": "/assets/landmarks/hwamyeongarb.webp"
+    },
+    "hwamyeongpark": {
+      "webp": "/assets/landmarks/hwamyeongpark.webp"
+    },
+    "samnak": {
+      "webp": "/assets/landmarks/samnak.webp"
+    },
+    "daejeo": {
+      "webp": "/assets/landmarks/daejeo.webp"
+    },
+    "maekdo": {
+      "webp": "/assets/landmarks/maekdo.webp"
+    },
+    "sujeonghouse": {
+      "webp": "/assets/landmarks/sujeonghouse.webp"
+    },
+    "oldsongjeong": {
+      "webp": "/assets/landmarks/oldsongjeong.webp"
+    },
+    "dalmaji": {
+      "webp": "/assets/landmarks/dalmaji.webp"
+    },
+    "ananticove": {
+      "png": "/assets/landmarks/ananticove.png",
+      "webp": "/assets/landmarks/ananticove.webp"
+    },
+    "paradisebusan": {
+      "png": "/assets/landmarks/paradisebusan.png",
+      "webp": "/assets/landmarks/paradisebusan.webp"
+    },
+    "parkhyattbusan": {
+      "png": "/assets/landmarks/parkhyattbusan.png",
+      "webp": "/assets/landmarks/parkhyattbusan.webp"
+    }
+  },
+  "photos": {
+    "artists/busanblues.jpg": "/assets/photos/artists/busanblues.jpg",
+    "places/station.jpg": "/assets/photos/places/station.jpg",
+    "places/gwangalli.jpg": "/assets/photos/places/gwangalli.jpg",
+    "gallery/gwangalli/01.webp": "/assets/photos/gallery/gwangalli/01.webp",
+    "gallery/gwangalli/02.webp": "/assets/photos/gallery/gwangalli/02.webp",
+    "places/haeundae.jpg": "/assets/photos/places/haeundae.jpg",
+    "gallery/haeundae/01.webp": "/assets/photos/gallery/haeundae/01.webp",
+    "gallery/haeundae/02.webp": "/assets/photos/gallery/haeundae/02.webp",
+    "places/gijang.jpg": "/assets/photos/places/gijang.jpg",
+    "gallery/gijang/01.webp": "/assets/photos/gallery/gijang/01.webp",
+    "gallery/gijang/02.webp": "/assets/photos/gallery/gijang/02.webp",
+    "places/nampo.jpg": "/assets/photos/places/nampo.jpg",
+    "places/seomyeon.jpg": "/assets/photos/places/seomyeon.jpg",
+    "places/gamcheon.jpg": "/assets/photos/places/gamcheon.jpg",
+    "gallery/gamcheon/01.webp": "/assets/photos/gallery/gamcheon/01.webp",
+    "gallery/gamcheon/02.webp": "/assets/photos/gallery/gamcheon/02.webp",
+    "places/dadaepo.jpg": "/assets/photos/places/dadaepo.jpg",
+    "places/gijangmarket.jpg": "/assets/photos/places/gijangmarket.jpg",
+    "places/songjeong.jpg": "/assets/photos/places/songjeong.jpg",
+    "places/jagalchi.jpg": "/assets/photos/places/jagalchi.jpg",
+    "places/gukje.jpg": "/assets/photos/places/gukje.jpg",
+    "places/bupyeong.jpg": "/assets/photos/places/bupyeong.jpg",
+    "places/asiad.jpg": "/assets/photos/places/asiad.jpg",
+    "places/citizens.jpg": "/assets/photos/places/citizens.jpg",
+    "places/huinnyeoul.webp": "/assets/photos/places/huinnyeoul.webp",
+    "places/taejongdae.webp": "/assets/photos/places/taejongdae.webp",
+    "places/maritime.webp": "/assets/photos/places/maritime.webp",
+    "places/ahopsan.webp": "/assets/photos/places/ahopsan.webp",
+    "places/orangdae.webp": "/assets/photos/places/orangdae.webp",
+    "places/bosubooks.webp": "/assets/photos/places/bosubooks.webp",
+    "places/yongdusan.webp": "/assets/photos/places/yongdusan.webp",
+    "gallery/yongdusan/01.webp": "/assets/photos/gallery/yongdusan/01.webp",
+    "gallery/yongdusan/02.webp": "/assets/photos/gallery/yongdusan/02.webp",
+    "places/dongnaefort.webp": "/assets/photos/places/dongnaefort.webp",
+    "places/sajik.webp": "/assets/photos/places/sajik.webp",
+    "places/songdo.webp": "/assets/photos/places/songdo.webp",
+    "places/songdobridge.webp": "/assets/photos/places/songdobridge.webp",
+    "places/oryukdo.webp": "/assets/photos/places/oryukdo.webp",
+    "places/busanmuseum.webp": "/assets/photos/places/busanmuseum.webp",
+    "places/bexco.webp": "/assets/photos/places/bexco.webp",
+    "places/cinemacenter.webp": "/assets/photos/places/cinemacenter.webp",
+    "places/f1963.webp": "/assets/photos/places/f1963.webp",
+    "places/jangnim.webp": "/assets/photos/places/jangnim.webp",
+    "places/beomeosa.webp": "/assets/photos/places/beomeosa.webp",
+    "places/hoedong.webp": "/assets/photos/places/hoedong.webp",
+    "places/hwamyeongarb.webp": "/assets/photos/places/hwamyeongarb.webp",
+    "places/hwamyeongpark.webp": "/assets/photos/places/hwamyeongpark.webp",
+    "places/samnak.webp": "/assets/photos/places/samnak.webp",
+    "places/daejeo.webp": "/assets/photos/places/daejeo.webp",
+    "places/maekdo.webp": "/assets/photos/places/maekdo.webp",
+    "places/sujeonghouse.webp": "/assets/photos/places/sujeonghouse.webp",
+    "places/oldsongjeong.webp": "/assets/photos/places/oldsongjeong.webp",
+    "places/dalmaji.webp": "/assets/photos/places/dalmaji.webp",
+    "shops/vb-174.jpg": "/assets/photos/shops/vb-174.jpg",
+    "shops/vb-1441.jpg": "/assets/photos/shops/vb-1441.jpg",
+    "shops/vb-146.jpg": "/assets/photos/shops/vb-146.jpg",
+    "shops/vb-1460.jpg": "/assets/photos/shops/vb-1460.jpg",
+    "shops/vb-942.jpg": "/assets/photos/shops/vb-942.jpg",
+    "shops/vb-959.jpg": "/assets/photos/shops/vb-959.jpg",
+    "shops/vb-1527.jpg": "/assets/photos/shops/vb-1527.jpg",
+    "shops/vb-1467.jpg": "/assets/photos/shops/vb-1467.jpg",
+    "shops/vb-1450.jpg": "/assets/photos/shops/vb-1450.jpg",
+    "shops/vb-246.jpg": "/assets/photos/shops/vb-246.jpg",
+    "shops/vb-1118.jpg": "/assets/photos/shops/vb-1118.jpg",
+    "shops/vb-1524.jpg": "/assets/photos/shops/vb-1524.jpg",
+    "shops/vb-1447.jpg": "/assets/photos/shops/vb-1447.jpg",
+    "shops/vb-92.jpg": "/assets/photos/shops/vb-92.jpg",
+    "shops/vb-926.jpg": "/assets/photos/shops/vb-926.jpg",
+    "shops/vb-95.jpg": "/assets/photos/shops/vb-95.jpg",
+    "shops/vb-1445.jpg": "/assets/photos/shops/vb-1445.jpg",
+    "shops/vb-1135.jpg": "/assets/photos/shops/vb-1135.jpg",
+    "shops/vb-127.jpg": "/assets/photos/shops/vb-127.jpg",
+    "shops/vb-1506.jpg": "/assets/photos/shops/vb-1506.jpg",
+    "shops/vb-1278.jpg": "/assets/photos/shops/vb-1278.jpg",
+    "shops/vb-138.jpg": "/assets/photos/shops/vb-138.jpg",
+    "shops/vb-70.jpg": "/assets/photos/shops/vb-70.jpg",
+    "shops/vb-1463.jpg": "/assets/photos/shops/vb-1463.jpg",
+    "shops/vb-167.jpg": "/assets/photos/shops/vb-167.jpg",
+    "shops/vb-158.jpg": "/assets/photos/shops/vb-158.jpg",
+    "shops/vb-960.jpg": "/assets/photos/shops/vb-960.jpg",
+    "shops/vb-198.jpg": "/assets/photos/shops/vb-198.jpg",
+    "shops/vb-204.jpg": "/assets/photos/shops/vb-204.jpg",
+    "shops/vb-1459.jpg": "/assets/photos/shops/vb-1459.jpg",
+    "shops/vb-1520.jpg": "/assets/photos/shops/vb-1520.jpg",
+    "shops/vb-1462.jpg": "/assets/photos/shops/vb-1462.jpg",
+    "events/festival.jpg": "/assets/photos/events/festival.jpg",
+    "artists/newjeanscode.webp": "/assets/photos/artists/newjeanscode.webp",
+    "artists/jimin-vlog.jpg": "/assets/photos/artists/jimin-vlog.jpg",
+    "artists/iuthroughnight.webp": "/assets/photos/artists/iuthroughnight.webp",
+    "artists/skzbusan.webp": "/assets/photos/artists/skzbusan.webp",
+    "artists/eunjisky.webp": "/assets/photos/artists/eunjisky.webp",
+    "artists/blackpink.jpg": "/assets/photos/artists/blackpink.jpg",
+    "hotels/ananticove.webp": "/assets/photos/hotels/ananticove.webp",
+    "hotels/paradisebusan.webp": "/assets/photos/hotels/paradisebusan.webp",
+    "hotels/parkhyattbusan.webp": "/assets/photos/hotels/parkhyattbusan.webp",
+    "gallery/gamcheon/03.webp": "/assets/photos/gallery/gamcheon/03.webp"
+  },
+  "brand": {
+    "logo": "/assets/brand/logo.png",
+    "logo-black": "/assets/brand/logo-black.png",
+    "symbol": "/assets/brand/symbol.png"
+  },
+  "fonts": {
+    "400": "/assets/fonts/Pretendard-400.ttf",
+    "500": "/assets/fonts/Pretendard-500.ttf",
+    "600": "/assets/fonts/Pretendard-600.ttf",
+    "700": "/assets/fonts/Pretendard-700.ttf"
+  },
+  "source": "Existing user-provided ONLY BUSAN wireframe assets and user-selected Buust 05 LIFT brand files, tagline removed.",
+  "webFonts": [
+    "assets/fonts/Pretendard-500.woff2",
+    "assets/fonts/Pretendard-400.woff2",
+    "assets/fonts/Pretendard-600.woff2",
+    "assets/fonts/Pretendard-700.woff2"
+  ],
+  "activeBrand": {
+    "concept": "05 LIFT",
+    "wordmark": "/assets/brand/logo-lift.png",
+    "monochrome": "/assets/brand/logo-lift-black.png",
+    "symbol": "/assets/brand/symbol-lift.png",
+    "tagline": null
+  }
+}

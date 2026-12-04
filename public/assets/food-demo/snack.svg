@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="440" viewBox="0 0 640 440" fill="none">
+  <defs>
+    <linearGradient id="background" x1="68" y1="30" x2="557" y2="430" gradientUnits="userSpaceOnUse"><stop stop-color="#FCFAFF"/><stop offset=".58" stop-color="#F1F0FA"/><stop offset="1" stop-color="#EAF7FC"/></linearGradient>
+    <radialGradient id="pink"><stop stop-color="#F4A6D2" stop-opacity=".43"/><stop offset="1" stop-color="#F4A6D2" stop-opacity="0"/></radialGradient>
+    <radialGradient id="blue"><stop stop-color="#7FE5EF" stop-opacity=".47"/><stop offset="1" stop-color="#7FE5EF" stop-opacity="0"/></radialGradient>
+    <linearGradient id="tray" x1="108" y1="93" x2="523" y2="363" gradientUnits="userSpaceOnUse"><stop stop-color="white" stop-opacity=".88"/><stop offset=".45" stop-color="white" stop-opacity=".29"/><stop offset="1" stop-color="#F3FFFF" stop-opacity=".64"/></linearGradient>
+    <linearGradient id="edge" x1="95" y1="80" x2="548" y2="376" gradientUnits="userSpaceOnUse"><stop stop-color="white"/><stop offset=".42" stop-color="white" stop-opacity=".28"/><stop offset=".76" stop-color="#C7C2ED" stop-opacity=".65"/><stop offset="1" stop-color="white"/></linearGradient>
+    <linearGradient id="bowl" x1="282" y1="224" x2="312" y2="319" gradientUnits="userSpaceOnUse"><stop stop-color="#FFFFFE"/><stop offset=".45" stop-color="#F4F1F3"/><stop offset=".75" stop-color="#D7D3E2"/><stop offset="1" stop-color="#BEBECF"/></linearGradient>
+    <linearGradient id="rim" x1="303" y1="157" x2="303" y2="267" gradientUnits="userSpaceOnUse"><stop stop-color="#FDFDFD"/><stop offset=".35" stop-color="#E7E1E7"/><stop offset="1" stop-color="white"/></linearGradient>
+    <radialGradient id="sauce" cx=".48" cy=".35" r=".75"><stop stop-color="#EF762C"/><stop offset=".43" stop-color="#D64D1D"/><stop offset=".8" stop-color="#B82F14"/><stop offset="1" stop-color="#7F2715"/></radialGradient>
+    <linearGradient id="cake" x1="0" y1="0" x2="0" y2="24" gradientUnits="userSpaceOnUse"><stop stop-color="#FFAD56"/><stop offset=".16" stop-color="#FA8135"/><stop offset=".42" stop-color="#ED5C20"/><stop offset=".81" stop-color="#CB3C13"/><stop offset="1" stop-color="#983018"/></linearGradient>
+    <linearGradient id="cakeEnd" x1="2" y1="2" x2="12" y2="23" gradientUnits="userSpaceOnUse"><stop stop-color="#FCA25C"/><stop offset=".42" stop-color="#F77C32"/><stop offset="1" stop-color="#CF4A1A"/></linearGradient>
+    <linearGradient id="dumpling" x1="442" y1="236" x2="468" y2="301" gradientUnits="userSpaceOnUse"><stop stop-color="#F8DD92"/><stop offset=".34" stop-color="#EEC06A"/><stop offset=".75" stop-color="#C88737"/><stop offset="1" stop-color="#A15D28"/></linearGradient>
+    <linearGradient id="dumplingTop" x1="444" y1="236" x2="452" y2="278" gradientUnits="userSpaceOnUse"><stop stop-color="#FDE6A3"/><stop offset="1" stop-color="#DA9A44"/></linearGradient>
+    <linearGradient id="plate" x1="447" y1="267" x2="455" y2="320" gradientUnits="userSpaceOnUse"><stop stop-color="white"/><stop offset="1" stop-color="#D6D6E4"/></linearGradient>
+    <filter id="trayShadow" x="30" y="40" width="580" height="390" filterUnits="userSpaceOnUse"><feDropShadow dx="0" dy="15" stdDeviation="16" flood-color="#9E97C0" flood-opacity=".13"/></filter>
+    <filter id="blur"><feGaussianBlur stdDeviation="10"/></filter>
+    <filter id="foodShadow" x="110" y="100" width="430" height="260" filterUnits="userSpaceOnUse"><feDropShadow dx="0" dy="10" stdDeviation="7" flood-color="#713B42" flood-opacity=".17"/></filter>
+    <g id="riceCake">
+      <rect x="0" y="0" width="75" height="25" rx="12.5" fill="url(#cake)" stroke="#B63B16" stroke-width=".7"/>
+      <ellipse cx="10" cy="12.5" rx="8.6" ry="11.3" fill="url(#cakeEnd)"/>
+      <path d="M20 5C31 3 53 3 64 6" stroke="#FFC47B" stroke-opacity=".64" stroke-width="2.1" stroke-linecap="round"/>
+      <path d="M25 21L60 21" stroke="#AF3015" stroke-opacity=".4" stroke-width="1.3" stroke-linecap="round"/>
+      <ellipse cx="8" cy="9" rx="3" ry="5" fill="#FFBD75" fill-opacity=".47"/>
+    </g>
+  </defs>
+  <rect width="640" height="440" fill="url(#background)"/>
+  <ellipse cx="137" cy="96" rx="204" ry="175" fill="url(#pink)"/>
+  <ellipse cx="529" cy="355" rx="236" ry="183" fill="url(#blue)"/>
+  <ellipse cx="319" cy="231" rx="274" ry="150" transform="rotate(-12 319 231)" stroke="white" stroke-opacity=".7" stroke-width="1.2"/>
+  <rect x="89" y="78" width="462" height="300" rx="51" fill="url(#tray)" stroke="url(#edge)" stroke-width="2" filter="url(#trayShadow)"/>
+  <rect x="97" y="86" width="446" height="284" rx="44" stroke="white" stroke-opacity=".5"/>
+  <path d="M119 113C125 101 135 96 152 96H257" stroke="white" stroke-opacity=".91" stroke-width="3" stroke-linecap="round"/>
+  <path d="M527 286V325C527 344 514 355 495 355H439" stroke="white" stroke-opacity=".65" stroke-width="2" stroke-linecap="round"/>
+  <ellipse cx="322" cy="318" rx="172" ry="19" fill="#B397A1" opacity=".18" filter="url(#blur)"/>
+  <g filter="url(#foodShadow)">
+    <ellipse cx="446" cy="299" rx="74" ry="25" fill="#CBCAD9"/>
+    <ellipse cx="446" cy="295" rx="74" ry="25" fill="url(#plate)" stroke="white" stroke-width="1.5"/>
+    <ellipse cx="446" cy="293" rx="58" ry="17" fill="#F6F2F0" stroke="#E3DDE5"/>
+    <g transform="translate(4 -10) rotate(17 449 270)">
+      <path d="M406 280C410 259 422 242 439 239C458 236 479 249 486 274C480 288 455 295 431 289C420 287 412 284 406 280Z" fill="url(#dumpling)" stroke="#B77C33"/>
+      <path d="M407 279C413 261 425 246 439 243C454 241 475 254 483 274C459 264 433 268 407 279Z" fill="url(#dumplingTop)"/>
+      <path d="M416 266L426 275L424 253L438 270L437 245L450 269L451 247L461 270L465 255L471 272" stroke="#B77B2F" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M419 263L423 267M432 250L437 258M445 247L449 255M458 251L460 259M472 262L474 268" stroke="#FFF0B1" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M415 281C433 289 464 288 478 279" stroke="#E8B463" stroke-width="2" stroke-linecap="round"/>
+    </g>
+    <g transform="translate(-6 13) rotate(-15 449 270)">
+      <path d="M412 277C420 252 433 240 450 242C468 244 482 259 485 279C466 292 436 293 414 284C410 282 410 280 412 277Z" fill="url(#dumpling)" stroke="#B77C33"/>
+      <path d="M413 276C424 253 436 244 450 245C463 247 478 260 482 276C458 269 435 271 413 276Z" fill="url(#dumplingTop)"/>
+      <path d="M421 263L429 274L431 251L441 271L444 246L453 271L457 250L463 272L470 258L473 274" stroke="#B77B2F" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M426 258L429 263M440 248L441 256M452 248L454 257M466 257L466 263" stroke="#FFF0B1" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M422 281C439 287 463 285 476 280" stroke="#F3C778" stroke-width="1.8" stroke-linecap="round"/>
+    </g>
+    <ellipse cx="289" cy="304" rx="75" ry="13" fill="#D6D2DF"/>
+    <path d="M151 215C159 271 208 309 290 311C373 309 421 272 429 215H151Z" fill="url(#bowl)" stroke="#E5DFE6" stroke-width="1.5"/>
+    <path d="M168 247C181 274 223 297 284 300" stroke="white" stroke-opacity=".84" stroke-width="4" stroke-linecap="round"/>
+    <ellipse cx="290" cy="212" rx="140" ry="57" fill="url(#rim)" stroke="white" stroke-width="2"/>
+    <ellipse cx="290" cy="211" rx="126" ry="45" fill="url(#sauce)" stroke="#D9A38C" stroke-width="1.2"/>
+    <path d="M172 210C178 188 217 177 259 175" stroke="#ED9971" stroke-opacity=".55" stroke-width="2" stroke-linecap="round"/>
+    <use href="#riceCake" transform="translate(205 179) rotate(-17)"/>
+    <use href="#riceCake" transform="translate(291 169) rotate(16)"/>
+    <use href="#riceCake" transform="translate(336 187) rotate(24) scale(.91)"/>
+    <use href="#riceCake" transform="translate(175 211) rotate(-31) scale(.92)"/>
+    <use href="#riceCake" transform="translate(218 210) rotate(18)"/>
+    <use href="#riceCake" transform="translate(281 201) rotate(-17)"/>
+    <use href="#riceCake" transform="translate(321 223) rotate(-22) scale(.96)"/>
+    <use href="#riceCake" transform="translate(224 239) rotate(-19) scale(.94)"/>
+    <use href="#riceCake" transform="translate(292 233) rotate(-1) scale(.94)"/>
+    <use href="#riceCake" transform="translate(247 177) rotate(38) scale(.96)"/>
+    <path d="M219 187L237 179L240 190L222 198Z" fill="#438347"/><path d="M220 187L235 181" stroke="#7DB36C" stroke-width="2" stroke-linecap="round"/>
+    <path d="M301 194L319 189L322 199L304 204Z" fill="#3B8244"/><path d="M305 194L318 191" stroke="#A2C776" stroke-width="2" stroke-linecap="round"/>
+    <path d="M331 227L346 219L350 227L335 235Z" fill="#477F3C"/><path d="M333 227L345 222" stroke="#93BA67" stroke-width="1.7" stroke-linecap="round"/>
+    <path d="M249 228L262 222L266 231L253 238Z" fill="#528C43"/><path d="M251 228L260 224" stroke="#ABD480" stroke-width="1.8" stroke-linecap="round"/>
+    <path d="M277 179C278 170 288 165 296 168C293 177 285 181 277 179Z" fill="#4F8946"/><path d="M279 177L292 170" stroke="#91B76B" stroke-width="1.1"/>
+    <path d="M277 179C269 177 266 168 269 161C278 164 281 172 277 179Z" fill="#6C9E54"/><path d="M276 175L271 165" stroke="#BDD38A" stroke-width="1"/>
+    <g fill="#FFE1A4" stroke="#B77635" stroke-opacity=".23" stroke-width=".4">
+      <ellipse cx="234" cy="189" rx="3" ry="1.2" transform="rotate(-30 234 189)"/><ellipse cx="247" cy="183" rx="2.8" ry="1.1" transform="rotate(24 247 183)"/><ellipse cx="272" cy="199" rx="3" ry="1.2" transform="rotate(48 272 199)"/><ellipse cx="287" cy="194" rx="3" ry="1.2" transform="rotate(-16 287 194)"/><ellipse cx="310" cy="177" rx="2.6" ry="1.1" transform="rotate(34 310 177)"/><ellipse cx="342" cy="201" rx="3" ry="1.2" transform="rotate(-33 342 201)"/><ellipse cx="360" cy="212" rx="2.6" ry="1.1" transform="rotate(15 360 212)"/><ellipse cx="303" cy="224" rx="3" ry="1.2" transform="rotate(44 303 224)"/><ellipse cx="291" cy="241" rx="2.6" ry="1.1" transform="rotate(-25 291 241)"/><ellipse cx="264" cy="218" rx="3" ry="1.2" transform="rotate(-19 264 218)"/><ellipse cx="219" cy="217" rx="2.6" ry="1.1" transform="rotate(41 219 217)"/><ellipse cx="242" cy="240" rx="3" ry="1.2" transform="rotate(-32 242 240)"/>
+    </g>
+    <path d="M154 218C161 246 227 270 290 269C356 271 418 247 428 218" stroke="white" stroke-opacity=".84" stroke-width="3" stroke-linecap="round"/>
+  </g>
+</svg>
