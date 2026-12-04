@@ -5,6 +5,8 @@ import type { Itinerary, Place } from '@/lib/types';
 import { findPlace } from '@/lib/data';
 import { isFeaturedMapPlace, selectMapPlaces } from '@/lib/map-places';
 import { Icon } from './Icon';
+import { MAX_MAP_ZOOM } from '@/lib/map-config';
+import { getMapNation } from '@/lib/map-nations';
 import './flat-map-density.css';
 
 const coast='M85 4 315 0 365 41 422 30 447 67 495 65 523 106 561 122 568 172 542 195 552 227 509 249 502 285 465 295 454 325 420 333 405 362 360 353 344 379 306 374 294 413 263 433 250 459 215 455 197 486 172 479 155 516 116 507 91 476 78 427 45 386 58 340 31 282 48 220 28 158 49 111 40 68Z';
@@ -20,7 +22,7 @@ export function FlatBusanMap({selected,onSelect,filter='추천',query='',small=f
  const id=useId().replace(/:/g,'');const [zoom,setZoom]=useState(1);const [pan,setPan]=useState({x:0,y:0});const drag=useRef<{x:number;y:number;px:number;py:number;moved:boolean}|null>(null);const points=useRef(new Map<number,{x:number;y:number}>());const pinch=useRef<{distance:number;zoom:number}|null>(null);const host=useRef<HTMLDivElement>(null);
  const shown=useMemo(()=>selectMapPlaces(query,filter),[query,filter]);
  function boundPan(value:{x:number;y:number},level=zoom){const width=host.current?.clientWidth||360,height=host.current?.clientHeight||480;const limitX=Math.max(180,width*level*.55),limitY=Math.max(170,height*level*.55);return{x:Math.max(-limitX,Math.min(limitX,value.x)),y:Math.max(-limitY,Math.min(limitY,value.y))};}
- function changeZoom(value:number){const next=Math.max(.85,Math.min(12,value));setZoom(next);setPan(current=>boundPan(current,next));}
+ function changeZoom(value:number){const next=Math.max(.85,Math.min(MAX_MAP_ZOOM,value));setZoom(next);setPan(current=>boundPan(current,next));}
  function down(e:PointerEvent<HTMLDivElement>){if((e.target as HTMLElement).closest('button'))return;points.current.set(e.pointerId,{x:e.clientX,y:e.clientY});e.currentTarget.setPointerCapture(e.pointerId);drag.current={x:e.clientX,y:e.clientY,px:pan.x,py:pan.y,moved:false};if(points.current.size===2){const [a,b]=[...points.current.values()];pinch.current={distance:Math.hypot(a.x-b.x,a.y-b.y),zoom};}}
  function move(e:PointerEvent<HTMLDivElement>){if(!points.current.has(e.pointerId))return;points.current.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pinch.current&&points.current.size===2){const [a,b]=[...points.current.values()];changeZoom(pinch.current.zoom*Math.hypot(a.x-b.x,a.y-b.y)/Math.max(1,pinch.current.distance));return;}if(drag.current){const d=drag.current;d.moved=true;setPan(boundPan({x:d.px+e.clientX-d.x,y:d.py+e.clientY-d.y}));}}
  function up(e:PointerEvent<HTMLDivElement>){points.current.delete(e.pointerId);pinch.current=null;drag.current=null;}
@@ -31,11 +33,11 @@ export function FlatBusanMap({selected,onSelect,filter='추천',query='',small=f
    {shown.map(p=>{const featured=isFeaturedMapPlace(p);return <button key={p.id} className={`landmark ${featured?'flat-featured':'flat-pin'} ${selected===p.id?'is-selected':''}`} style={{left:`${p.x/6}%`,top:`${p.y/6.5}%`,transform:`translate(-50%,${featured?'-70%':'-50%'}) scale(${1/zoom})`}} onClick={()=>onSelect?.(p)} aria-label={`${p.name} 정보 보기`} title={p.name}>
     {featured?<img src={p.image} alt="" draggable="false"/>:<span className="flat-pin-dot" aria-hidden="true"/>}
     <span className="landmark-label">{p.name}</span>
-    {featured&&p.nation&&<span className="landmark-flag" aria-label={`${p.nation} 인기`}>{p.nation}</span>}
+    <span className="landmark-flag" role="img" aria-label={`${getMapNation(p).label} 국기 · 데모`} data-country-flag={getMapNation(p).flag}>{getMapNation(p).flag}</span>
    </button>})}
   </div>
   <span className="map-north">N<span>⌃</span></span>
-  <div className="map-zoom glass"><button aria-label="지도 확대" disabled={zoom>=12} onClick={()=>changeZoom(zoom*1.25)}><Icon name="plus" size={18}/></button><button aria-label="지도 축소" disabled={zoom<=.85} onClick={()=>changeZoom(zoom/1.25)}><Icon name="minus" size={18}/></button><button aria-label="지도 위치 초기화" onClick={()=>{setZoom(1);setPan({x:0,y:0});}}><Icon name="locate" size={17}/></button></div>
+  <div className="map-zoom glass"><button aria-label="지도 확대" disabled={zoom>=MAX_MAP_ZOOM} onClick={()=>changeZoom(zoom*1.25)}><Icon name="plus" size={18}/></button><button aria-label="지도 축소" disabled={zoom<=.85} onClick={()=>changeZoom(zoom/1.25)}><Icon name="minus" size={18}/></button><button aria-label="지도 위치 초기화" onClick={()=>{setZoom(1);setPan({x:0,y:0});}}><Icon name="locate" size={17}/></button></div>
   {shown.length===0&&<p className="map-empty glass">찾는 장소가 없어요.<br/>다른 이름으로 검색해보세요.</p>}
   <small className="map-disclaimer">관광지 탐색용 일러스트 지도</small>
  </div>

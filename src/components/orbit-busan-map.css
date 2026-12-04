@@ -3,26 +3,21 @@
 .orbit-stage:active{cursor:grabbing}
 .orbit-stage:focus-visible{outline:2px solid #b765ab;outline-offset:-3px;border-radius:20px}
 .orbit-stage>canvas{display:block;position:absolute;inset:0;pointer-events:none}
-.orbit-landmarks{position:absolute;inset:0;pointer-events:none;overflow:hidden}
-.orbit-landmark{position:absolute;left:0;top:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;width:112px;height:76px;padding:0;pointer-events:auto;visibility:hidden;transform-origin:50% 100%;touch-action:none;cursor:pointer}
-.orbit-marker-art{height:40px;display:grid;place-items:center;color:#aa78b8;pointer-events:none}
-.orbit-marker-art>img{width:54px;height:40px;object-fit:contain;pointer-events:none}
-.orbit-marker-art>.icon{padding:4px;width:29px;height:29px;border-radius:11px;background:#fbf7fff0;border:1px solid #fff}
-.orbit-landmark-label{position:relative;max-width:108px;height:22px;flex-shrink:0;box-sizing:border-box;border:1px solid #fff;background:#fffffff2;padding:3px 7px;border-radius:20px;color:#3c3549;font-size:10px;line-height:14px;font-weight:650;white-space:nowrap;box-shadow:0 2px 6px #57507612;overflow:hidden;text-overflow:ellipsis}
-.orbit-landmark.is-selected .orbit-landmark-label{border-color:#c674c1;box-shadow:0 0 0 3px #dc9acd45}
-.orbit-landmark:focus-visible{outline:2px solid #ae4b9a;outline-offset:4px;border-radius:18px}
-.orbit-flag{position:absolute;top:16px;right:29px;font-size:10px;pointer-events:none}
-.orbit-anchor{position:relative;height:8px;width:12px;flex-shrink:0;box-sizing:border-box;border-radius:50%;background:#b66abfe6;border:2px solid #fff}
-.orbit-stage[data-detail="true"] .orbit-landmark:not(.is-featured):not(.is-compact){height:36px}
-.orbit-stage[data-detail="true"] .orbit-landmark:not(.is-featured) .orbit-marker-art{display:none}
-.orbit-stage:not([data-detail="true"]) .orbit-landmark:not(.is-featured),.orbit-landmark.is-compact{width:18px;height:18px;border-radius:50%;background:transparent;border:0;justify-content:center;gap:0}
-.orbit-stage:not([data-detail="true"]) .orbit-landmark:not(.is-featured) .orbit-marker-art,.orbit-stage:not([data-detail="true"]) .orbit-landmark:not(.is-featured) .orbit-landmark-label,.orbit-landmark.is-compact .orbit-marker-art,.orbit-landmark.is-compact .orbit-landmark-label,.orbit-landmark.is-compact .orbit-flag{display:none}
-.orbit-stage:not([data-detail="true"]) .orbit-landmark:not(.is-featured) .orbit-anchor,.orbit-landmark.is-compact .orbit-anchor{width:8px;height:8px;border:1px solid #fff;border-radius:50%;background:#a67fc1}
-.orbit-marker-leaders{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:hidden}
-.orbit-marker-leaders line{stroke:#9c80b5;stroke-width:1;stroke-dasharray:3 3;opacity:.55}
+/* Only a bounded set of stationary name chips is rendered as HTML. */
+.orbit-labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.orbit-label-button{position:absolute;left:0;top:0;display:flex;align-items:center;justify-content:center;gap:4px;box-sizing:border-box;padding:5px 8px;border:1px solid #fff;background:#fffffff5;border-radius:14px;color:#47384f;font-size:11px;line-height:15px;font-weight:650;pointer-events:auto;box-shadow:0 2px 7px #67537b14;touch-action:none;transform-origin:50% 0}.orbit-label-name{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;white-space:normal;min-width:0;text-align:center;line-height:15px}
+.orbit-label-button.is-cluster{width:44px;height:44px;min-height:44px;padding:0;font-size:0;color:transparent;background:transparent;border:0;box-shadow:none}.orbit-label-button.is-cluster .icon{display:none}
+.orbit-label-button.is-selected{border-color:#c97eb8;box-shadow:0 0 0 2px #df87c735}
+.orbit-label-button:focus-visible{outline:2px solid #b464a6;outline-offset:2px}.orbit-label-flag{font-size:16px;line-height:20px;width:20px;flex-shrink:0}
+.orbit-stage[data-moving="true"] .orbit-label-button{pointer-events:none}
+.orbit-place-list{position:absolute;left:20px;top:39px;z-index:3;display:flex;align-items:center;gap:5px;min-height:29px;padding:5px 10px;border-radius:18px;font-size:10px;color:#856291;box-shadow:none}.orbit-place-list>span{font-size:9px;color:#9d85a6}
+.map-list-backdrop{position:absolute;inset:0;z-index:9;background:#e7deef55;display:flex;align-items:flex-end;padding:12px}
+.map-places-list{width:100%;max-height:90%;display:flex;flex-direction:column;border:1px solid #fff;border-radius:23px;background:#fbf9fef7;box-shadow:0 10px 28px #5b496525;overflow:hidden}
+.map-places-list>header{display:flex;align-items:center;justify-content:space-between;padding:16px 16px 11px}.map-places-list>header span{font-size:10px;color:#ac7ca5}.map-places-list h2{font-size:17px;margin-top:4px}.map-places-scroll{overflow:auto;overscroll-behavior:contain;padding:0 12px 12px;min-height:0}
+.map-place-row{width:100%;display:flex;align-items:center;gap:10px;text-align:left;padding:11px 4px;border-top:1px solid #eee7f4}.map-place-row>.map-list-art{position:relative;width:42px;height:42px;flex:0 0 42px;display:block}.map-list-art>img{width:42px;height:42px;object-fit:contain}.map-list-flag{position:absolute;right:-4px;bottom:-2px;background:#fff;border:1px solid #eadbf0;border-radius:8px;padding:1px 3px;font-size:14px;line-height:17px}.map-place-row>span{display:flex;flex:1;min-width:0;flex-direction:column;gap:4px}.map-place-row strong{font-size:12px}.map-place-row small{font-size:10px;color:#9b8da5}.map-place-row>.icon{color:#ad8dbc}.map-list-more{width:100%;min-height:36px;font-size:11px;color:#8b5c98;background:#f1e9f7}
 .orbit-view-label{position:absolute;top:18px;left:22px;pointer-events:none;font-size:9px;color:#88749d;font-weight:600;letter-spacing:1.8px;display:flex;align-items:center;gap:7px}
 .orbit-view-label>span{display:block;height:7px;width:7px;border:1px solid #ac80bd;transform:rotate(45deg)}
-.orbit-view-label>b{font-weight:500;letter-spacing:0;font-size:10px;background:#fff9;border-radius:12px;padding:4px 7px}
+
 .orbit-compass{position:absolute;right:17px;top:13px;width:37px;height:44px;border-radius:18px;display:grid;place-items:center;color:#8a749b;z-index:3}
 .orbit-compass>span{display:flex;flex-direction:column;align-items:center;font-size:9px;line-height:1.3;transform-origin:center}
 .orbit-compass>span>span{font-size:20px}
@@ -41,3 +36,5 @@
 .orbit-fallback{position:absolute;inset:0}.orbit-fallback .map-world{transition:none}
 .map-fallback-note{position:absolute;top:10px;left:20px;font-size:10px;color:#8a749b;pointer-events:none}
 @media(max-height:650px){.orbit-view-label{top:8px}.orbit-compass{top:5px}.orbit-caption{font-size:9px;left:15px}.orbit-disclaimer{left:15px;font-size:7px}}
+
+.orbit-help .orbit-demo-note{font-size:10px;color:#a38bab}

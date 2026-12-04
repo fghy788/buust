@@ -13,3 +13,5 @@
 .flat-map-density .map-zoom{z-index:5}
 .flat-map-density .map-zoom button:disabled{opacity:.35;cursor:default}
 .flat-map-density .map-north,.flat-map-density .map-disclaimer,.flat-map-density .map-ocean-label{pointer-events:none}
+
+.flat-map-density .flat-pin{width:32px;height:36px}.flat-map-density .flat-pin .landmark-flag{position:absolute;top:0;right:auto;left:50%;transform:translateX(-50%);font-size:20px;line-height:25px;background:#fffffff5;border:1px solid #e6c5e4;border-radius:10px;padding:1px 4px;box-shadow:0 2px 6px #725c7b20;filter:none}.flat-map-density .flat-pin-dot{position:absolute;bottom:0;width:7px;height:7px}.flat-map-density .flat-featured .landmark-flag{font-size:15px;background:#fff;border-radius:7px;padding:1px 3px;line-height:18px;filter:none}

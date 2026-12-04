@@ -1,240 +1,346 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { createBusanTerrain, mapPosition } from './busan-terrain';
+import { createMarkerLayer, type MapSprite } from './busan-markers';
+import { mapPriority, visibleMapSprites, type LocatedPlace } from './map-visibility';
 import type { Place } from './types';
-import { layoutMapMarkers, type MarkerAnchor } from './map-marker-layout';
-import { isFeaturedMapPlace } from './map-places';
+import { MAX_MAP_ZOOM } from './map-config';
 
-type Marker = { place: Place; element: HTMLButtonElement; position: THREE.Vector3; line: SVGLineElement; featured: boolean };
+export type MapLabel = { id: string; place?: Place; count?: number; x: number; y: number; width: number; height: number };
+type Callbacks = { onLabels: (labels: MapLabel[]) => void; onSelect: (place: Place) => void; onCluster?: (places: Place[]) => void };
 export type BusanScene = {
-  setMarkers: (markers: {place: Place; element: HTMLButtonElement}[]) => void;
+  setPlaces: (places: Place[], options?: { searching?: boolean; selectedId?: string }) => void;
+  setLabelElements: (elements: Map<string, HTMLButtonElement>) => void;
+  activate: (id: string) => void;
   zoom: (direction: 1 | -1) => void;
   rotate: (direction: 1 | -1) => void;
   reset: () => void;
   dispose: () => void;
 };
+type ScreenSprite = { sprite: MapSprite; x: number; y: number; z: number };
+type Box = { left: number; top: number; right: number; bottom: number };
+type LabelPlacement = { label: MapLabel; sprite: MapSprite; offsetX: number; offsetY: number };
+type LabelStyle = { element: HTMLButtonElement; transform: string; visibility: string };
+const overlaps = (a: Box,b: Box) => a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top;
 
-// Camera interaction stays outside React. Only active gestures and damping request frames.
-export function createBusanScene(host: HTMLDivElement, compass: HTMLElement | null, onLost: () => void): BusanScene {
-  const renderer = new THREE.WebGLRenderer({alpha: true, antialias: true, powerPreference: 'low-power'});
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
-  renderer.setClearColor(0xffffff, 0);
-  renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.domElement.setAttribute('aria-hidden', 'true');
-  host.prepend(renderer.domElement);
-  const leaders = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  leaders.classList.add('orbit-marker-leaders');
-  leaders.setAttribute('aria-hidden', 'true');
-  host.insertBefore(leaders, host.querySelector('.orbit-landmarks'));
-  const scene = new THREE.Scene();
-  const terrain = createBusanTerrain();
-  scene.add(terrain);
-  scene.add(new THREE.HemisphereLight(0xffffff, 0xc4b5e2, .9));
-  const sunlight = new THREE.DirectionalLight(0xffffff, 1.1);
-  sunlight.position.set(-4, 10, 5);
-  scene.add(sunlight);
-  const camera = new THREE.OrthographicCamera(-5, 5, 7, -7, .1, 70);
-  camera.position.set(0, 10.5, 7.2);
-  const controls = new OrbitControls(camera, host);
-  controls.target.set(0, .15, 0);
-  controls.enableDamping = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  controls.dampingFactor = .13;
-  controls.rotateSpeed = .48;
-  controls.panSpeed = .65;
-  controls.zoomSpeed = .65;
-  controls.minZoom = .8;
-  controls.maxZoom = 12;
-  controls.zoomToCursor = true;
-  controls.minPolarAngle = .12;
-  controls.maxPolarAngle = Math.PI / 2.55;
-  controls.screenSpacePanning = false;
-  controls.cursor.copy(controls.target);
-  controls.maxTargetRadius = 7;
-  controls.update();
-  controls.saveState();
+/** Camera motion stays outside React; the marker batch has one draw call. */
+export function createBusanScene(host: HTMLDivElement, compass: HTMLElement | null, onLost: () => void, callbacks: Callbacks): BusanScene {
+  const renderer = new THREE.WebGLRenderer({alpha:true,antialias:true,powerPreference:'low-power'});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
+  renderer.setClearColor(0xffffff,0);renderer.outputColorSpace=THREE.SRGBColorSpace;
+  renderer.domElement.setAttribute('aria-hidden','true');host.prepend(renderer.domElement);
+  const scene=new THREE.Scene();
+  const terrain=createBusanTerrain();scene.add(terrain);
+  scene.add(new THREE.HemisphereLight(0xffffff,0xc4b5e2,.9));
+  const sunlight=new THREE.DirectionalLight(0xffffff,1.1);sunlight.position.set(-4,10,5);scene.add(sunlight);
+  const camera=new THREE.OrthographicCamera(-5,5,7,-7,.1,70);camera.position.set(0,10.5,7.2);
+  const controls=new OrbitControls(camera,host);
+  controls.target.set(0,.15,0);
+  controls.enableDamping=!window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  controls.dampingFactor=.13;controls.rotateSpeed=.48;controls.panSpeed=.65;controls.zoomSpeed=.65;
+  controls.minZoom=.8;controls.maxZoom=MAX_MAP_ZOOM;controls.zoomToCursor=true;
+  controls.minPolarAngle=.12;controls.maxPolarAngle=Math.PI/2.55;
+  controls.screenSpacePanning=false;controls.cursor.copy(controls.target);controls.maxTargetRadius=7;
+  controls.update();controls.saveState();
 
-  let width = 1, height = 1, frame = 0, disposed = false, visible = true, rendering = false;
-  let markers: Marker[] = [];
-  let rendered = 0;
-  let interacting = false, layoutReady = true, settleTimer = 0;
-  const projected = new THREE.Vector3();
-  const north = new THREE.Vector3();
-  const center = new THREE.Vector3();
+  let width=1,height=1,frame=0,rendered=0,disposed=false,visible=true,rendering=false;
+  let interacting=false,settled=true,layoutDirty=true,snapshotDirty=true,settleTimer=0;
+  let points:LocatedPlace[]=[],sprites:MapSprite[]=[],labels:MapLabel[]=[];
+  let selectedId:string|undefined,searching=false,placeKey='';
+  let labelElements = new Map<string, HTMLButtonElement>();
+  let labelPlacements: LabelPlacement[] = [];
+  const labelStyles = new Map<string, LabelStyle>();
+  const labelSizes = new Map<string, { width: number; height: number }>();
+  const textContext = document.createElement('canvas').getContext('2d');
+  if (textContext) textContext.font = '600 11px Pretendard, -apple-system, sans-serif';
+  let domLabelUpdates = 0;
+  const projected=new THREE.Vector3(),north=new THREE.Vector3(),center=new THREE.Vector3();
+  const markerLayer=createMarkerLayer(()=>{snapshotDirty=true;requestRender();});scene.add(markerLayer.mesh);
 
+  function moving(value:boolean) {
+    const next=String(value);
+    if(host.dataset.moving!==next)host.dataset.moving=next;
+  }
+  function screen(sprite:MapSprite):ScreenSprite {
+    projected.copy(sprite.position).project(camera);
+    return {sprite,x:(projected.x+1)*width/2,y:(1-projected.y)*height/2,z:projected.z};
+  }
+  function inFrame(item:ScreenSprite) {
+    // Include partially visible artwork at the viewport edge, not only its anchor.
+    const half = item.sprite.width / 2;
+    return item.z > -1 && item.z < 1 && item.x + half >= 0 && item.x - half <= width
+      && item.y >= 0 && item.y - item.sprite.height <= height;
+  }
+  function screenSprites() { return sprites.map(screen).filter(inFrame); }
+  function sizeFor(place: Place) {
+    const cached = labelSizes.get(place.name);
+    if (cached) return cached;
+    const textWidth = textContext?.measureText(place.name).width ?? place.name.length * 11;
+    // Reserve the flag, gap, padding and border with a small rounding margin.
+    const labelWidth = Math.min(156, Math.max(76, Math.ceil(textWidth) + 44));
+    const size = { width: labelWidth, height: textWidth > labelWidth - 44 ? 44 : 30 };
+    labelSizes.set(place.name, size);
+    return size;
+  }
+  function updateLabelPositions() {
+    // At most 24 nodes track the camera. React and label selection remain idle.
+    for (const placement of labelPlacements) {
+      const element = labelElements.get(placement.label.id);
+      if (!element) continue;
+      const position = screen(placement.sprite);
+      const x = Math.round((position.x + placement.offsetX) * 4) / 4;
+      const y = Math.round((position.y + placement.offsetY) * 4) / 4;
+      const label = placement.label;
+      const visibility = position.z > -1 && position.z < 1 && x + label.width / 2 >= 0
+        && x - label.width / 2 <= width && y + label.height >= 0 && y <= height ? 'visible' : 'hidden';
+      const transform = `translate3d(${x}px,${y}px,0) translateX(-50%)`;
+      const previous = labelStyles.get(label.id);
+      if (previous?.element !== element || previous.transform !== transform) {
+        element.style.transform = transform;
+        domLabelUpdates++;
+      }
+      if (previous?.element !== element || previous.visibility !== visibility) {
+        element.style.visibility = visibility;
+        domLabelUpdates++;
+      }
+      labelStyles.set(label.id, { element, transform, visibility });
+    }
+  }
+  function rebuildMarkers() {
+    sprites = visibleMapSprites(points, camera.zoom, selectedId, searching);
+    markerLayer.setMarkers(sprites);
+    const reserved: Box[] = [
+      { left: 0, top: 0, right: 158, bottom: 76 },
+      { left: width - 65, top: 0, right: width, bottom: 70 },
+      { left: width - 62, top: height - 174, right: width, bottom: height },
+      { left: 0, top: height - 100, right: 94, bottom: height },
+      { left: 0, top: height - 49, right: width, bottom: height },
+    ];
+    const occupied = [...reserved];
+    const visibleSprites = screenSprites().sort((a, b) =>
+      (a.sprite.place ? mapPriority(a.sprite.place, selectedId) : 30) - (b.sprite.place ? mapPriority(b.sprite.place, selectedId) : 30));
+    const artwork = visibleSprites.map(item => ({ id: item.sprite.id, box: {
+      left: item.x - item.sprite.width / 2 + 3, right: item.x + item.sprite.width / 2 - 3,
+      top: item.y - item.sprite.height + 3, bottom: item.y - 3,
+    } }));
+    const placements: LabelPlacement[] = [];
+    let placeLabels = 0, clusterLabels = 0;
+    for (const item of visibleSprites) {
+      const { sprite, x, y } = item;
+      if (sprite.kind === 'cluster' ? clusterLabels >= 6 : placeLabels >= 18) continue;
+      const size = sprite.kind === 'cluster' ? { width: 44, height: 44 } : sizeFor(sprite.place!);
+      const candidates = sprite.kind === 'cluster' ? [{ x, y: y - 39 }] : [
+        { x, y: y + 4 },
+        { x, y: y - sprite.height - size.height - 4 },
+        { x: x + sprite.width / 2 + size.width / 2 + 4, y: y - sprite.height / 2 - size.height / 2 },
+        { x: x - sprite.width / 2 - size.width / 2 - 4, y: y - sprite.height / 2 - size.height / 2 },
+      ];
+      let choice: { x: number; y: number; box: Box; score: number } | undefined;
+      for (const [index, candidate] of candidates.entries()) {
+        // Keep edge labels in view only when a short adjustment is sufficient.
+        const cx = sprite.kind === 'cluster' ? candidate.x : THREE.MathUtils.clamp(candidate.x, size.width / 2 + 5, width - size.width / 2 - 5);
+        const cy = sprite.kind === 'cluster' ? candidate.y : THREE.MathUtils.clamp(candidate.y, 5, height - size.height - 5);
+        if (Math.hypot(cx - candidate.x, cy - candidate.y) > 42) continue;
+        const box = { left: cx - size.width / 2 - 2, top: cy - 2, right: cx + size.width / 2 + 2, bottom: cy + size.height + 2 };
+        if (box.left < 2 || box.right > width - 2 || box.top < 2 || box.bottom > height - 2 || occupied.some(other => overlaps(box, other))) continue;
+        const coveredArt = artwork.filter(other => other.id !== sprite.id && overlaps(box, other.box)).length;
+        const score = coveredArt * 10 + index + Math.hypot(cx - candidate.x, cy - candidate.y) / 20;
+        if (!choice || score < choice.score) choice = { x: cx, y: cy, box, score };
+      }
+      if (!choice) continue;
+      occupied.push(choice.box);
+      const label: MapLabel = { id: sprite.id, x: choice.x, y: choice.y, ...size,
+        ...(sprite.kind === 'cluster' ? { count: sprite.members.length } : { place: sprite.place }) };
+      placements.push({ label, sprite, offsetX: choice.x - x, offsetY: choice.y - y });
+      if (sprite.kind === 'cluster') clusterLabels++; else placeLabels++;
+    }
+    labelPlacements = placements;
+    labels = placements.map(placement => placement.label);
+    callbacks.onLabels(labels);
+    layoutDirty = false;
+    snapshotDirty = true;
+  }
+  function publishSnapshot() {
+    const visibleSprites=screenSprites();
+    const values:Record<string,string>={
+      frames:String(rendered),zoom:camera.zoom.toFixed(3),azimuth:controls.getAzimuthalAngle().toFixed(3),polar:controls.getPolarAngle().toFixed(3),
+      drawCalls:String(renderer.info.render.calls),triangles:String(renderer.info.render.triangles),
+      placeCount:String(points.length),markerCount:String(points.length),visibleMarkers:String(visibleSprites.length),
+      labelCount:String(labels.length),domLabelUpdates:String(domLabelUpdates),clusterCount:String(visibleSprites.filter(item=>item.sprite.kind==='cluster').length),
+      instances:String(sprites.length),landmarkCount:String(sprites.filter(sprite=>sprite.kind==='landmark').length),
+      loadedImages:String(markerLayer.loadedImages),targetX:controls.target.x.toFixed(3),targetZ:controls.target.z.toFixed(3),
+      detail:String(camera.zoom>=1.6),layout:'settled',level:camera.zoom<1.6?'overview':camera.zoom<6?'neighborhood':'close',
+    };
+    for(const [key,value] of Object.entries(values))if(host.dataset[key]!==value)host.dataset[key]=value;
+    snapshotDirty=false;
+  }
   function render() {
-    frame = 0;
-    if (disposed || !visible || document.hidden) return;
-    rendering = true;
-    const moved = controls.update();
-    rendering = false;
-    renderer.render(scene, camera);
-    const detail = camera.zoom >= 1.6;
-    const arrange = detail && layoutReady && !interacting;
-    host.dataset.detail = String(detail);
-    host.dataset.layout = detail ? (arrange ? 'settled' : 'moving') : 'overview';
-    const anchors: MarkerAnchor[] = [];
-    const screenPositions = new Map<string, {x:number;y:number}>();
-    let visibleMarkers = 0;
-    leaders.style.visibility = arrange ? 'visible' : 'hidden';
-    for (const marker of markers) {
-      projected.copy(marker.position).project(camera);
-      const x = (projected.x + 1) * width / 2, y = (1 - projected.y) * height / 2;
-      const inFrame = projected.z > -1 && projected.z < 1 && x >= 4 && x <= width - 4 && y >= 50 && y <= height - 55;
-      marker.element.classList.remove('is-compact');
-      marker.element.style.visibility = inFrame ? 'visible' : 'hidden';
-      marker.line.style.display = 'none';
-      if (!inFrame) continue;
-      visibleMarkers++;
-      const scale = detail || !marker.featured ? 1 : .76;
-      marker.element.style.transform = `translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0) translate(-50%,-100%) scale(${scale})`;
-      marker.element.style.zIndex = String((marker.featured ? 100 : 20) + Math.round((1 - projected.z) * 30));
-      if (arrange) {
-        anchors.push({id:marker.place.id,x,y,width:112,height:marker.featured?76:36,priority:marker.element.classList.contains('is-selected')?3:marker.featured?2:1});
-        screenPositions.set(marker.place.id,{x,y});
-      }
+    frame=0;
+    if(disposed||!visible||document.hidden)return;
+    rendering=true;const moved=controls.update();rendering=false;
+    if(settled&&!interacting&&layoutDirty)rebuildMarkers();
+    renderer.render(scene,camera);rendered++;
+    updateLabelPositions();
+    if(compass) {
+      center.copy(controls.target).project(camera);north.copy(controls.target);north.z-=1;north.project(camera);
+      const angle=Math.atan2((north.x-center.x)*width,(north.y-center.y)*height);
+      compass.style.transform=`rotate(${angle}rad)`;
     }
-    if (arrange) {
-      const placements = new Map(layoutMapMarkers(anchors,width,height,[
-        {left:width-63,top:0,right:width,bottom:66},
-        {left:width-60,top:height-171,right:width,bottom:height-48},
-        {left:8,top:height-94,right:93,bottom:height-48},
-      ]).map(placement=>[placement.id,placement]));
-      visibleMarkers = placements.size;
-      for (const marker of markers) {
-        const placement = placements.get(marker.place.id), origin=screenPositions.get(marker.place.id);
-        if (!placement || !origin) {marker.element.style.visibility='hidden';continue;}
-        marker.element.classList.toggle('is-compact',placement.compact);
-        marker.element.style.transform=`translate3d(${placement.x.toFixed(2)}px,${placement.y.toFixed(2)}px,0) translate(-50%,-100%)`;
-        if (Math.hypot(placement.x-origin.x,placement.y-origin.y)>5) {
-          marker.line.setAttribute('x1',String(origin.x));marker.line.setAttribute('y1',String(origin.y));
-          marker.line.setAttribute('x2',String(placement.x));marker.line.setAttribute('y2',String(placement.y-3));
-          marker.line.style.display='';
-        }
-      }
+    if(settled&&!interacting&&!moved) {
+      moving(false);
+      if(snapshotDirty)publishSnapshot();
     }
-    if (compass) {
-      center.copy(controls.target).project(camera);
-      north.copy(controls.target); north.z -= 1; north.project(camera);
-      const angle = Math.atan2((north.x - center.x) * width, (north.y - center.y) * height);
-      compass.style.transform = `rotate(${angle}rad)`;
-    }
-    host.dataset.frames = String(++rendered);
-    host.dataset.zoom = camera.zoom.toFixed(3);
-    host.dataset.azimuth = controls.getAzimuthalAngle().toFixed(3);
-    host.dataset.polar = controls.getPolarAngle().toFixed(3);
-    host.dataset.drawCalls = String(renderer.info.render.calls);
-    host.dataset.triangles = String(renderer.info.render.triangles);
-    host.dataset.markerCount = String(markers.length);
-    host.dataset.visibleMarkers = String(visibleMarkers);
-    host.dataset.targetX = controls.target.x.toFixed(3);
-    host.dataset.targetZ = controls.target.z.toFixed(3);
-    if (moved && controls.enableDamping) requestRender();
+    if(moved&&controls.enableDamping)requestRender();
   }
   function requestRender() {
-    if (!frame && !disposed && visible && !document.hidden && !rendering) frame = requestAnimationFrame(render);
+    if(!frame&&!disposed&&visible&&!document.hidden&&!rendering)frame=requestAnimationFrame(render);
   }
   function changed() {
-    layoutReady = false;
+    settled=false;layoutDirty=true;snapshotDirty=true;moving(true);
     window.clearTimeout(settleTimer);
-    settleTimer=window.setTimeout(()=>{layoutReady=true;requestRender();},140);
+    settleTimer=window.setTimeout(()=>{settled=true;requestRender();},140);
     requestRender();
   }
-  function startInteraction() {interacting=true;layoutReady=false;requestRender();}
+  function startInteraction() {interacting=true;moving(true);}
   function endInteraction() {interacting=false;changed();}
   function resize() {
-    width = host.clientWidth;
-    height = host.clientHeight;
-    if (!width || !height) return;
-    const aspect = width / height;
-    const viewWidth = Math.max(9.8, 8.5 * aspect);
-    camera.left = -viewWidth / 2;
-    camera.right = viewWidth / 2;
-    camera.top = viewWidth / aspect / 2;
-    camera.bottom = -camera.top;
-    camera.updateProjectionMatrix();
-    renderer.setSize(width, height);
-    leaders.setAttribute('viewBox',`0 0 ${width} ${height}`);
-    requestRender();
+    width=host.clientWidth;height=host.clientHeight;if(!width||!height)return;
+    const aspect=width/height,viewWidth=Math.max(9.8,8.5*aspect);
+    camera.left=-viewWidth/2;camera.right=viewWidth/2;camera.top=viewWidth/aspect/2;camera.bottom=-camera.top;
+    camera.updateProjectionMatrix();renderer.setSize(width,height);markerLayer.setViewport(width,height);
+    layoutDirty=true;snapshotDirty=true;requestRender();
   }
+  function focus(position:THREE.Vector3,zoomLevel:number) {
+    // Stop old damping before a deliberate recenter, without changing the angle.
+    const damping=controls.enableDamping;controls.enableDamping=false;controls.update();
+    const shift=position.clone().sub(controls.target);camera.position.add(shift);controls.target.copy(position);controls.cursor.copy(position);
+    camera.zoom=THREE.MathUtils.clamp(zoomLevel,controls.minZoom,controls.maxZoom);camera.updateProjectionMatrix();controls.update();controls.enableDamping=damping;
+    changed();
+  }
+  function activate(id:string) {
+    if(gesture.blocked)return;
+    const sprite=sprites.find(item=>item.id===id);
+    if(!sprite) {
+      const point=points.find(item=>item.place.id===id);
+      if(point)callbacks.onSelect(point.place);
+      return;
+    }
+    if(sprite.kind==='cluster') {
+      if(camera.zoom>=controls.maxZoom-.05)callbacks.onCluster?.(sprite.members);
+      else focus(sprite.position,Math.min(controls.maxZoom,Math.max(camera.zoom*1.8,camera.zoom+1)));
+    } else if(sprite.place)callbacks.onSelect(sprite.place);
+  }
+  function pick(clientX:number,clientY:number) {
+    // Read geometry only on a deliberate tap, never once per animation frame.
+    const rect=host.getBoundingClientRect(),x=clientX-rect.left,y=clientY-rect.top;
+    const hits=screenSprites().filter(item=>{
+      const padding=item.sprite.kind==='pin'?12:4;
+      return Math.abs(item.x-x)<=item.sprite.width/2+padding&&y>=item.y-item.sprite.height-padding&&y<=item.y+padding;
+    }).sort((a,b)=>Math.hypot(a.x-x,a.y-a.sprite.height/2-y)-Math.hypot(b.x-x,b.y-b.sprite.height/2-y));
+    if(!hits.length)return;
+    const hit=hits[0];
+    if(camera.zoom>=10) {
+      const samePosition=hits.filter(item=>Math.hypot(item.x-hit.x,item.y-hit.y)<10).flatMap(item=>item.sprite.members);
+      const unique=[...new Map(samePosition.map(place=>[place.id,place])).values()];
+      if(unique.length>1){callbacks.onCluster?.(unique);return;}
+    }
+    activate(hit.sprite.id);
+  }
+  const pointers=new Set<number>();
+  let gesture={x:0,y:0,blocked:false,button:false,markerId:''};
+  function pointerDown(event:PointerEvent) {
+    if(event.button!==0)return;
+    if(!pointers.size) {
+      const target=event.target as HTMLElement;
+      gesture={x:event.clientX,y:event.clientY,blocked:false,button:!!target.closest('button,a'),markerId:target.closest('[data-marker-id]')?.getAttribute('data-marker-id')||''};
+    }
+    pointers.add(event.pointerId);if(pointers.size>1)gesture.blocked=true;
+  }
+  function pointerMove(event:PointerEvent) {
+    if(pointers.has(event.pointerId)&&Math.hypot(event.clientX-gesture.x,event.clientY-gesture.y)>7)gesture.blocked=true;
+  }
+  function pointerUp(event:PointerEvent) {
+    const tracked=pointers.delete(event.pointerId);
+    if(tracked&&!pointers.size&&!gesture.blocked) {
+      if(gesture.markerId)activate(gesture.markerId);
+      else if(!gesture.button)pick(event.clientX,event.clientY);
+    }
+  }
+  function pointerCancel(event:PointerEvent) {pointers.delete(event.pointerId);gesture.blocked=true;}
   function visibility() {
-    if (document.hidden && frame) { cancelAnimationFrame(frame); frame = 0; }
+    if(document.hidden&&frame){cancelAnimationFrame(frame);frame=0;}
     else requestRender();
   }
-  function lost(event: Event) { event.preventDefault(); onLost(); }
-  function keyboard(event: KeyboardEvent) {
-    // Leave focused landmark buttons and form fields to their native keyboard behavior.
-    if (event.target !== host) return;
-    if (event.key === '+' || event.key === '=') { event.preventDefault(); zoom(1); }
-    if (event.key === '-') { event.preventDefault(); zoom(-1); }
-    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
-      event.preventDefault(); controls.rotateLeft(event.key === 'ArrowLeft' ? .15 : -.15); requestRender();
+  function lost(event:Event){event.preventDefault();onLost();}
+  function keyboard(event:KeyboardEvent) {
+    if(event.target!==host) {
+      if(event.key==='Enter'||event.key===' ')gesture.blocked=false;
+      return;
     }
-    if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
-      event.preventDefault(); controls.rotateUp(event.key === 'ArrowUp' ? .1 : -.1); requestRender();
-    }
-    if (event.key === 'Home') { event.preventDefault(); reset(); }
+    if(event.key==='+'||event.key==='='){event.preventDefault();zoom(1);}
+    if(event.key==='-'){event.preventDefault();zoom(-1);}
+    if(event.key==='ArrowLeft'||event.key==='ArrowRight'){event.preventDefault();controls.rotateLeft(event.key==='ArrowLeft'?.15:-.15);requestRender();}
+    if(event.key==='ArrowUp'||event.key==='ArrowDown'){event.preventDefault();controls.rotateUp(event.key==='ArrowUp'?.1:-.1);requestRender();}
+    if(event.key==='Home'){event.preventDefault();reset();}
   }
-  function zoom(direction: 1 | -1) {
-    const factor = 1.22;
-    camera.zoom = THREE.MathUtils.clamp(camera.zoom * (direction === 1 ? factor : 1 / factor), controls.minZoom, controls.maxZoom);
-    camera.updateProjectionMatrix();
-    controls.update(); requestRender();
+  function zoom(direction:1|-1) {
+    camera.zoom=THREE.MathUtils.clamp(camera.zoom*(direction===1?1.22:1/1.22),controls.minZoom,controls.maxZoom);
+    camera.updateProjectionMatrix();controls.update();changed();
   }
   function reset() {
-    // Flush damping so an in-flight gesture cannot pull the reset camera away again.
-    const damping = controls.enableDamping;
-    controls.enableDamping = false;
-    controls.update(); controls.reset();
-    controls.enableDamping = damping;
-    requestRender();
+    const damping=controls.enableDamping;controls.enableDamping=false;controls.update();controls.cursor.set(0,.15,0);controls.reset();controls.enableDamping=damping;
+    layoutDirty=true;snapshotDirty=true;changed();
   }
-  const observer = new ResizeObserver(resize);
-  observer.observe(host);
-  const intersection = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; if (visible) requestRender(); else if (frame) {cancelAnimationFrame(frame); frame = 0;} });
-  intersection.observe(host);
-  controls.addEventListener('change', changed);
-  controls.addEventListener('start', startInteraction);
-  controls.addEventListener('end', endInteraction);
-  host.addEventListener('keydown', keyboard);
-  renderer.domElement.addEventListener('webglcontextlost', lost);
-  document.addEventListener('visibilitychange', visibility);
+  const observer=new ResizeObserver(resize);observer.observe(host);
+  const intersection=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;if(visible)requestRender();else if(frame){cancelAnimationFrame(frame);frame=0;}});intersection.observe(host);
+  controls.addEventListener('change',changed);controls.addEventListener('start',startInteraction);controls.addEventListener('end',endInteraction);
+  host.addEventListener('keydown',keyboard);
+  host.addEventListener('pointerdown',pointerDown,true);host.addEventListener('pointermove',pointerMove,true);host.addEventListener('pointerup',pointerUp,true);host.addEventListener('pointercancel',pointerCancel,true);
+  renderer.domElement.addEventListener('webglcontextlost',lost);document.addEventListener('visibilitychange',visibility);
   resize();
+  // Font loading can change text widths; recompute once without any frame polling.
+  void document.fonts?.ready.then(() => {
+    if (disposed) return;
+    labelSizes.clear();
+    if (textContext) textContext.font = '600 11px Pretendard, -apple-system, sans-serif';
+    layoutDirty = true;
+    requestRender();
+  });
+
   return {
-    setMarkers(next) {
-      leaders.replaceChildren();
-      markers = next.map(marker => {
-        const line = document.createElementNS('http://www.w3.org/2000/svg','line');
-        leaders.appendChild(line);
-        return {...marker,line,featured:isFeaturedMapPlace(marker.place),position:mapPosition(marker.place.x, marker.place.y).add(new THREE.Vector3(0, .12, 0))};
-      });
-      layoutReady = true;
+    setPlaces(next,options={}) {
+      const nextKey=next.map(place=>place.id).join('|');
+      const changedPlaces=nextKey!==placeKey,changedSearch=searching!==!!options.searching;
+      selectedId=options.selectedId;searching=!!options.searching;
+      if(changedPlaces) {placeKey=nextKey;points=next.map(place=>({place,position:mapPosition(place.x,place.y).add(new THREE.Vector3(0,.12,0))}));}
+      if(searching&&points.length&&(changedPlaces||changedSearch)) {
+        const position=new THREE.Vector3();points.forEach(point=>position.add(point.position));position.multiplyScalar(1/points.length);
+        const bounds=new THREE.Box3().setFromPoints(points.map(point=>point.position));
+        const span=Math.max(bounds.max.x-bounds.min.x,bounds.max.z-bounds.min.z);
+        focus(position,points.length<=2?Math.max(camera.zoom,2.5):THREE.MathUtils.clamp(6/Math.max(span,1),1,4));
+      } else {layoutDirty=true;snapshotDirty=true;settled=true;requestRender();}
+    },
+    setLabelElements(elements) {
+      labelElements = new Map(elements);
+      labelStyles.clear();
+      snapshotDirty = true;
       requestRender();
     },
-    zoom,
-    rotate(direction) { controls.rotateLeft(direction * .25); requestRender(); },
+    activate,zoom,
+    rotate(direction){controls.rotateLeft(direction*.25);requestRender();},
     reset,
     dispose() {
-      disposed = true;
-      cancelAnimationFrame(frame);
-      window.clearTimeout(settleTimer);
-      observer.disconnect(); intersection.disconnect();
-      document.removeEventListener('visibilitychange', visibility);
-      host.removeEventListener('keydown', keyboard);
-      renderer.domElement.removeEventListener('webglcontextlost', lost);
-      controls.removeEventListener('change', changed);
-      controls.removeEventListener('start', startInteraction);
-      controls.removeEventListener('end', endInteraction);
-      controls.dispose();
-      terrain.traverse(object => {
-        if ('geometry' in object) (object.geometry as THREE.BufferGeometry).dispose();
-        if ('material' in object) {
-          const material = object.material as THREE.Material | THREE.Material[];
-          (Array.isArray(material) ? material : [material]).forEach(item => item.dispose());
-        }
+      disposed=true;cancelAnimationFrame(frame);window.clearTimeout(settleTimer);
+      observer.disconnect();intersection.disconnect();document.removeEventListener('visibilitychange',visibility);
+      host.removeEventListener('keydown',keyboard);
+      host.removeEventListener('pointerdown',pointerDown,true);host.removeEventListener('pointermove',pointerMove,true);host.removeEventListener('pointerup',pointerUp,true);host.removeEventListener('pointercancel',pointerCancel,true);
+      renderer.domElement.removeEventListener('webglcontextlost',lost);
+      controls.removeEventListener('change',changed);controls.removeEventListener('start',startInteraction);controls.removeEventListener('end',endInteraction);controls.dispose();markerLayer.dispose();
+      terrain.traverse(object=>{
+        if('geometry'in object)(object.geometry as THREE.BufferGeometry).dispose();
+        if('material'in object){const material=object.material as THREE.Material|THREE.Material[];(Array.isArray(material)?material:[material]).forEach(item=>item.dispose());}
       });
-      renderer.dispose(); renderer.forceContextLoss(); renderer.domElement.remove();
-      leaders.remove();
-      markers = [];
+      renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();points=[];sprites=[];labelPlacements=[];labelElements.clear();labelStyles.clear();labelSizes.clear();
     },
   };
 }
