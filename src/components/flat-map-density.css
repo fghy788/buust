@@ -1,0 +1,15 @@
+.flat-map-density .landmark{transform-origin:50% 70%;scale:1}
+.flat-map-density .flat-featured{width:78px}
+.flat-map-density .flat-featured img{width:66px;height:58px}
+.flat-map-density .flat-featured .landmark-label{font-size:9px;padding:4px 7px;max-width:130px;overflow:hidden;text-overflow:ellipsis}
+.flat-map-density .flat-featured .landmark-flag{right:10px;top:7px;font-size:11px}
+.flat-map-density .flat-pin{width:24px;height:24px;display:grid;place-items:center;transform-origin:50% 50%;z-index:1;border-radius:50%}
+.flat-map-density .flat-pin-dot{display:block;width:9px;height:9px;border:2px solid #fff;box-sizing:border-box;border-radius:50%;background:#ad78c7;box-shadow:0 1px 4px #6a5c9a38;pointer-events:none}
+.flat-map-density .flat-pin .landmark-label{display:none;position:absolute;left:50%;top:calc(100% + 1px);transform:translateX(-50%);margin:0;font-size:9px;line-height:13px;padding:3px 6px;max-width:132px;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+.flat-map-density[data-detail="true"] .flat-pin .landmark-label,.flat-map-density .flat-pin:is(:hover,:focus-visible,.is-selected) .landmark-label{display:block}
+.flat-map-density .landmark:is(:focus-visible,.is-selected){z-index:4}
+.flat-map-density .landmark:focus-visible{outline:2px solid #a65fa9;outline-offset:3px;border-radius:12px}
+.flat-map-density .flat-pin:is(:hover,:focus-visible,.is-selected) .flat-pin-dot{background:#ce5eae;box-shadow:0 0 0 3px #e8b7df70}
+.flat-map-density .map-zoom{z-index:5}
+.flat-map-density .map-zoom button:disabled{opacity:.35;cursor:default}
+.flat-map-density .map-north,.flat-map-density .map-disclaimer,.flat-map-density .map-ocean-label{pointer-events:none}

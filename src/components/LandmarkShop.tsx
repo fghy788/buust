@@ -1,0 +1,104 @@
+'use client';
+
+import { useState } from 'react';
+import { findProduct, formatSol, productsForRestaurant } from '@/lib/data';
+import { merchantsNear } from '@/lib/shop-catalog';
+import { findShopLandmark, hasShopCoordinates, hotelOffersForShopLandmark, restaurantsForShopLandmark, shopDistricts, shopLandmarks } from '@/lib/shop-landmarks';
+import type { Product } from '@/lib/types';
+import { matchesQuery, normalizeName } from '@/lib/catalog';
+import { Icon } from './Icon';
+import { restaurantImage } from '@/lib/catalog-offers';
+import './landmark-shop.css';
+
+type Props = { onNavigate: (path: string) => void; landmarkId?: string };
+const categories = ['식당', '카페', '호텔', '전체'] as const;
+type Filter = typeof categories[number];
+
+export function LandmarkShopScreen({ onNavigate, landmarkId }: Props) {
+  const [query, setQuery] = useState('');
+  const [filter, setFilter] = useState<Filter>('식당');
+  const [district, setDistrict] = useState('전체');
+  const [visibleCount, setVisibleCount] = useState(24);
+  const [merchantCount, setMerchantCount] = useState(20);
+  const selected = landmarkId ? findShopLandmark(landmarkId) : undefined;
+  const search = query.trim().toLocaleLowerCase();
+  const shown = shopLandmarks.filter(place => district === '전체' || place.district === district);
+  const updateQuery = (value: string) => { setQuery(value); setVisibleCount(24); setMerchantCount(20); };
+
+  if (!selected) {
+    return <div className="page-content ex-screen ls-screen">
+      <button className="ls-benefit-banner glass" onClick={() => onNavigate('/shop/top100')} aria-label="BUUST 할인 혜택과 부산 맛집 TOP 100 둘러보기">
+        <span className="ls-benefit-copy"><span className="ls-benefit-brand">BUUST와 함께</span><strong>부산을 <em>40% 싸게</em><br/>즐겨보세요!</strong></span>
+        <span className="ls-benefit-art" aria-hidden="true"><span className="ls-benefit-ticket"><Icon name="ticket" size={22}/><span>40<small>%</small></span><b>NFT COUPON</b></span><span className="ls-benefit-spark"><Icon name="sparkles" size={17}/></span></span>
+        <span className="ls-benefit-description">NFT로 발급되는 쿠폰을 사용하며<br/>환전과 결제 없이 편하게 다니기!</span>
+        <span className="ls-benefit-action">혜택 둘러보기<span><Icon name="arrow-right" size={16}/></span></span>
+      </button>
+      <div className="ls-list-tools"><label className="ls-region glass"><Icon name="pin" size={14}/><span>지역</span><select aria-label="관광지 지역 선택" value={district} onChange={event => { setDistrict(event.target.value); setVisibleCount(24); }}><option value="전체">부산 전체</option>{shopDistricts.map(area => <option key={area} value={area}>{area}</option>)}</select></label><span role="status">{shown.length}곳</span></div>
+      <div className="ex-section-heading"><h2>{district === '전체' ? '어디에서 시작할까요?' : `${district}에서 시작해요`}</h2><span>{Math.min(visibleCount, shown.length)}곳 보기</span></div>
+      <div className="ls-landmarks">{shown.slice(0, visibleCount).map(landmark => {
+        const hasImage = landmark.illustrated || !landmark.image.includes('/placeholders/');
+        return <button className="ls-landmark glass" key={landmark.id} onClick={() => onNavigate(`/shop/near/${landmark.id}`)} aria-label={`${landmark.name} 주변 매장 보기`}>
+          <span className="ls-district">{landmark.district}</span>
+          {hasImage ? <img className={landmark.illustrated ? '' : 'ls-photo'} src={landmark.image} alt="" loading="lazy" /> : <span className={`ls-attraction-art ls-art-${landmark.category}`} aria-hidden="true"><Icon name={landmark.category === '바다' || landmark.category === '자연' ? 'compass' : landmark.category === '야경' ? 'sparkles' : 'pin'} size={40}/><small>{landmark.category}</small></span>}
+          <div><h3>{landmark.name}</h3><p>{hasShopCoordinates(landmark) ? '가까운 식당·카페 보기' : `${landmark.district} 매장 보기`}</p></div><span className="ls-card-arrow"><Icon name="arrow-right" size={15} /></span>
+        </button>;
+      })}</div>
+      {visibleCount < shown.length && <button className="btn glass ls-load-more" onClick={() => setVisibleCount(count => count + 24)}>관광지 {Math.min(24, shown.length - visibleCount)}곳 더 보기<Icon name="chevron-down" size={16}/></button>}
+      {!shown.length && <div className="empty-state ex-empty"><Icon name="pin" size={28} /><h3>이 지역의 관광지를 준비하고 있어요</h3><button className="btn glass" onClick={() => setDistrict('전체')}>전체 관광지 보기</button></div>}
+      <p className="ex-footnote">식사권·할인권을 골라 Solana로 간편하게.<br />제휴와 이용권은 화면 체험을 위한 예시입니다.</p>
+    </div>;
+  }
+
+  const located = hasShopCoordinates(selected);
+  const localNearby = located ? merchantsNear(selected) : [];
+  const merchants = localNearby.filter(merchant => {
+    const inCategory = filter === '전체' || (filter === '식당' && merchant.category === 'restaurant') || (filter === '카페' && merchant.category === 'cafe');
+    return inCategory && `${merchant.name} ${merchant.menu} ${merchant.address}`.toLocaleLowerCase().includes(search);
+  });
+  const legacyNames = localNearby.map(merchant => normalizeName(merchant.name));
+  const moreRestaurants = restaurantsForShopLandmark(selected).filter(restaurant =>
+    !legacyNames.includes(normalizeName(restaurant.name)) && matchesQuery(restaurant, query) &&
+    (filter === '전체' || filter === '식당' && restaurant.category === 'restaurant' || filter === '카페' && restaurant.category === 'cafe'));
+  const hotels = hotelOffersForShopLandmark(selected).map(findProduct).filter((product): product is Product => !!product).filter(product => (filter === '전체' || filter === '호텔') && `${product.merchant} ${product.title}`.toLocaleLowerCase().includes(search));
+  const close = merchants.filter(merchant => merchant.distance <= 3);
+  const farther = merchants.filter(merchant => merchant.distance > 3);
+  const hotelGroups = Object.values(hotels.reduce<Record<string, Product[]>>((groups, product) => { (groups[product.merchant] ||= []).push(product); return groups; }, {}));
+  const count = merchants.length + hotelGroups.length + moreRestaurants.length;
+  const openProduct = (id: string) => onNavigate(`/shop/near/${selected.id}/${id}`);
+  const merchantCards = (items: typeof merchants) => <div className="ls-merchant-list">{items.map(merchant => {
+    const offers = merchant.productIds.map(findProduct).filter((product): product is Product => !!product);
+    return <article className="ls-merchant glass" key={merchant.id}>
+      <button className="ls-merchant-main" onClick={() => offers[0] && openProduct(offers[0].id)} aria-label={`${merchant.name} 이용권 보기`}>
+        <img src={merchant.photo} alt={merchant.name} loading="lazy" />
+        <div><span className="ls-merchant-meta">{merchant.category === 'restaurant' ? '식당' : '카페'} · 직선 약 {merchant.distance.toFixed(1)}km</span><h3>{merchant.name}</h3><p>{merchant.menu}</p><span className="ls-address"><Icon name="pin" size={12} />{merchant.address}</span></div>
+      </button>
+      <OfferRows offers={offers} onSelect={openProduct} />
+    </article>;
+  })}</div>;
+
+  return <div className="page-content ex-screen ls-screen">
+    <section className="ls-selected glass"><div><p className="eyebrow">YOUR NEXT STOP</p><h1>{selected.name}</h1><p>{selected.area}</p><button className="pill" onClick={() => onNavigate('/shop')}>관광지 변경 <Icon name="chevron-right" size={13} /></button></div>{selected.illustrated || !selected.image.includes('/placeholders/') ? <img src={selected.image} alt="" /> : <span className="ls-selected-art" aria-hidden="true"><Icon name="pin" size={64}/></span>}</section>
+    <p className="ls-place-description">{selected.description}</p>
+    {!located && <p className="ls-distance-note"><Icon name="pin" size={15}/><span>이 관광지의 위치 정보가 아직 없어, {selected.district} 매장을 먼저 보여드려요. 방문 전 매장 주소를 확인해 주세요.</span></p>}
+    <Search value={query} onChange={updateQuery} placeholder="매장 이름이나 메뉴를 검색하세요" label="주변 매장 검색" />
+    <div className="ex-chips ls-category" aria-label="주변 매장 카테고리">{categories.map(category => <button key={category} className={`pill ${filter === category ? 'ex-chip-active' : ''}`} onClick={() => { setFilter(category); setMerchantCount(20); }} aria-pressed={filter === category}>{category}</button>)}</div>
+    <div className="ex-section-heading ls-result-heading"><h2>{search ? '검색한 주변 매장' : filter === '전체' ? '주변에서 만나는 즐거움' : filter === '호텔' ? '이 권역에서 머물기' : `여행길에 들를 ${filter}`}</h2><span role="status">{count}곳</span></div>
+    {!!close.length && merchantCards(close)}
+    {!!farther.length && <section className="ls-farther"><div className="ls-subheading"><Icon name="compass" size={16} /><div><h3>조금 더 이동하면</h3><p>가까운 순으로 모았어요. 이동 거리를 확인해 주세요.</p></div></div>{merchantCards(farther)}</section>}
+    {!!moreRestaurants.length && <section className="ls-more-restaurants"><div className="ex-section-heading"><h2>{located ? '공식 자료에서 찾은 주변 맛집' : `${selected.district}에서 찾은 맛집`}</h2><span>{moreRestaurants.length}곳</span></div><div className="ls-merchant-list">{moreRestaurants.slice(0, merchantCount).map(restaurant=>{
+      const image=restaurantImage(restaurant);
+      return <article className="ls-merchant glass" key={restaurant.id}><button className="ls-merchant-main" onClick={()=>onNavigate(`/shop/near/${selected.id}/food/${restaurant.id}`)} aria-label={`${restaurant.name} 매장과 이용권 보기`}><img src={image.src} alt={image.caption?'메뉴 일러스트':restaurant.name} loading="lazy"/><div><span className="ls-merchant-meta">{restaurant.distance == null ? `${restaurant.district} · 거리 정보 없음` : `직선 약 ${restaurant.distance.toFixed(1)}km`}{restaurant.rank?` · Buust ${restaurant.rank}위`:''}</span><h3>{restaurant.name}</h3><p>{restaurant.menu||restaurant.description}</p>{image.caption&&<small className="ls-address">메뉴 일러스트 · 매장 실사진 아님</small>}</div></button><OfferRows offers={productsForRestaurant(restaurant.id)} onSelect={openProduct}/></article>;
+    })}</div>{merchantCount < moreRestaurants.length && <button className="btn glass ls-load-more" onClick={() => setMerchantCount(count => count + 20)}>매장 {Math.min(20, moreRestaurants.length - merchantCount)}곳 더 보기<Icon name="chevron-down" size={16}/></button>}</section>}
+    {!!hotelGroups.length && <div className="ls-merchant-list ls-hotels">{hotelGroups.map(offers => <article className="ls-merchant glass" key={offers[0].merchant}><button className="ls-merchant-main" onClick={() => openProduct(offers[0].id)} aria-label={`${offers[0].merchant} 이용권 보기`}><img src={offers[0].image} alt="" loading="lazy" /><div><span className="ls-merchant-meta">호텔 · {offers[0].district} 권역 추천</span><h3>{offers[0].merchant}</h3><p>산책의 끝에서, 여유로운 하룻밤.</p></div></button><OfferRows offers={offers} onSelect={openProduct} /></article>)}</div>}
+    {!count && <div className="empty-state ex-empty"><Icon name={filter === '호텔' ? 'hotel' : 'search'} size={28} /><h3>{query ? '일치하는 매장이 없어요' : '이곳의 혜택을 준비하고 있어요'}</h3><p>{query ? '다른 매장이나 메뉴로 찾아보세요.' : '다른 카테고리의 주변 매장을 둘러보세요.'}</p><button className="btn glass" onClick={() => { setQuery(''); setFilter('전체'); }}>이 랜드마크 주변 전체 보기</button></div>}
+    <p className="ex-footnote">거리는 관광지에서 매장까지의 직선거리로,<br />실제 이동 경로와 다를 수 있어요.<br />공식 맛집 정보와 데모 이용권을 구분해 안내합니다.</p>
+  </div>;
+}
+
+function Search({ value, onChange, placeholder, label }: { value: string; onChange: (value: string) => void; placeholder: string; label: string }) {
+  return <label className="ex-search glass"><Icon name="search" size={18} /><input value={value} onChange={event => onChange(event.target.value)} placeholder={placeholder} aria-label={label} />{value && <button aria-label="검색어 지우기" onClick={() => onChange('')}><Icon name="close" size={15} /></button>}</label>;
+}
+
+function OfferRows({ offers, onSelect }: { offers: Product[]; onSelect: (id: string) => void }) {
+  return <div className="ls-offers">{offers.map(product => <button key={product.id} onClick={() => onSelect(product.id)} aria-label={`${product.merchant} ${product.title} ${formatSol(product.price)} SOL`}><span className={`ls-offer-kind ${product.kind === '할인권' ? 'is-discount' : ''}`}>{product.kind}</span><span className="ls-offer-title">{product.kind === '할인권' ? product.benefit : product.title}</span><strong>{formatSol(product.price)} <small>SOL</small></strong><Icon name="chevron-right" size={14} /></button>)}</div>;
+}

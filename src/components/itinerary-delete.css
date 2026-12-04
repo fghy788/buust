@@ -1,0 +1,5 @@
+.stop-add .stop-remove{display:flex;align-items:center;justify-content:center;gap:3px;margin-left:auto;padding:6px 8px;min-height:28px;background:#f5e8ef80;border:1px solid #fff9;border-radius:12px;color:#ad6a8c;font-size:10px;white-space:nowrap}
+.stop-remove:focus-visible{outline:2px solid #b36b9e;outline-offset:3px}
+.route-delete-notice{font-size:11px;line-height:1.7;color:#947099;margin:-12px 0 18px;overflow-wrap:anywhere}
+.itinerary-delete-course{display:flex;justify-content:flex-end;margin:10px 0 22px;min-width:0}
+.itinerary-delete-course:has(.route-delete.is-confirming) + .payment-tray{position:static}

@@ -1,0 +1,184 @@
+.itinerary-celebrity .celebrity-course-cover {
+  position: relative;
+  overflow: hidden;
+  margin: 0 0 24px;
+  aspect-ratio: 16 / 11;
+  border: 1px solid #ffffffc9;
+  border-radius: 26px;
+  background: #ddd7e7;
+  box-shadow: 0 12px 28px #6e517b15;
+}
+
+.itinerary-celebrity .celebrity-course-cover > img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+
+.itinerary-celebrity .celebrity-course-cover > figcaption {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: 9px;
+  padding: 22px;
+  color: #fff;
+  background: linear-gradient(180deg, transparent 35%, #211328a8);
+}
+
+.itinerary-celebrity .celebrity-course-cover figcaption > span {
+  padding: 5px 10px;
+  border: 1px solid #ffffff66;
+  border-radius: 20px;
+  background: #ffffff24;
+  backdrop-filter: blur(10px);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.itinerary-celebrity .celebrity-course-cover figcaption > strong {
+  font-size: 27px;
+  font-weight: 700;
+  letter-spacing: -.7px;
+  line-height: 1.2;
+  text-shadow: 0 2px 12px #21132840;
+}
+
+.itinerary-celebrity .itinerary-heading h1 {
+  font-size: 25px;
+  line-height: 1.45;
+  letter-spacing: -1px;
+}
+
+.itinerary-celebrity .celebrity-course-intro {
+  margin: -3px 0 24px;
+}
+
+.itinerary-celebrity .celebrity-course-intro > p {
+  color: #61576b;
+  font-size: 13px;
+  line-height: 1.9;
+  word-break: keep-all;
+}
+
+.itinerary-celebrity .celebrity-cover-credit {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin-top: 12px;
+  color: #8a6b97;
+  font-size: 10px;
+  line-height: 1.7;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.itinerary-celebrity .celebrity-cover-credit .icon {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.itinerary-celebrity .timeline-stop {
+  padding-bottom: 29px;
+}
+
+.itinerary-celebrity .celebrity-stop-photo {
+  overflow: hidden;
+  margin: 12px 0 0;
+  border: 1px solid #ffffffb3;
+  border-radius: 18px;
+  background: #ffffff80;
+}
+
+.itinerary-celebrity .celebrity-stop-photo > img {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  display: block;
+  object-fit: cover;
+  background: #e8e0ec;
+}
+
+.itinerary-celebrity .celebrity-stop-photo > figcaption {
+  padding: 10px 12px;
+  color: #8a507f;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.65;
+}
+
+.itinerary-celebrity .celebrity-stop-tip {
+  margin: 12px 0 0;
+  color: #74677e;
+  font-size: 12px;
+  line-height: 1.8;
+  word-break: keep-all;
+}
+
+.itinerary-celebrity .celebrity-stop-tip > span {
+  display: block;
+  margin-bottom: 3px;
+  color: #9b6c9b;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.itinerary-celebrity .celebrity-course-sources {
+  margin: 5px 0 22px;
+  padding: 16px;
+  border-radius: 20px;
+}
+
+.itinerary-celebrity .celebrity-course-sources > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: #685574;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+
+.itinerary-celebrity .celebrity-course-sources > summary::-webkit-details-marker {
+  display: none;
+}
+
+.itinerary-celebrity .celebrity-course-sources[open] > summary > .icon {
+  transform: rotate(180deg);
+}
+
+.itinerary-celebrity .celebrity-course-sources ul {
+  display: grid;
+  gap: 12px;
+  margin: 16px 0 0;
+  padding: 15px 0 0;
+  border-top: 1px solid #b7a2c322;
+  list-style: none;
+}
+
+.itinerary-celebrity .celebrity-course-sources a {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  color: #8c7496;
+  font-size: 11px;
+  line-height: 1.65;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.itinerary-celebrity .celebrity-course-sources a > .icon {
+  flex-shrink: 0;
+  margin-top: 3px;
+}
+
+.itinerary-celebrity .celebrity-course-sources summary:focus-visible {
+  outline: 2px solid #b369ac;
+  outline-offset: 5px;
+  border-radius: 4px;
+}

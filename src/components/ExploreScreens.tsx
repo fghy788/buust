@@ -1,0 +1,76 @@
+'use client';
+
+import { useState } from 'react';
+import { findProduct, travelRoutes } from '@/lib/data';
+import { useBuust } from '@/lib/store';
+import type { Itinerary, Profile } from '@/lib/types';
+import { RouteMap } from './BusanMap';
+import { Icon } from './Icon';
+import { RouteDeleteButton } from './RouteDeleteButton';
+import { TravelCurrentRoute } from './TravelCurrentRoute';
+import './explore.css';
+
+type ScreenProps = { onNavigate: (path: string) => void };
+export { LandmarkShopScreen as ShopScreen } from './LandmarkShop';
+export { CelebrityCoursesScreen as CoursesScreen } from './CelebrityCourses';
+
+function Avatar({ route, small = false }: { route: Itinerary; small?: boolean }) {
+  return <span className={`ex-avatar ${small ? 'ex-avatar-small' : ''}`}>
+    {route.avatar.startsWith('/') || route.avatar.startsWith('http')
+      ? <img src={route.avatar} alt="" /> : route.avatar || route.author.slice(0, 1)}
+  </span>;
+}
+
+function TravelCard({ route, onNavigate }: { route: Itinerary } & ScreenProps) {
+  const { likedRouteIds, toggleLike } = useBuust();
+  const liked = likedRouteIds.includes(route.id);
+  return <article className="ex-travel-card">
+    <button className="ex-travel-map" onClick={() => onNavigate(`/travel/${route.id}`)} aria-label={`${route.author}의 ${route.title} 상세 보기`}>
+      <RouteMap route={route} compact /><span className="ex-map-tag">{route.stops.length}곳 · {route.duration}</span>
+    </button>
+    <div className="ex-travel-card-info">
+      <div className="ex-author-row"><span><Avatar route={route} small />{route.author}</span><button className={`ex-like ${liked ? 'ex-liked' : ''}`} onClick={() => toggleLike(route.id)} aria-label={`${route.title} ${liked ? '좋아요 취소' : '좋아요'}`} aria-pressed={liked}><Icon name="heart" size={17} /></button></div>
+      <button className="ex-travel-title" onClick={() => onNavigate(`/travel/${route.id}`)}><h3>{route.title}</h3></button>
+      <p>{route.review}</p>
+    </div>
+  </article>;
+}
+
+export function TravelScreen({ onNavigate }: ScreenProps) {
+  const [filter, setFilter] = useState('추천');
+  const { likedRouteIds } = useBuust();
+  const shown = filter === '좋아요' ? travelRoutes.filter(route => likedRouteIds.includes(route.id))
+    : filter === '바다 산책' ? travelRoutes.filter(route => /바다|해변|광안|해운대|민락/.test(`${route.title} ${route.tags.join(' ')}`)) : travelRoutes;
+  return <div className="page-content ex-screen ex-travel">
+    <TravelCurrentRoute onNavigate={onNavigate} />
+    <div className="ex-section-heading"><div><p className="ex-overline">TRAVELER’S ROUTES</p><h2>여행자가 남긴 길</h2></div><span>부산의 여행 기록</span></div>
+    <div className="ex-chips" aria-label="여행자 루트 필터">{['추천', '바다 산책', '좋아요'].map(label => <button key={label} className={`pill ${filter === label ? 'ex-chip-active' : ''}`} aria-pressed={filter === label} onClick={() => setFilter(label)}>{label === '좋아요' && <Icon name="heart" size={13} />}{label}</button>)}</div>
+    {shown.length ? <div className="ex-travel-grid">{shown.map(route => <TravelCard key={route.id} route={route} onNavigate={onNavigate} />)}</div> : <div className="empty-state ex-empty"><Icon name="heart" size={28} /><h3>마음에 드는 길을 모아보세요</h3><p>루트의 하트를 누르면 여기에 모아둘게요.</p><button className="btn" onClick={() => setFilter('추천')}>추천 루트 보기</button></div>}
+    <p className="ex-footnote">여행자 루트와 후기는 시연용 콘텐츠입니다.</p>
+  </div>;
+}
+
+export function MyScreen({ onNavigate }: ScreenProps) {
+  const { profile, setProfile, balance, walletConnected, connectWallet, topUp, tickets, savedRoutes, setCurrentRoute } = useBuust();
+  const [ticketFilter, setTicketFilter] = useState<'available' | 'used'>('available');
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState<Profile>(profile);
+  const [walletNotice, setWalletNotice] = useState('');
+  const shownTickets = tickets.filter(ticket => ticket.status === ticketFilter);
+  const openSaved = (route: Itinerary) => { setCurrentRoute(route); onNavigate('/itinerary/current'); };
+  const openProfile = () => { setDraft(profile); setEditing(true); };
+  const saveProfile = () => { if (!draft.name.trim()) return; setProfile({ ...draft, name: draft.name.trim() }); setEditing(false); };
+  return <div className="page-content ex-screen ex-my">
+    <div className="ex-profile"><div className="ex-profile-avatar"><img src="/assets/brand/symbol-lift.png" alt="" /></div><div><p className="ex-tag">MY BUUST</p><h1>{profile.name}님의 부산</h1><p>{profile.nation} · {profile.language}</p></div><button className="icon-button glass" onClick={openProfile} aria-label="프로필 수정"><Icon name="edit" size={17} /></button></div>
+    {editing && <form className="glass ex-profile-form" onSubmit={e => { e.preventDefault(); saveProfile(); }}><label>이름<input value={draft.name} maxLength={16} onChange={e => setDraft({ ...draft, name: e.target.value })} required /></label><div className="ex-form-columns"><label>국가<select value={draft.nation} onChange={e => setDraft({ ...draft, nation: e.target.value })}>{['대한민국', '한국', '일본', '미국', '대만', '중국', '싱가포르'].map(nation => <option key={nation}>{nation}</option>)}</select></label><label>언어<select value={draft.language} onChange={e => setDraft({ ...draft, language: e.target.value })}>{['한국어', 'English', '日本語'].map(language => <option key={language}>{language}</option>)}</select></label></div><p className="ex-footnote">국가와 언어는 프로필 설정에 저장됩니다. 화면은 한국어로 제공됩니다.</p><div className="ex-form-actions"><button type="button" className="btn" onClick={() => setEditing(false)}>취소</button><button className="btn btn-primary" type="submit">저장</button></div></form>}
+    <section className="ex-wallet-card glass"><div className="ex-wallet-top"><span><Icon name="wallet" size={17} />Buust Wallet</span><span className="ex-demo-badge">DEMO</span></div><div className="ex-wallet-balance">{balance.toFixed(3)} <span>SOL</span></div><p>가볍게 준비하고, 여행에만 집중하세요.</p><div className="ex-wallet-actions">{!walletConnected ? <button className="btn btn-primary" onClick={() => { connectWallet(); setWalletNotice('데모 지갑이 연결됐어요.'); }}>데모 지갑 연결</button> : <span className="ex-connected"><Icon name="check" size={15} />데모 지갑 연결됨</span>}<button className="btn glass" onClick={() => { topUp(); setWalletNotice('데모 잔액 1 SOL을 추가했어요.'); }}><Icon name="plus" size={15} />1 SOL 충전</button></div>{walletNotice && <p className="ex-wallet-notice" role="status">{walletNotice}</p>}</section>
+    <div className="ex-profile-stats"><div><strong>{savedRoutes.length}</strong><span>저장한 일정</span></div><div><strong>{tickets.filter(ticket => ticket.status === 'available').length}</strong><span>보유 이용권</span></div><div><strong>{tickets.filter(ticket => ticket.status === 'used').length}</strong><span>사용한 이용권</span></div></div>
+    <div className="ex-section-heading"><h2>나의 이용권</h2><Icon name="ticket" size={19} /></div>
+    <div className="ex-ticket-tabs glass"><button className={ticketFilter === 'available' ? 'ex-tab-active' : ''} onClick={() => setTicketFilter('available')}>사용 가능 <span>{tickets.filter(t => t.status === 'available').length}</span></button><button className={ticketFilter === 'used' ? 'ex-tab-active' : ''} onClick={() => setTicketFilter('used')}>사용 완료 <span>{tickets.filter(t => t.status === 'used').length}</span></button></div>
+    <div className="ex-ticket-list">{shownTickets.map(ticket => { const product = findProduct(ticket.productId); if (!product) return null; return <button className="ex-ticket-card glass" key={ticket.id} onClick={() => onNavigate(`/my/tickets/${ticket.id}`)}><img src={product.image} alt="" /><div><span>{product.kind} · {product.district}</span><h3>{product.merchant}</h3><p>{product.title}</p>{ticket.booking && <small>{ticket.booking.date} · {ticket.booking.guests}명</small>}</div><Icon name="chevron-right" size={18} /></button>; })}</div>
+    {!shownTickets.length && <div className="ex-empty ex-ticket-empty"><Icon name="ticket" size={28} /><h3>{ticketFilter === 'available' ? '다음 여행을 준비해볼까요?' : '아직 사용한 이용권이 없어요'}</h3><p>{ticketFilter === 'available' ? '구매한 이용권이 이곳에 모여요.' : '매장에서 사용한 이용권과 후기를 확인해요.'}</p>{ticketFilter === 'available' && <button className="btn" onClick={() => onNavigate('/shop')}>혜택 둘러보기</button>}</div>}
+    <div className="ex-section-heading"><h2>저장한 일정</h2><span>{savedRoutes.length}개</span></div>
+    {savedRoutes.length ? <div className="ex-saved-list">{savedRoutes.map(route => <article className="ex-saved-route glass" key={route.id}><button className="ex-saved-preview" onClick={() => openSaved(route)}><RouteMap route={route} compact /></button><div><button onClick={() => openSaved(route)}><h3>{route.title}</h3></button><p>{route.stops.length}곳 · {route.duration}</p><div className="ex-saved-actions"><button className="ex-share-link" onClick={() => onNavigate(`/share/${route.id}`)}><Icon name="share" size={14} />루트 공유하기</button><RouteDeleteButton routeId={route.id} title={route.title} /></div></div></article>)}</div> : <button className="ex-save-prompt glass" onClick={() => onNavigate('/courses')}><span className="ex-prompt-icon"><Icon name="bookmark" size={22} /></span><span><strong>마음에 드는 코스를 담아보세요</strong><small>나만의 부산 여행이 시작되는 곳</small></span><Icon name="chevron-right" size={17} /></button>}
+    <p className="ex-footnote">데모 지갑과 이용권입니다. 실제 자산은 이동하지 않습니다.<br />저장한 내용은 이 브라우저에서 유지됩니다.</p>
+  </div>;
+}
