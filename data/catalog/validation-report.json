@@ -1,0 +1,133 @@
+{
+  "counts": {
+    "checkedAt": "2026-12-03",
+    "restaurantCount": 376,
+    "restaurantOnlyCount": 340,
+    "cafeCount": 36,
+    "attractionCount": 212,
+    "individualPlaceCount": 201,
+    "articleCount": 11,
+    "themeCount": 9,
+    "rankedCount": 100,
+    "rankingMethod": [
+      {
+        "label": "공식 관광 자료 수록",
+        "points": 40
+      },
+      {
+        "label": "추가 비공식 출처 도메인당10,최대30",
+        "points": 30
+      },
+      {
+        "label": "부산 대표음식",
+        "points": 15
+      },
+      {
+        "label": "공식선정근거건당10,최대20",
+        "points": 20
+      },
+      {
+        "label": "주소및좌표확보",
+        "points": 5
+      }
+    ],
+    "tieBreak": "이름순",
+    "scope": "웹 전체 순위나 미식 평점이 아닌 Buust의 자료 기반 탐색용 추천 순서",
+    "sourceLists": [
+      "https://www.visitbusan.net/index.do?menuCd=DOM_000000201002000000",
+      "https://www.visitbusan.net/index.do?menuCd=DOM_000000201001000000"
+    ]
+  },
+  "duplicateIds": {
+    "food": 0,
+    "attractions": 0
+  },
+  "missingAddress": {
+    "food": 0,
+    "attractions": 0
+  },
+  "missingCoordinates": {
+    "food": 4,
+    "attractions": 11
+  },
+  "foodDistricts": {
+    "부산진구": 39,
+    "연제구": 14,
+    "수영구": 49,
+    "중구": 35,
+    "동구": 23,
+    "해운대구": 55,
+    "기장군": 24,
+    "남구": 24,
+    "사하구": 11,
+    "영도구": 16,
+    "사상구": 14,
+    "동래구": 30,
+    "금정구": 13,
+    "서구": 8,
+    "강서구": 12,
+    "북구": 9
+  },
+  "rankingTop10": [
+    {
+      "rank": 1,
+      "name": "개금밀면",
+      "score": 90,
+      "why": "공식 관광 소개 · 추가 출처 3곳 확인 · 밀면 테마"
+    },
+    {
+      "rank": 2,
+      "name": "국제밀면 본점",
+      "score": 90,
+      "why": "공식 관광 소개 · 추가 출처 2곳 확인 · 밀면 테마 · 2026 부산의 맛 목록 수록"
+    },
+    {
+      "rank": 3,
+      "name": "안목",
+      "score": 80,
+      "why": "공식 관광 소개 · 돼지국밥 테마 · 2026 부산의 맛 목록 수록"
+    },
+    {
+      "rank": 4,
+      "name": "할매가야밀면",
+      "score": 80,
+      "why": "공식 관광 소개 · 추가 출처 2곳 확인 · 밀면 테마"
+    },
+    {
+      "rank": 5,
+      "name": "초량밀면",
+      "score": 75,
+      "why": "공식 관광 소개 · 추가 출처 2곳 확인 · 밀면 테마"
+    },
+    {
+      "rank": 6,
+      "name": "금수복국 해운대본점",
+      "score": 70,
+      "why": "공식 관광 소개 · 복국 테마 · 2026 부산의 맛 목록 수록"
+    },
+    {
+      "rank": 7,
+      "name": "기장해변짚불곰장어",
+      "score": 70,
+      "why": "공식 관광 소개 · 곰장어 테마 · 2026 부산의 맛 목록 수록"
+    },
+    {
+      "rank": 8,
+      "name": "내호냉면",
+      "score": 70,
+      "why": "공식 관광 소개 · 추가 출처 1곳 확인 · 밀면 테마"
+    },
+    {
+      "rank": 9,
+      "name": "부산약콩밀면 이기대본점",
+      "score": 70,
+      "why": "공식 관광 소개 · 밀면 테마 · 2026 부산의 맛 목록 수록"
+    },
+    {
+      "rank": 10,
+      "name": "삼성밀면",
+      "score": 70,
+      "why": "공식 관광 소개 · 밀면 테마 · 2026 부산의 맛 목록 수록"
+    }
+  ]
+}

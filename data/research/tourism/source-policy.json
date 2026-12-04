@@ -1,0 +1,30 @@
+{
+  "checkedAt": "2026-12-03",
+  "collectionMethod": "Public official tourism category and explicitly selected supplementary detail pages; factual fields only",
+  "primarySource": {
+    "name": "부산광역시 공식 관광포털 VisitBusan",
+    "url": "https://www.visitbusan.net/index.do?menuCd=DOM_000000201001000000",
+    "licenseAssessment": "Individual copyright and KOGL notices apply; no blanket image license assumed. Location facts retained with provenance, original short descriptions written separately."
+  },
+  "copyrightPolicy": {
+    "url": "https://www.busan.go.kr/cright",
+    "summary": "Public-nuri conditions depend on the individual content marking. Attribution must be maintained; some types restrict commercial use or modifications."
+  },
+  "archivePolicy": {
+    "url": "https://www.visitbusan.net/archive/article/list.nm?menuCd=8",
+    "summary": "Use follows each asset's KOGL type. Unmarked or non-free assets require permission beyond viewing."
+  },
+  "openApiReviewedNotConsumed": {
+    "url": "https://www.data.go.kr/data/15063481/openapi.do",
+    "name": "부산광역시_부산명소정보 서비스",
+    "endpoint": "https://apis.data.go.kr/6260000/AttractionService",
+    "requiresServiceKey": true,
+    "metadataModified": "2025-05-26",
+    "metadataLicense": "이용허락범위 제한 없음",
+    "note": "This API metadata license was not automatically applied to website photographs or articles."
+  },
+  "imagesDownloaded": 0,
+  "imageUrlsIncluded": 0,
+  "fullArticleBodiesStored": false,
+  "sourceAttributionRequiredInProduct": true
+}

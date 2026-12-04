@@ -1,0 +1,1073 @@
+[
+  {
+    "name": "국제밀면 본점",
+    "district": "연제구",
+    "address": "부산광역시 연제구 중앙대로1235번길 23-6",
+    "latitude": 35.19689,
+    "longitude": 129.07785,
+    "menu": "물밀면 · 비빔밀면",
+    "tags": [
+      "밀면",
+      "연제구",
+      "물밀면"
+    ],
+    "sourceRecordId": "95",
+    "sources": [
+      {
+        "name": "VisitBusan 음식 상세",
+        "url": "https://www.visitbusan.net/index.do?menuCd=DOM_000000201002001000&uc_seq=95&lang_cd=ko",
+        "type": "official",
+        "claim": "물밀면과 비빔밀면을 대표 메뉴로 안내하는 연제구 밀면집.",
+        "accessedAt": "2026-12-03",
+        "accessStatus": "opened_body",
+        "verificationMethod": "공개 공식 HTML 수집본의 설명·주소·대표 메뉴·지도 좌표 필드 확인",
+        "rawEvidencePath": "data/research/food/raw/detail-95.html"
+      },
+      {
+        "name": "GQ Korea · 전국 밀면 맛집 지도 15",
+        "url": "https://www.gqkorea.co.kr/2024/07/23/전국-밀면-맛집-15/",
+        "type": "guide",
+        "claim": "밀면 음식점 소개 목록에 포함하고 해당 점포의 도로명 주소를 제시한다.",
+        "accessedAt": "2026-12-03",
+        "accessStatus": "opened_body",
+        "publishedAt": "2024-07-23"
+      },
+      {
+        "name": "Sangseek · 부산 밀면 맛집 5개",
+        "url": "https://sangseek.com/index.php/sangseeks/부산-밀면-맛집-5개/ko",
+        "type": "guide",
+        "claim": "해당 식당을 부산 밀면 음식점으로 소개한다. 과거 리뷰 수·평점·가격은 사용하지 않았다.",
+        "accessedAt": "2026-12-03",
+        "accessStatus": "opened_body",
+        "publishedAt": "2023-03-06"
+      },
+      {
+        "name": "한국관광공사 · 월간그집 밀면 BEST 4",
+        "url": "https://korean.visitkorea.or.kr/detail/rem_detail.do?cotid=58680c46-8aad-4dea-b535-fa37dc79207f",
+        "type": "official",
+        "claim": "한국관광공사 밀면 소개 기사에 포함한다. 예전 가격·운영시간은 현재 정보로 옮기지 않았다.",
+        "accessedAt": "2026-12-03",
+        "accessStatus": "opened_body"
+      }
+    ],
+    "awards": [],
+    "checkedAt": "2026-12-03",
+    "description": "물밀면과 비빔밀면을 대표 메뉴로 안내하는 연제구 밀면집.",
+    "isRegionalSignature": true,
+    "descriptionProvenance": "접근 확인한 출처의 사실을 짧게 요약. 직접 방문 평가 아님."
+  },
+  {
+    "name": "할매가야밀면",
+    "district": "중구",
+    "address": "부산광역시 중구 광복로 56-14",
+    "latitude": 35.098934,
+    "longitude": 129.03122,
+    "menu": "밀면, 비빔밀면",
+    "tags": [
+      "밀면",
+      "남포동",
+      "원도심"
+    ],
+    "sourceRecordId": "102",
+    "sources": [
+      {
+        "name": "VisitBusan 음식 상세",
+        "url": "https://www.visitbusan.net/index.do?menuCd=DOM_000000201002001000&uc_seq=102&lang_cd=ko",
+        "type": "official",
+        "claim": "광복로 골목에 있는 밀면·비빔밀면 전문점.",
+        "accessedAt": "2026-12-03",
+        "accessStatus": "opened_body",
+        "verificationMethod": "공개 공식 HTML 수집본의 설명·주소·대표 메뉴·지도 좌표 필드 확인",
+        "rawEvidencePath": "data/research/food/raw/detail-102.html"
+      },
+      {
+        "name": "Sangseek · 부산 밀면 맛집 5개",
+        "url": "https://sangseek.com/index.php/sangseeks/부산-밀면-맛집-5개/ko",
+        "type": "guide",
+        "claim": "해당 식당을 부산 밀면 음식점으로 소개한다. 과거 리뷰 수·평점·가격은 사용하지 않았다.",
+        "accessedAt": "2026-12-03",
+        "accessStatus": "opened_body",
+        "publishedAt": "2023-03-06"
+      },
+      {
+        "name": "Rank Three · 부산 밀면 세 곳 비교",
+        "url": "https://rankthree.com/ko/busan-milmyeon-three",
+        "type": "guide",
+        "claim": "공식 관광자료를 바탕으로 세 밀면집을 비교한 자료조사 글에 포함한다.",
+        "accessedAt": "2026-12-03",
+        "accessStatus": "opened_body",
+        "independenceNote": "직접 방문 후기가 아닌 공식 자료 재정리. 독립적인 맛 검증으로 취급하지 않는다.",
+        "publishedAt": "2026-10-23"
+      },
+      {
+        "name": "한국관광공사 · 월간그집 밀면 BEST 4",
+        "url": "https://korean.visitkorea.or.kr/detail/rem_detail.do?cotid=58680c46-8aad-4dea-b535-fa37dc79207f",
+        "type": "official",
+        "claim": "한국관광공사 밀면 소개 기사에 포함한다. 예전 가격·운영시간은 현재 정보로 옮기지 않았다.",
+        "accessedAt": "2026-12-03",
+        "accessStatus": "opened_body"
+      }
+    ],
+    "awards": [],
+    "checkedAt": "2026-12-03",
+    "description": "광복로 골목에 있는 밀면·비빔밀면 전문점.",
+    "isRegionalSignature": true,
+    "descriptionProvenance": "접근 확인한 출처의 사실을 짧게 요약. 직접 방문 평가 아님."
+  },
+  {
+    "name": "가야할매밀면",
+    "district": "연제구",
+    "address": "부산 연제구 월드컵대로 145번길 32",
+    "latitude": 35.185196,
+    "longitude": 129.07988,
+    "menu": "물 밀면, 비빔밀면",
+    "tags": [
+      "밀면",
+      "연산동"
+    ],
+    "sourceRecordId": "94",
+    "sources": [
+      {
+        "name": "VisitBusan 음식 상세",
+        "url": "https://www.visitbusan.net/index.do?menuCd=DOM_000000201002001000&uc_seq=94&lang_cd=ko",
+        "type": "official",
+        "claim": "연제구 월드컵대로145번길의 밀면집으로 만두도 소개한다.",
+        "accessedAt": "2026-12-03",
+        "accessStatus": "opened_body",
+        "verificationMethod": "공개 공식 HTML 수집본의 설명·주소·대표 메뉴·지도 좌표 필드 확인",
+        "rawEvidencePath": "data/research/food/raw/detail-94.html"
+      }
+    ],
+    "awards": [],
+    "checkedAt": "2026-12-03",
+    "description": "연제구 월드컵대로145번길의 밀면집으로 만두도 소개한다.",
+    "isRegionalSignature": true,
+    "descriptionProvenance": "접근 확인한 출처의 사실을 짧게 요약. 직접 방문 평가 아님."
+  },
+  {
+    "name": "삼성밀면",
+    "district": "부산진구",
+    "address": "부산진구 월드컵대로449번길 47",
+    "latitude": 35.181423,
+    "longitude": 129.05115,
+    "menu": "밀면 · 주물럭",
+    "tags": [
+      "밀면",
+      "초읍",
+      "부산진구"
+    ],
+    "sourceRecordId": "1507",
+    "sources": [
+      {
+        "name": "VisitBusan 음식 상세",
+        "url": "https://www.visitbusan.net/index.do?menuCd=DOM_000000201002001000&uc_seq=1507&lang_cd=ko",
+        "type": "official",
+        "claim": "초읍의 밀면집으로 밀면과 주물럭을 대표 메뉴로 안내한다.",
+        "accessedAt": "2026-12-03",
+        "accessStatus": "opened_body",
+        "verificationMethod": "공개 공식 HTML 수집본의 설명·주소·대표 메뉴·지도 좌표 필드 확인",
+        "rawEvidencePath": "data/research/food/raw/detail-1507.html"
+      }
+    ],
+    "awards": [],
+    "checkedAt": "2026-12-03",
+    "description": "초읍의 밀면집으로 밀면과 주물럭을 대표 메뉴로 안내한다.",
+    "isRegionalSignature": true,
+    "descriptionProvenance": "접근 확인한 출처의 사실을 짧게 요약. 직접 방문 평가 아님."
+  },
+  {
+    "name": "대연밀면",
+    "district": "남구",
+    "address": "부산광역시 남구 천제등로 55(1층)",
+    "latitude": 35.13132,
+    "longitude": 129.08981,
+    "menu": "비빔밀면, 들깨칼국수",
+    "tags": [
+      "밀면",
+      "대연동"
+    ],
+    "sourceRecordId": "1510",
+    "sources": [
+      {
+        "name": "VisitBusan 음식 상세",
+        "url": "https://www.visitbusan.net/index.do?menuCd=DOM_000000201002001000&uc_seq=1510&lang_cd=ko",
+        "type": "official",
+        "claim": "대연동에서 비빔밀면과 들깨칼국수를 안내하는 음식점.",
+        "accessedAt": "2026-12-03",
+        "accessStatus": "opened_body",
+        "verificationMethod": "공개 공식 HTML 수집본의 설명·주소·대표 메뉴·지도 좌표 필드 확인",
+        "rawEvidencePath": "data/research/food/raw/detail-1510.html"
+      }
+    ],
+    "awards": [],
+    "checkedAt": "2026-12-03",
+    "description": "대연동에서 비빔밀면과 들깨칼국수를 안내하는 음식점.",
+    "isRegionalSignature": true,
+    "descriptionProvenance": "접근 확인한 출처의 사실을 짧게 요약. 직접 방문 평가 아님."
+  },
+  {
+    "name": "부산약콩밀면 이기대본점",
+    "district": "남구",
+    "address": "부산광역시 남구 동명로145번길 80 1층",
+    "latitude": 35.123108,
+    "longitude": 129.11333,
+    "menu": "물밀면 · 물비빔밀면",
+    "tags": [
+      "밀면",
+      "용호동"
+    ],
+    "sourceRecordId": "1508",
+    "sources": [
+      {
+        "name": "VisitBusan 음식 상세",
+        "url": "https://www.visitbusan.net/index.do?menuCd=DOM_000000201002001000&uc_seq=1508&lang_cd=ko",
+        "type": "official",
+        "claim": "약콩을 사용한 면과 물밀면·물비빔밀면 메뉴를 소개한다.",
+        "accessedAt": "2026-12-03",
+        "accessStatus": "opened_body",
+        "verificationMethod": "공개 공식 HTML 수집본의 설명·주소·대표 메뉴·지도 좌표 필드 확인",
+        "rawEvidencePath": "data/research/food/raw/detail-1508.html"
+      }
+    ],
+    "awards": [],
+    "checkedAt": "2026-12-03",
+    "description": "약콩을 사용한 면과 물밀면·물비빔밀면 메뉴를 소개한다.",
+    "isRegionalSignature": true,
+    "descriptionProvenance": "접근 확인한 출처의 사실을 짧게 요약. 직접 방문 평가 아님."
+  },
+  {
+    "name": "당감밀면",
+    "district": "부산진구",
+    "address": "부산진구 당감로 5 삼익아파트상가 B동 1층",
+    "latitude": 35.162247,
+    "longitude": 129.03975,
+    "menu": "밀면, 비빔밀면, 손만두4개/8개, 손칼국수",
+    "tags": [
+      "밀면",
+      "당감동"
+    ],
+    "sourceRecordId": "1108",
+    "sources": [
+      {
+        "name": "VisitBusan 음식 상세",
+        "url": "https://www.visitbusan.net/index.do?menuCd=DOM_000000201002001000&uc_seq=1108&lang_cd=ko",
+        "type": "official",
+        "claim": "당감동의 밀면 음식점으로 공식 관광 음식 목록에 등재되어 있다.",
+        "accessedAt": "2026-12-03",
+        "accessStatus": "opened_body",
+        "verificationMethod": "공개 공식 HTML 수집본의 설명·주소·대표 메뉴·지도 좌표 필드 확인",
+        "rawEvidencePath": "data/research/food/raw/detail-1108.html"
+      }
+    ],
+    "awards": [],
+    "checkedAt": "2026-12-03",
+    "description": "당감동의 밀면 음식점으로 공식 관광 음식 목록에 등재되어 있다.",
+    "isRegionalSignature": true,
+    "descriptionProvenance": "접근 확인한 출처의 사실을 짧게 요약. 직접 방문 평가 아님."
+  },
+  {
+    "name": "만포밀면옥",
+    "district": "",
+    "address": "부산광역시 기장읍 차성로 322번길 40",
+    "latitude": 35.245934,
+    "longitude": 129.21597,
+    "menu": "물밀면, 비빔밀면, 찐만두",
+    "tags": [
+      "밀면"
+    ],
+    "sourceRecordId": "1221",
+    "sources": [
+      {
+        "name": "VisitBusan 음식 상세",
+        "url": "https://www.visitbusan.net/index.do?menuCd=DOM_000000201002001000&uc_seq=1221&lang_cd=ko",
+        "type": "official",
+        "claim": "공식 관광 음식 목록에 등재된 밀면 음식점.",
+        "accessedAt": "2026-12-03",
+        "accessStatus": "opened_body",
+        "verificationMethod": "공개 공식 HTML 수집본의 설명·주소·대표 메뉴·지도 좌표 필드 확인",
+        "rawEvidencePath": "data/research/food/raw/detail-1221.html"
+      }
+    ],
+    "awards": [],
+    "checkedAt": "2026-12-03",
+    "description": "공식 관광 음식 목록에 등재된 밀면 음식점.",
+    "isRegionalSignature": true,
+    "descriptionProvenance": "접근 확인한 출처의 사실을 짧게 요약. 직접 방문 평가 아님."
+  },
+  {
+    "name": "면채움",
+    "district": "금정구",
+    "address": "부산광역시 금정구 금정로231번길 11",
+    "latitude": 35.24463,
+    "longitude": 129.0901,
+    "menu": "밀면, 비빔만두",
+    "tags": [
+      "밀면",
+      "금정구"
+    ],
+    "sourceRecordId": "1509",
+    "sources": [
+      {
+        "name": "VisitBusan 음식 상세",
+        "url": "https://www.visitbusan.net/index.do?menuCd=DOM_000000201002001000&uc_seq=1509&lang_cd=ko",
+        "type": "official",
+        "claim": "금정구의 밀면과 비빔만두 전문점.",
+        "accessedAt": "2026-12-03",
+        "accessStatus": "opened_body",
+        "verificationMethod": "공개 공식 HTML 수집본의 설명·주소·대표 메뉴·지도 좌표 필드 확인",
+        "rawEvidencePath": "data/research/food/raw/detail-1509.html"
+      }
+    ],
+    "awards": [],
+    "checkedAt": "2026-12-03",
+    "description": "금정구의 밀면과 비빔만두 전문점.",
+    "isRegionalSignature": true,
+    "descriptionProvenance": "접근 확인한 출처의 사실을 짧게 요약. 직접 방문 평가 아님."
+  },
+  {
+    "name": "다리집 본점",
+    "district": "수영구",
+    "address": "부산광역시 수영구 남천바다로10번길 70 101호",
+    "latitude": 35.146637,
+    "longitude": 129.11076,
+    "menu": "떡볶이, A세트",
+    "tags": [
+      "분식",
+      "떡볶이",
+      "광안리"
+    ],
+    "sourceRecordId": "942",
+    "sources": [
+      {
+        "name": "VisitBusan 음식 상세",
+        "url": "https://www.visitbusan.net/index.do?menuCd=DOM_000000201002001000&uc_seq=942&lang_cd=ko",
+        "type": "official",
+        "claim": "남천동의 떡볶이·오징어튀김을 소개하는 분식집.",
+        "accessedAt": "2026-12-03",
+        "accessStatus": "opened_body",
+        "verificationMethod": "공개 공식 HTML 수집본의 설명·주소·대표 메뉴·지도 좌표 필드 확인",
+        "rawEvidencePath": "data/research/food/raw/detail-942.html"
+      }
+    ],
+    "awards": [],
+    "checkedAt": "2026-12-03",
+    "description": "남천동의 떡볶이·오징어튀김을 소개하는 분식집.",
+    "isRegionalSignature": true,
+    "descriptionProvenance": "접근 확인한 출처의 사실을 짧게 요약. 직접 방문 평가 아님."
+  },
+  {
+    "name": "홍옥당",
+    "district": "수영구",
+    "address": "부산 수영구 남천동로 108번길 49",
+    "latitude": 35.146893,
+    "longitude": 129.11392,
+    "menu": "단팥빵, 단팥죽",
+    "tags": [
+      "카페",
+      "단팥빵",
+      "광안리"
+    ],
+    "sourceRecordId": "959",
+    "sources": [
+      {
+        "name": "VisitBusan 음식 상세",
+        "url": "https://www.visitbusan.net/index.do?menuCd=DOM_000000201002001000&uc_seq=959&lang_cd=ko",
+        "type": "official",
+        "claim": "광안리 인근에서 단팥빵·단팥죽을 판매하는 팥 전문점.",
+        "accessedAt": "2026-12-03",
+        "accessStatus": "opened_body",
+        "verificationMethod": "공개 공식 HTML 수집본의 설명·주소·대표 메뉴·지도 좌표 필드 확인",
+        "rawEvidencePath": "data/research/food/raw/detail-959.html"
+      },
+      {
+        "name": "홍옥당 공식 브랜드 소개",
+        "url": "https://hongokdang.co.kr/shopinfo/company.html",
+        "type": "official",
+        "claim": "공식 회사 소개에서 팥 전문 브랜드와 수영구 주소를 확인했다.",
+        "accessedAt": "2026-12-03",
+        "accessStatus": "opened_body"
+      }
+    ],
+    "awards": [],
+    "checkedAt": "2026-12-03",
+    "description": "광안리 인근에서 단팥빵·단팥죽을 판매하는 팥 전문점.",
+    "isRegionalSignature": false,
+    "descriptionProvenance": "접근 확인한 출처의 사실을 짧게 요약. 직접 방문 평가 아님."
+  },
+  {
+    "name": "이가네떡볶이",
+    "district": "중구",
+    "address": "부산광역시 중구 부평1길 48",
+    "latitude": 35.10156,
+    "longitude": 129.02602,
+    "menu": "떡볶이 1인분, 떡튀 1인분",
+    "tags": [
+      "분식",
+      "떡볶이",
+      "부평깡통시장"
+    ],
+    "sourceRecordId": "1527",
+    "sources": [
+      {
+        "name": "VisitBusan 음식 상세",
+        "url": "https://www.visitbusan.net/index.do?menuCd=DOM_000000201002001000&uc_seq=1527&lang_cd=ko",
+        "type": "official",
+        "claim": "부평1길 시장 골목에서 떡볶이와 튀김을 안내하는 분식집.",
+        "accessedAt": "2026-12-03",
+        "accessStatus": "opened_body",
+        "verificationMethod": "공개 공식 HTML 수집본의 설명·주소·대표 메뉴·지도 좌표 필드 확인",
+        "rawEvidencePath": "data/research/food/raw/detail-1527.html"
+      }
+    ],
+    "awards": [],
+    "checkedAt": "2026-12-03",
+    "description": "부평1길 시장 골목에서 떡볶이와 튀김을 안내하는 분식집.",
+    "isRegionalSignature": true,
+    "descriptionProvenance": "접근 확인한 출처의 사실을 짧게 요약. 직접 방문 평가 아님."
+  },
+  {
+    "name": "바우노바",
+    "district": "중구",
+    "address": "부산광역시 중구 광복로 97번길 6",
+    "latitude": 35.099163,
+    "longitude": 129.03558,
+    "menu": "아메리카노, 카페라떼",
+    "tags": [
+      "카페",
+      "커피",
+      "남포동"
+    ],
+    "sourceRecordId": "1467",
+    "sources": [
+      {
+        "name": "VisitBusan 음식 상세",
+        "url": "https://www.visitbusan.net/index.do?menuCd=DOM_000000201002001000&uc_seq=1467&lang_cd=ko",
+        "type": "official",
+        "claim": "광복로에서 아메리카노·카페라떼를 안내하는 커피 전문점.",
+        "accessedAt": "2026-12-03",
+        "accessStatus": "opened_body",
+        "verificationMethod": "공개 공식 HTML 수집본의 설명·주소·대표 메뉴·지도 좌표 필드 확인",
+        "rawEvidencePath": "data/research/food/raw/detail-1467.html"
+      }
+    ],
+    "awards": [],
+    "checkedAt": "2026-12-03",
+    "description": "광복로에서 아메리카노·카페라떼를 안내하는 커피 전문점.",
+    "isRegionalSignature": false,
+    "descriptionProvenance": "접근 확인한 출처의 사실을 짧게 요약. 직접 방문 평가 아님."
+  },
+  {
+    "name": "웨이브온커피",
+    "district": "기장군",
+    "address": "부산광역시 기장군 장안읍 해맞이로 286",
+    "latitude": 35.32225,
+    "longitude": 129.26979,
+    "menu": "월내 라떼, 브라질 캄포 알레그레 드립 커피",
+    "tags": [
+      "카페",
+      "오션뷰",
+      "기장"
+    ],
+    "sourceRecordId": "174",
+    "sources": [
+      {
+        "name": "VisitBusan 음식 상세",
+        "url": "https://www.visitbusan.net/index.do?menuCd=DOM_000000201002001000&uc_seq=174&lang_cd=ko",
+        "type": "official",
+        "claim": "기장 해변을 바라보며 드립커피와 라떼를 즐기는 카페.",
+        "accessedAt": "2026-12-03",
+        "accessStatus": "opened_body",
+        "verificationMethod": "공개 공식 HTML 수집본의 설명·주소·대표 메뉴·지도 좌표 필드 확인",
+        "rawEvidencePath": "data/research/food/raw/detail-174.html"
+      }
+    ],
+    "awards": [],
+    "checkedAt": "2026-12-03",
+    "description": "기장 해변을 바라보며 드립커피와 라떼를 즐기는 카페.",
+    "isRegionalSignature": false,
+    "descriptionProvenance": "접근 확인한 출처의 사실을 짧게 요약. 직접 방문 평가 아님."
+  },
+  {
+    "name": "칠암사계",
+    "district": "기장군",
+    "address": "부산광역시 기장군 일광읍 칠암1길 7-10",
+    "latitude": 35.299957,
+    "longitude": 129.25919,
+    "menu": "소금빵(2) · 칠암돌만주",
+    "tags": [
+      "카페",
+      "베이커리",
+      "기장"
+    ],
+    "sourceRecordId": "1448",
+    "sources": [
+      {
+        "name": "VisitBusan 음식 상세",
+        "url": "https://www.visitbusan.net/index.do?menuCd=DOM_000000201002001000&uc_seq=1448&lang_cd=ko",
+        "type": "official",
+        "claim": "기장 바다 앞에서 소금빵과 칠암돌만주를 안내하는 베이커리 카페.",
+        "accessedAt": "2026-12-03",
+        "accessStatus": "opened_body",
+        "verificationMethod": "공개 공식 HTML 수집본의 설명·주소·대표 메뉴·지도 좌표 필드 확인",
+        "rawEvidencePath": "data/research/food/raw/detail-1448.html"
+      },
+      {
+        "name": "봄날의 기록 · 칠암사계 방문기",
+        "url": "https://ppomparc.tistory.com/83",
+        "type": "blog",
+        "claim": "기장 칠암사계의 소금빵과 카페 방문 경험을 기록한 개인 후기. 당시 대기시간은 재사용하지 않았다.",
+        "accessedAt": "2026-12-03",
+        "accessStatus": "opened_body",
+        "publishedAt": "2022-08-23"
+      }
+    ],
+    "awards": [],
+    "checkedAt": "2026-12-03",
+    "description": "기장 바다 앞에서 소금빵과 칠암돌만주를 안내하는 베이커리 카페.",
+    "isRegionalSignature": false,
+    "descriptionProvenance": "접근 확인한 출처의 사실을 짧게 요약. 직접 방문 평가 아님."
+  },
+  {
+    "name": "올드머그",
+    "district": "해운대구",
+    "address": "부산광역시 해운대구 송정구덕포길 122, 1층",
+    "latitude": 35.17039,
+    "longitude": 129.19714,
+    "menu": "시나몬 크림라떼, 스페셜티 아메리카노",
+    "tags": [
+      "카페",
+      "송정",
+      "구덕포"
+    ],
+    "sourceRecordId": "1460",
+    "sources": [
+      {
+        "name": "VisitBusan 음식 상세",
+        "url": "https://www.visitbusan.net/index.do?menuCd=DOM_000000201002001000&uc_seq=1460&lang_cd=ko",
+        "type": "official",
+        "claim": "구덕포 산책길과 해변열차 인근의 핸드드립 카페.",
+        "accessedAt": "2026-12-03",
+        "accessStatus": "opened_body",
+        "verificationMethod": "공개 공식 HTML 수집본의 설명·주소·대표 메뉴·지도 좌표 필드 확인",
+        "rawEvidencePath": "data/research/food/raw/detail-1460.html"
+      }
+    ],
+    "awards": [],
+    "checkedAt": "2026-12-03",
+    "description": "구덕포 산책길과 해변열차 인근의 핸드드립 카페.",
+    "isRegionalSignature": false,
+    "descriptionProvenance": "접근 확인한 출처의 사실을 짧게 요약. 직접 방문 평가 아님."
+  },
+  {
+    "name": "모모스커피 본점",
+    "district": "금정구",
+    "address": "부산광역시 금정구 오시게로 20",
+    "latitude": 35.21928,
+    "longitude": 129.08643,
+    "menu": "오늘의 핸드드립 · 아메리카노 쇼콜라",
+    "tags": [
+      "카페",
+      "커피",
+      "온천장"
+    ],
+    "sourceRecordId": "127",
+    "sources": [
+      {
+        "name": "VisitBusan 음식 상세",
+        "url": "https://www.visitbusan.net/index.do?menuCd=DOM_000000201002001000&uc_seq=127&lang_cd=ko",
+        "type": "official",
+        "claim": "온천장 인근에서 직접 로스팅한 커피를 선보이는 본점.",
+        "accessedAt": "2026-12-03",
+        "accessStatus": "opened_body",
+        "verificationMethod": "공개 공식 HTML 수집본의 설명·주소·대표 메뉴·지도 좌표 필드 확인",
+        "rawEvidencePath": "data/research/food/raw/detail-127.html"
+      }
+    ],
+    "awards": [],
+    "checkedAt": "2026-12-03",
+    "description": "온천장 인근에서 직접 로스팅한 커피를 선보이는 본점.",
+    "isRegionalSignature": false,
+    "descriptionProvenance": "접근 확인한 출처의 사실을 짧게 요약. 직접 방문 평가 아님."
+  },
+  {
+    "name": "쌍둥이돼지국밥 본점",
+    "district": "남구",
+    "address": "부산광역시 남구 유엔평화로 35-1",
+    "latitude": 35.13177,
+    "longitude": 129.0923,
+    "menu": "돼지국밥 · 수육백반",
+    "tags": [
+      "돼지국밥",
+      "대연동"
+    ],
+    "sourceRecordId": "204",
+    "sources": [
+      {
+        "name": "VisitBusan 음식 상세",
+        "url": "https://www.visitbusan.net/index.do?menuCd=DOM_000000201002001000&uc_seq=204&lang_cd=ko",
+        "type": "official",
+        "claim": "대연동의 돼지국밥·수육백반 전문점.",
+        "accessedAt": "2026-12-03",
+        "accessStatus": "opened_body",
+        "verificationMethod": "공개 공식 HTML 수집본의 설명·주소·대표 메뉴·지도 좌표 필드 확인",
+        "rawEvidencePath": "data/research/food/raw/detail-204.html"
+      }
+    ],
+    "awards": [],
+    "checkedAt": "2026-12-03",
+    "description": "대연동의 돼지국밥·수육백반 전문점.",
+    "isRegionalSignature": true,
+    "descriptionProvenance": "접근 확인한 출처의 사실을 짧게 요약. 직접 방문 평가 아님."
+  },
+  {
+    "name": "합천국밥집",
+    "district": "남구",
+    "address": "부산광역시 남구 용호로 235",
+    "latitude": 35.111244,
+    "longitude": 129.11125,
+    "menu": "돼지국밥 · 수육 / 45,000",
+    "tags": [
+      "돼지국밥",
+      "용호동"
+    ],
+    "sourceRecordId": "1511",
+    "sources": [
+      {
+        "name": "VisitBusan 음식 상세",
+        "url": "https://www.visitbusan.net/index.do?menuCd=DOM_000000201002001000&uc_seq=1511&lang_cd=ko",
+        "type": "official",
+        "claim": "용호동에서 맑은 국물의 돼지국밥을 소개하는 식당.",
+        "accessedAt": "2026-12-03",
+        "accessStatus": "opened_body",
+        "verificationMethod": "공개 공식 HTML 수집본의 설명·주소·대표 메뉴·지도 좌표 필드 확인",
+        "rawEvidencePath": "data/research/food/raw/detail-1511.html"
+      },
+      {
+        "name": "MICHELIN Guide · 부산 2024 빕구르망 발표",
+        "url": "https://guide.michelin.com/kr/ko/article/michelin-guide-ceremony/the-michelin-guide-seoul-and-busan-2024-bib-gourmand-selection-korean",
+        "type": "official",
+        "claim": "2024년 부산 빕구르망 명단에 식당 이름을 확인했다.",
+        "accessedAt": "2026-12-03",
+        "accessStatus": "opened_body",
+        "publishedAt": "2024-02-22"
+      },
+      {
+        "name": "MICHELIN Guide · 돼지국밥 식당 6곳",
+        "url": "https://guide.michelin.com/kr/ko/article/dining-out/michelin-guide-recommends-6-must-visit-dwaeji-gukbap-restaurants-and-how-best-to-enjoy-them-kr",
+        "type": "official",
+        "claim": "부산의 돼지국밥 식당으로 소개한다. 현 주소는 최신 VisitBusan 자료를 우선했다.",
+        "accessedAt": "2026-12-03",
+        "accessStatus": "opened_body",
+        "publishedAt": "2025-02-02"
+      }
+    ],
+    "awards": [
+      {
+        "name": "미쉐린 가이드 빕구르망",
+        "year": 2024,
+        "issuer": "MICHELIN Guide",
+        "sourceUrl": "https://guide.michelin.com/kr/ko/article/michelin-guide-ceremony/the-michelin-guide-seoul-and-busan-2024-bib-gourmand-selection-korean",
+        "accessStatus": "opened_body",
+        "note": "2024년 선정 이력만 확인. 현재 연도의 유지 여부를 뜻하지 않는다."
+      }
+    ],
+    "checkedAt": "2026-12-03",
+    "description": "용호동에서 맑은 국물의 돼지국밥을 소개하는 식당.",
+    "isRegionalSignature": true,
+    "descriptionProvenance": "접근 확인한 출처의 사실을 짧게 요약. 직접 방문 평가 아님."
+  },
+  {
+    "name": "안목",
+    "district": "수영구",
+    "address": "부산광역시 수영구 광남로22번길 3",
+    "latitude": 35.144928,
+    "longitude": 129.11075,
+    "menu": "돼지국밥 · 삼겹수육",
+    "tags": [
+      "돼지국밥",
+      "남천동"
+    ],
+    "sourceRecordId": "2896",
+    "sources": [
+      {
+        "name": "VisitBusan 음식 상세",
+        "url": "https://www.visitbusan.net/index.do?menuCd=DOM_000000201002001000&uc_seq=2896&lang_cd=ko",
+        "type": "official",
+        "claim": "돼지국밥을 현대적으로 풀어낸 수영구 음식점.",
+        "accessedAt": "2026-12-03",
+        "accessStatus": "opened_body",
+        "verificationMethod": "공개 공식 HTML 수집본의 설명·주소·대표 메뉴·지도 좌표 필드 확인",
+        "rawEvidencePath": "data/research/food/raw/detail-2896.html"
+      },
+      {
+        "name": "MICHELIN Guide · 부산 2024 빕구르망 발표",
+        "url": "https://guide.michelin.com/kr/ko/article/michelin-guide-ceremony/the-michelin-guide-seoul-and-busan-2024-bib-gourmand-selection-korean",
+        "type": "official",
+        "claim": "2024년 부산 빕구르망 명단에 식당 이름을 확인했다.",
+        "accessedAt": "2026-12-03",
+        "accessStatus": "opened_body",
+        "publishedAt": "2024-02-22"
+      },
+      {
+        "name": "MICHELIN Guide · 돼지국밥 식당 6곳",
+        "url": "https://guide.michelin.com/kr/ko/article/dining-out/michelin-guide-recommends-6-must-visit-dwaeji-gukbap-restaurants-and-how-best-to-enjoy-them-kr",
+        "type": "official",
+        "claim": "부산의 돼지국밥 식당으로 소개한다. 현 주소는 최신 VisitBusan 자료를 우선했다.",
+        "accessedAt": "2026-12-03",
+        "accessStatus": "opened_body",
+        "publishedAt": "2025-02-02"
+      }
+    ],
+    "awards": [
+      {
+        "name": "미쉐린 가이드 빕구르망",
+        "year": 2024,
+        "issuer": "MICHELIN Guide",
+        "sourceUrl": "https://guide.michelin.com/kr/ko/article/michelin-guide-ceremony/the-michelin-guide-seoul-and-busan-2024-bib-gourmand-selection-korean",
+        "accessStatus": "opened_body",
+        "note": "2024년 선정 이력만 확인. 현재 연도의 유지 여부를 뜻하지 않는다."
+      }
+    ],
+    "addressNote": "2025 미쉐린 소개의 남구 분포로145가 아니라 2026년 VisitBusan 상세의 수영구 광남로22번길3을 위치로 사용한다.",
+    "checkedAt": "2026-12-03",
+    "description": "돼지국밥을 현대적으로 풀어낸 수영구 음식점.",
+    "isRegionalSignature": true,
+    "descriptionProvenance": "접근 확인한 출처의 사실을 짧게 요약. 직접 방문 평가 아님."
+  },
+  {
+    "name": "신발원",
+    "district": "동구",
+    "address": "부산 동구 대영로243번길62",
+    "latitude": 35.114815,
+    "longitude": 129.03873,
+    "menu": "고기만두 · 군만두",
+    "tags": [
+      "만두",
+      "차이나타운",
+      "부산역"
+    ],
+    "sourceRecordId": "242",
+    "sources": [
+      {
+        "name": "VisitBusan 음식 상세",
+        "url": "https://www.visitbusan.net/index.do?menuCd=DOM_000000201002001000&uc_seq=242&lang_cd=ko",
+        "type": "official",
+        "claim": "부산 차이나타운에서 고기만두·군만두를 판매하는 음식점.",
+        "accessedAt": "2026-12-03",
+        "accessStatus": "opened_body",
+        "verificationMethod": "공개 공식 HTML 수집본의 설명·주소·대표 메뉴·지도 좌표 필드 확인",
+        "rawEvidencePath": "data/research/food/raw/detail-242.html"
+      }
+    ],
+    "awards": [],
+    "checkedAt": "2026-12-03",
+    "description": "부산 차이나타운에서 고기만두·군만두를 판매하는 음식점.",
+    "isRegionalSignature": true,
+    "descriptionProvenance": "접근 확인한 출처의 사실을 짧게 요약. 직접 방문 평가 아님."
+  },
+  {
+    "name": "초량 1941",
+    "district": "동구",
+    "address": "부산광역시 동구 망양로 533-5",
+    "latitude": 35.11969,
+    "longitude": 129.02942,
+    "menu": "바닐라우유, 생강우유",
+    "tags": [
+      "카페",
+      "초량",
+      "산복도로"
+    ],
+    "sourceRecordId": "245",
+    "sources": [
+      {
+        "name": "VisitBusan 음식 상세",
+        "url": "https://www.visitbusan.net/index.do?menuCd=DOM_000000201002001000&uc_seq=245&lang_cd=ko",
+        "type": "official",
+        "claim": "초량 산복도로의 카페로 공식 관광 음식 목록에 등재되어 있다.",
+        "accessedAt": "2026-12-03",
+        "accessStatus": "opened_body",
+        "verificationMethod": "공개 공식 HTML 수집본의 설명·주소·대표 메뉴·지도 좌표 필드 확인",
+        "rawEvidencePath": "data/research/food/raw/detail-245.html"
+      }
+    ],
+    "awards": [],
+    "checkedAt": "2026-12-03",
+    "description": "초량 산복도로의 카페로 공식 관광 음식 목록에 등재되어 있다.",
+    "isRegionalSignature": false,
+    "descriptionProvenance": "접근 확인한 출처의 사실을 짧게 요약. 직접 방문 평가 아님."
+  },
+  {
+    "name": "개금밀면",
+    "district": "부산진구",
+    "address": "부산광역시 부산진구 가야공원로14번길 88-8",
+    "menu": "물밀면, 비빔밀면, 만두",
+    "tags": [
+      "밀면",
+      "개금",
+      "시장"
+    ],
+    "sources": [
+      {
+        "name": "VisitBusan 미식투어",
+        "url": "https://www.visitbusan.net/index.do?lang_cd=ko&menuCd=DOM_000000202003001000&uc_seq=2430",
+        "type": "official",
+        "claim": "개금시장 골목의 밀면집으로 물·비빔밀면과 만두를 안내한다.",
+        "accessedAt": "2026-12-03",
+        "accessStatus": "opened_body"
+      },
+      {
+        "name": "Sangseek · 부산 밀면 맛집 5개",
+        "url": "https://sangseek.com/index.php/sangseeks/부산-밀면-맛집-5개/ko",
+        "type": "guide",
+        "claim": "해당 식당을 부산 밀면 음식점으로 소개한다. 과거 리뷰 수·평점·가격은 사용하지 않았다.",
+        "accessedAt": "2026-12-03",
+        "accessStatus": "opened_body",
+        "publishedAt": "2023-03-06"
+      },
+      {
+        "name": "Rank Three · 부산 밀면 세 곳 비교",
+        "url": "https://rankthree.com/ko/busan-milmyeon-three",
+        "type": "guide",
+        "claim": "공식 관광자료를 바탕으로 세 밀면집을 비교한 자료조사 글에 포함한다.",
+        "accessedAt": "2026-12-03",
+        "accessStatus": "opened_body",
+        "independenceNote": "직접 방문 후기가 아닌 공식 자료 재정리. 독립적인 맛 검증으로 취급하지 않는다.",
+        "publishedAt": "2026-10-23"
+      },
+      {
+        "name": "한국관광공사 · 월간그집 밀면 BEST 4",
+        "url": "https://korean.visitkorea.or.kr/detail/rem_detail.do?cotid=58680c46-8aad-4dea-b535-fa37dc79207f",
+        "type": "official",
+        "claim": "한국관광공사 밀면 소개 기사에 포함한다. 예전 가격·운영시간은 현재 정보로 옮기지 않았다.",
+        "accessedAt": "2026-12-03",
+        "accessStatus": "opened_body"
+      },
+      {
+        "name": "두로라 · 개금밀면 in 개금골목시장",
+        "url": "https://durora.tistory.com/12",
+        "type": "blog",
+        "claim": "개금시장 골목의 점포 방문과 밀면 주문 경험을 기록한 개인 후기.",
+        "accessedAt": "2026-12-03",
+        "accessStatus": "opened_body",
+        "publishedAt": "2020-09-24"
+      }
+    ],
+    "awards": [],
+    "latitude": 35.15241,
+    "longitude": 129.02507,
+    "sourceRecordId": "2430",
+    "addressNote": "주소는 이번에 직접 읽은 VisitBusan 상세 HTML을 우선했다. 과거 KTO 기사·일부 가이드의 가야대로482번길9-4 표기는 별도 확인이 필요하여 현재 위치에 사용하지 않았다.",
+    "checkedAt": "2026-12-03",
+    "description": "개금시장 골목의 밀면집으로 물·비빔밀면과 만두를 안내한다.",
+    "isRegionalSignature": true,
+    "descriptionProvenance": "접근 확인한 출처의 사실을 짧게 요약. 직접 방문 평가 아님."
+  },
+  {
+    "name": "동래밀면",
+    "district": "동래구",
+    "address": "부산광역시 동래구 명륜로 47",
+    "menu": "물밀면, 비빔밀면, 왕만두",
+    "tags": [
+      "밀면",
+      "동래",
+      "수안"
+    ],
+    "sources": [
+      {
+        "name": "VisitBusan 미식투어",
+        "url": "https://www.visitbusan.net/index.do?lang_cd=ko&menuCd=DOM_000000202003001000&uc_seq=2205",
+        "type": "official",
+        "claim": "수안역 인근의 밀면집으로 물밀면·비빔밀면·왕만두 등을 안내한다.",
+        "accessedAt": "2026-12-03",
+        "accessStatus": "opened_body"
+      }
+    ],
+    "awards": [],
+    "latitude": 35.19833,
+    "longitude": 129.0842,
+    "sourceRecordId": "2205",
+    "checkedAt": "2026-12-03",
+    "description": "수안역 인근의 밀면집으로 물밀면·비빔밀면·왕만두 등을 안내한다.",
+    "isRegionalSignature": true,
+    "descriptionProvenance": "접근 확인한 출처의 사실을 짧게 요약. 직접 방문 평가 아님."
+  },
+  {
+    "name": "일미밀면",
+    "district": "중구",
+    "address": "부산광역시 중구 대청로99번길 3",
+    "menu": "밀면, 수육",
+    "tags": [
+      "밀면",
+      "남포동",
+      "원도심"
+    ],
+    "sources": [
+      {
+        "name": "VisitBusan 미식투어",
+        "url": "https://www.visitbusan.net/index.do?lang_cd=ko&menuCd=DOM_000000202003001000&uc_seq=2285",
+        "type": "official",
+        "claim": "중구의 밀면과 수육을 함께 소개한 음식점.",
+        "accessedAt": "2026-12-03",
+        "accessStatus": "opened_body"
+      }
+    ],
+    "awards": [],
+    "latitude": 35.103157,
+    "longitude": 129.03073,
+    "sourceRecordId": "2285",
+    "checkedAt": "2026-12-03",
+    "description": "중구의 밀면과 수육을 함께 소개한 음식점.",
+    "isRegionalSignature": true,
+    "descriptionProvenance": "접근 확인한 출처의 사실을 짧게 요약. 직접 방문 평가 아님."
+  },
+  {
+    "name": "내호냉면",
+    "district": "남구",
+    "address": "부산광역시 남구 우암번영로26번길 17",
+    "menu": "냉면, 밀면, 비빔밀면, 만두",
+    "tags": [
+      "밀면",
+      "냉면",
+      "우암동"
+    ],
+    "sources": [
+      {
+        "name": "VisitBusan 미식투어",
+        "url": "https://www.visitbusan.net/index.do?lang_cd=ko&menuCd=DOM_000000202003001000&uc_seq=2428",
+        "type": "official",
+        "claim": "우암동 골목에서 냉면과 밀면을 함께 안내하는 오래된 음식점.",
+        "accessedAt": "2026-12-03",
+        "accessStatus": "opened_body"
+      },
+      {
+        "name": "Rank Three · 부산 밀면 세 곳 비교",
+        "url": "https://rankthree.com/ko/busan-milmyeon-three",
+        "type": "guide",
+        "claim": "공식 관광자료를 바탕으로 세 밀면집을 비교한 자료조사 글에 포함한다.",
+        "accessedAt": "2026-12-03",
+        "accessStatus": "opened_body",
+        "independenceNote": "직접 방문 후기가 아닌 공식 자료 재정리. 독립적인 맛 검증으로 취급하지 않는다.",
+        "publishedAt": "2026-10-23"
+      }
+    ],
+    "awards": [],
+    "latitude": 35.126472,
+    "longitude": 129.07086,
+    "sourceRecordId": "2428",
+    "checkedAt": "2026-12-03",
+    "description": "우암동 골목에서 냉면과 밀면을 함께 안내하는 오래된 음식점.",
+    "isRegionalSignature": true,
+    "descriptionProvenance": "접근 확인한 출처의 사실을 짧게 요약. 직접 방문 평가 아님."
+  },
+  {
+    "name": "춘하추동밀면",
+    "district": "부산진구",
+    "address": "부산광역시 부산진구 서면문화로 48-1",
+    "menu": "물밀면, 비빔밀면, 만두",
+    "tags": [
+      "밀면",
+      "서면"
+    ],
+    "sources": [
+      {
+        "name": "한국관광공사 대한민국 구석구석",
+        "url": "https://korean.visitkorea.or.kr/detail/rem_detail.do?cotid=58680c46-8aad-4dea-b535-fa37dc79207f",
+        "type": "official",
+        "claim": "서면의 밀면 음식점으로 물·비빔밀면과 만두를 소개한다.",
+        "accessedAt": "2026-12-03",
+        "accessStatus": "opened_body"
+      }
+    ],
+    "awards": [],
+    "aliases": [
+      "춘하추동",
+      "춘하추동 밀면 서면본점"
+    ],
+    "locationNote": "공식 기사에서 도로명 주소 확인. 좌표는 추정하지 않았으며 앱 지오코딩 확인 필요.",
+    "checkedAt": "2026-12-03",
+    "description": "서면의 밀면 음식점으로 물·비빔밀면과 만두를 소개한다.",
+    "isRegionalSignature": true,
+    "descriptionProvenance": "접근 확인한 출처의 사실을 짧게 요약. 직접 방문 평가 아님."
+  },
+  {
+    "name": "해운대 가야밀면",
+    "district": "해운대구",
+    "address": "부산광역시 해운대구 좌동순환로 27",
+    "menu": "밀면, 비빔밀면, 만두",
+    "tags": [
+      "밀면",
+      "해운대"
+    ],
+    "sources": [
+      {
+        "name": "한국관광공사 대한민국 구석구석",
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=4b91d86c-1ec8-4de3-a0b2-421305fe02fc",
+        "type": "official",
+        "claim": "해운대에서 밀면·비빔면·만두를 판매하는 전문점.",
+        "accessedAt": "2026-12-03",
+        "accessStatus": "opened_body"
+      },
+      {
+        "name": "GQ Korea · 전국 밀면 맛집 지도 15",
+        "url": "https://www.gqkorea.co.kr/2024/07/23/전국-밀면-맛집-15/",
+        "type": "guide",
+        "claim": "밀면 음식점 소개 목록에 포함하고 해당 점포의 도로명 주소를 제시한다.",
+        "accessedAt": "2026-12-03",
+        "accessStatus": "opened_body",
+        "publishedAt": "2024-07-23"
+      }
+    ],
+    "awards": [],
+    "aliases": [
+      "해운대가야밀면"
+    ],
+    "checkedAt": "2026-12-03",
+    "description": "해운대에서 밀면·비빔면·만두를 판매하는 전문점.",
+    "isRegionalSignature": true,
+    "descriptionProvenance": "접근 확인한 출처의 사실을 짧게 요약. 직접 방문 평가 아님."
+  },
+  {
+    "name": "초량밀면",
+    "district": "동구",
+    "address": "부산광역시 동구 중앙대로 225",
+    "menu": "물밀면, 비빔밀면, 왕만두",
+    "tags": [
+      "밀면",
+      "부산역",
+      "초량"
+    ],
+    "sources": [
+      {
+        "name": "한국관광공사 대한민국 구석구석",
+        "url": "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=1f558287-84ea-43f8-be79-e2a91e8c58e1",
+        "type": "official",
+        "claim": "부산역 맞은편의 물밀면·비빔밀면 전문점.",
+        "accessedAt": "2026-12-03",
+        "accessStatus": "opened_body"
+      },
+      {
+        "name": "GQ Korea · 전국 밀면 맛집 지도 15",
+        "url": "https://www.gqkorea.co.kr/2024/07/23/전국-밀면-맛집-15/",
+        "type": "guide",
+        "claim": "밀면 음식점 소개 목록에 포함하고 해당 점포의 도로명 주소를 제시한다.",
+        "accessedAt": "2026-12-03",
+        "accessStatus": "opened_body",
+        "publishedAt": "2024-07-23"
+      },
+      {
+        "name": "Sangseek · 부산 밀면 맛집 5개",
+        "url": "https://sangseek.com/index.php/sangseeks/부산-밀면-맛집-5개/ko",
+        "type": "guide",
+        "claim": "해당 식당을 부산 밀면 음식점으로 소개한다. 과거 리뷰 수·평점·가격은 사용하지 않았다.",
+        "accessedAt": "2026-12-03",
+        "accessStatus": "opened_body",
+        "publishedAt": "2023-03-06"
+      }
+    ],
+    "awards": [],
+    "checkedAt": "2026-12-03",
+    "description": "부산역 맞은편의 물밀면·비빔밀면 전문점.",
+    "isRegionalSignature": true,
+    "descriptionProvenance": "접근 확인한 출처의 사실을 짧게 요약. 직접 방문 평가 아님."
+  }
+]

@@ -1,0 +1,587 @@
+[
+  {
+    "id": "food-milmyeon-seomyeon",
+    "title": "서면에서 개금까지, 밀면 취향 찾기",
+    "subtitle": "서면 한 그릇 · 공원 산책 · 개금 비교 선택",
+    "theme": "밀면 투어",
+    "description": "춘하추동과 개금 중 메인 한 곳을 고르고 공원 산책을 더한다. 두 집을 비교할 때는 매장 주문 규정을 확인해 나눠 먹거나 점심·이른 저녁으로 분리한다.",
+    "estimatedDuration": 240,
+    "stopNames": [
+      "춘하추동밀면",
+      "부산시민공원",
+      "개금밀면"
+    ],
+    "stops": [
+      {
+        "name": "춘하추동밀면",
+        "note": "첫 밀면 후보. 물·비빔 중 하나를 선택하고 개금과 비교한다면 무리한 추가 주문은 피한다.",
+        "minutes": 45,
+        "choiceGroup": "main-milmyeon",
+        "foodRole": "메인 선택",
+        "address": "부산광역시 부산진구 서면문화로 48-1"
+      },
+      {
+        "name": "부산시민공원",
+        "note": "식사 사이 넉넉하게 걷고 쉬는 시간. 공원 진입점에 따라 이동 거리가 달라진다.",
+        "minutes": 70,
+        "address": "부산광역시 부산진구 시민공원로 73",
+        "latitude": 35.16841,
+        "longitude": 129.05739,
+        "sourceRecordId": "354"
+      },
+      {
+        "name": "개금밀면",
+        "note": "두 번째 식사 후보. 이미 식사했다면 다음 방문으로 저장해도 좋다. 서면에서 개금까지 대중교통 이동을 포함한다.",
+        "minutes": 45,
+        "optional": true,
+        "choiceGroup": "main-milmyeon",
+        "foodRole": "선택 비교",
+        "address": "부산광역시 부산진구 가야공원로14번길 88-8",
+        "latitude": 35.15241,
+        "longitude": 129.02507,
+        "sourceRecordId": "2430"
+      }
+    ],
+    "sourceUrls": [
+      "https://korean.visitkorea.or.kr/detail/rem_detail.do?cotid=58680c46-8aad-4dea-b535-fa37dc79207f",
+      "https://www.visitbusan.net/index.do?menuCd=DOM_000000201001001000&uc_seq=354&lang_cd=ko",
+      "https://www.visitbusan.net/index.do?lang_cd=ko&menuCd=DOM_000000202003001000&uc_seq=2430"
+    ],
+    "routeType": "editorial",
+    "transport": "도보·대중교통",
+    "checkedAt": "2026-12-03",
+    "durationNote": "체류·이동을 합친 편집 예상 시간이며 실시간 길찾기·대기시간 계산값이 아니다.",
+    "foodStopCount": 2,
+    "hasOptionalMeal": true
+  },
+  {
+    "id": "food-milmyeon-dongnae",
+    "title": "동래·연제 밀면, 산책 한 바퀴",
+    "subtitle": "국제밀면 · 온천천 · 동래밀면 · 커피",
+    "theme": "밀면 투어",
+    "description": "국제밀면과 동래밀면은 취향에 따라 한 곳을 고르는 코스다. 비교 시식은 일행과 매장 규정에 맞게 나누고 온천천 산책 뒤 커피로 마무리한다.",
+    "estimatedDuration": 240,
+    "stopNames": [
+      "국제밀면 본점",
+      "온천천시민공원",
+      "동래밀면",
+      "모모스커피 본점"
+    ],
+    "stops": [
+      {
+        "name": "국제밀면 본점",
+        "note": "물밀면·비빔밀면 중 원하는 한 끼를 선택한다.",
+        "minutes": 40,
+        "choiceGroup": "dongnae-main",
+        "foodRole": "메인 선택",
+        "address": "부산광역시 연제구 중앙대로1235번길 23-6",
+        "latitude": 35.19689,
+        "longitude": 129.07785,
+        "sourceRecordId": "95"
+      },
+      {
+        "name": "온천천시민공원",
+        "note": "온천천을 따라 걷는 여유 구간. 방문할 식당에 맞춰 진입 지점을 정한다.",
+        "minutes": 60,
+        "address": "부산 연제구 온천천남로 39 온천천시민공원관리사무소",
+        "latitude": 35.1926613,
+        "longitude": 129.0950928,
+        "sourceRecordId": "METADATA010375"
+      },
+      {
+        "name": "동래밀면",
+        "note": "국제밀면 대신 선택하거나 충분히 쉰 뒤 비교한다. 두 곳 모두 완식해야 하는 코스가 아니다.",
+        "minutes": 40,
+        "optional": true,
+        "choiceGroup": "dongnae-main",
+        "foodRole": "선택 비교",
+        "address": "부산광역시 동래구 명륜로 47",
+        "latitude": 35.19833,
+        "longitude": 129.0842,
+        "sourceRecordId": "2205"
+      },
+      {
+        "name": "모모스커피 본점",
+        "note": "온천장 방향으로 이동해 핸드드립 커피로 마무리한다.",
+        "minutes": 50,
+        "foodRole": "카페",
+        "address": "부산광역시 금정구 오시게로 20",
+        "latitude": 35.21928,
+        "longitude": 129.08643,
+        "sourceRecordId": "127"
+      }
+    ],
+    "sourceUrls": [
+      "https://www.visitbusan.net/index.do?menuCd=DOM_000000201002001000&uc_seq=95&lang_cd=ko",
+      "https://korean.visitkorea.or.kr/detail/rem_detail.do?cotid=58680c46-8aad-4dea-b535-fa37dc79207f",
+      "https://www.visitbusan.net/archive/dataSearch/view.nm?dataSid=METADATA010375",
+      "https://www.visitbusan.net/index.do?lang_cd=ko&menuCd=DOM_000000202003001000&uc_seq=2205",
+      "https://www.visitbusan.net/index.do?menuCd=DOM_000000201002001000&uc_seq=127&lang_cd=ko"
+    ],
+    "routeType": "editorial",
+    "transport": "도보·대중교통",
+    "checkedAt": "2026-12-03",
+    "durationNote": "체류·이동을 합친 편집 예상 시간이며 실시간 길찾기·대기시간 계산값이 아니다.",
+    "foodStopCount": 3,
+    "hasOptionalMeal": true
+  },
+  {
+    "id": "food-nampo-snacks",
+    "title": "남포 골목, 밀면과 작은 간식",
+    "subtitle": "밀면 한 끼 · 부산타워 산책 · 커피 · 시장 분식",
+    "theme": "시장 간식",
+    "description": "밀면 한 끼를 중심으로 원도심을 걷고 떡볶이는 일행과 나누는 작은 간식으로 더한다. 식당 세 곳을 모두 정식 한 끼로 주문할 필요는 없다.",
+    "estimatedDuration": 230,
+    "stopNames": [
+      "할매가야밀면",
+      "용두산공원",
+      "바우노바",
+      "이가네떡볶이"
+    ],
+    "stops": [
+      {
+        "name": "할매가야밀면",
+        "note": "남포동에서 물밀면 또는 비빔밀면으로 한 끼를 시작한다.",
+        "minutes": 40,
+        "foodRole": "메인",
+        "address": "부산광역시 중구 광복로 56-14",
+        "latitude": 35.098934,
+        "longitude": 129.03122,
+        "sourceRecordId": "102"
+      },
+      {
+        "name": "용두산공원",
+        "note": "부산타워 주변 공원을 걸으며 식사 후 쉬어간다.",
+        "minutes": 55,
+        "address": "부산광역시 중구 용두산길 37-55",
+        "latitude": 35.100723,
+        "longitude": 129.03264,
+        "sourceRecordId": "368"
+      },
+      {
+        "name": "바우노바",
+        "note": "광복로로 내려와 취향에 맞는 커피를 고른다.",
+        "minutes": 40,
+        "foodRole": "카페",
+        "address": "부산광역시 중구 광복로 97번길 6",
+        "latitude": 35.099163,
+        "longitude": 129.03558,
+        "sourceRecordId": "1467"
+      },
+      {
+        "name": "이가네떡볶이",
+        "note": "부평시장 골목으로 이동해 떡볶이·튀김을 나눠 먹는다. 배가 부르면 포장 여부를 확인한다.",
+        "minutes": 30,
+        "optional": true,
+        "foodRole": "나눠 먹는 간식",
+        "address": "부산광역시 중구 부평1길 48",
+        "latitude": 35.10156,
+        "longitude": 129.02602,
+        "sourceRecordId": "1527"
+      }
+    ],
+    "sourceUrls": [
+      "https://www.visitbusan.net/index.do?menuCd=DOM_000000201002001000&uc_seq=102&lang_cd=ko",
+      "https://korean.visitkorea.or.kr/detail/rem_detail.do?cotid=58680c46-8aad-4dea-b535-fa37dc79207f",
+      "https://www.visitbusan.net/index.do?menuCd=DOM_000000201001001000&uc_seq=368&lang_cd=ko",
+      "https://www.visitbusan.net/index.do?menuCd=DOM_000000201002001000&uc_seq=1467&lang_cd=ko",
+      "https://www.visitbusan.net/index.do?menuCd=DOM_000000201002001000&uc_seq=1527&lang_cd=ko"
+    ],
+    "routeType": "editorial",
+    "transport": "도보·대중교통",
+    "checkedAt": "2026-12-03",
+    "durationNote": "체류·이동을 합친 편집 예상 시간이며 실시간 길찾기·대기시간 계산값이 아니다.",
+    "foodStopCount": 3,
+    "hasOptionalMeal": true
+  },
+  {
+    "id": "food-gwangalli-snacks",
+    "title": "광안리, 떡볶이부터 팥 디저트까지",
+    "subtitle": "남천동 분식 · 해변 · 단팥빵 · 민락",
+    "theme": "해변 간식",
+    "description": "남천동에서 가볍게 먹고 광안리와 민락을 걷는다. 다리집과 홍옥당은 양을 조절해 나눠 먹기 좋은 조합으로 제안한다.",
+    "estimatedDuration": 210,
+    "stopNames": [
+      "다리집 본점",
+      "홍옥당",
+      "광안리해수욕장",
+      "민락수변공원"
+    ],
+    "stops": [
+      {
+        "name": "다리집 본점",
+        "note": "떡볶이·튀김을 일행과 나눠 먹는 가벼운 식사.",
+        "minutes": 40,
+        "foodRole": "분식",
+        "address": "부산광역시 수영구 남천바다로10번길 70 101호",
+        "latitude": 35.146637,
+        "longitude": 129.11076,
+        "sourceRecordId": "942"
+      },
+      {
+        "name": "홍옥당",
+        "note": "가까운 골목에서 단팥빵이나 팥 디저트를 고른다. 포장해 이동하기에도 좋다.",
+        "minutes": 25,
+        "foodRole": "디저트",
+        "address": "부산 수영구 남천동로 108번길 49",
+        "latitude": 35.146893,
+        "longitude": 129.11392,
+        "sourceRecordId": "959"
+      },
+      {
+        "name": "광안리해수욕장",
+        "note": "광안대교를 바라보며 백사장과 해변길을 걷는다.",
+        "minutes": 60,
+        "address": "부산광역시 수영구 광안해변로 219",
+        "latitude": 35.15318,
+        "longitude": 129.11887,
+        "sourceRecordId": "377"
+      },
+      {
+        "name": "민락수변공원",
+        "note": "민락 방향으로 이동해 바다 전망으로 마무리한다.",
+        "minutes": 40,
+        "address": "부산광역시 수영구 민락동 110-19",
+        "latitude": 35.15487,
+        "longitude": 129.13399,
+        "sourceRecordId": "285"
+      }
+    ],
+    "sourceUrls": [
+      "https://www.visitbusan.net/index.do?menuCd=DOM_000000201002001000&uc_seq=942&lang_cd=ko",
+      "https://www.visitbusan.net/index.do?menuCd=DOM_000000201002001000&uc_seq=959&lang_cd=ko",
+      "https://hongokdang.co.kr/shopinfo/company.html",
+      "https://www.visitbusan.net/index.do?menuCd=DOM_000000201001001000&uc_seq=377&lang_cd=ko",
+      "https://www.visitbusan.net/index.do?menuCd=DOM_000000201001001000&uc_seq=285&lang_cd=ko"
+    ],
+    "routeType": "editorial",
+    "transport": "도보·대중교통",
+    "checkedAt": "2026-12-03",
+    "durationNote": "체류·이동을 합친 편집 예상 시간이며 실시간 길찾기·대기시간 계산값이 아니다.",
+    "foodStopCount": 2,
+    "hasOptionalMeal": false
+  },
+  {
+    "id": "food-haeundae-songjeong",
+    "title": "해운대 밀면, 송정 커피",
+    "subtitle": "밀면 한 그릇 · 두 해변 · 구덕포 카페",
+    "theme": "바다와 카페",
+    "description": "해운대에서 식사한 뒤 해변을 보고 송정으로 이동한다. 해변열차 이용 여부·운행과 대기시간은 별도 확인하며, 예약이 포함된 코스는 아니다.",
+    "estimatedDuration": 270,
+    "stopNames": [
+      "해운대 가야밀면",
+      "해운대해수욕장",
+      "송정해수욕장",
+      "올드머그"
+    ],
+    "stops": [
+      {
+        "name": "해운대 가야밀면",
+        "note": "밀면 한 그릇으로 시작하고 만두는 일행과 나눠 선택한다.",
+        "minutes": 45,
+        "foodRole": "메인",
+        "address": "부산광역시 해운대구 좌동순환로 27"
+      },
+      {
+        "name": "해운대해수욕장",
+        "note": "백사장을 걷고 바다를 보는 시간.",
+        "minutes": 50,
+        "address": "부산광역시 해운대구 해운대해변로 264",
+        "latitude": 35.158474,
+        "longitude": 129.15987,
+        "sourceRecordId": "373"
+      },
+      {
+        "name": "송정해수욕장",
+        "note": "대중교통 또는 택시로 송정에 이동해 해변을 산책한다.",
+        "minutes": 40,
+        "address": "부산광역시 해운대구 송정해변로 62",
+        "latitude": 35.1786,
+        "longitude": 129.19966,
+        "sourceRecordId": "280"
+      },
+      {
+        "name": "올드머그",
+        "note": "구덕포 해변길 끝에서 핸드드립이나 라떼로 쉬어간다.",
+        "minutes": 55,
+        "foodRole": "카페",
+        "address": "부산광역시 해운대구 송정구덕포길 122, 1층",
+        "latitude": 35.17039,
+        "longitude": 129.19714,
+        "sourceRecordId": "1460"
+      }
+    ],
+    "sourceUrls": [
+      "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=4b91d86c-1ec8-4de3-a0b2-421305fe02fc",
+      "https://www.visitbusan.net/index.do?menuCd=DOM_000000201001001000&uc_seq=373&lang_cd=ko",
+      "https://www.visitbusan.net/index.do?menuCd=DOM_000000201001001000&uc_seq=280&lang_cd=ko",
+      "https://www.visitbusan.net/index.do?menuCd=DOM_000000201002001000&uc_seq=1460&lang_cd=ko"
+    ],
+    "routeType": "editorial",
+    "transport": "도보·대중교통",
+    "checkedAt": "2026-12-03",
+    "durationNote": "체류·이동을 합친 편집 예상 시간이며 실시간 길찾기·대기시간 계산값이 아니다.",
+    "foodStopCount": 2,
+    "hasOptionalMeal": false
+  },
+  {
+    "id": "food-gukbap-namgu",
+    "title": "남구 돼지국밥, 한 그릇을 고르다",
+    "subtitle": "대연동 또는 용호동 · 박물관 · 오륙도",
+    "theme": "돼지국밥",
+    "description": "쌍둥이돼지국밥과 합천국밥집 중 한 곳을 메인으로 고르는 선택형 코스다. 두 곳 모두 가려면 점심과 이른 저녁으로 나누고 중간 관람·산책을 충분히 둔다.",
+    "estimatedDuration": 300,
+    "stopNames": [
+      "쌍둥이돼지국밥 본점",
+      "부산박물관",
+      "오륙도",
+      "합천국밥집"
+    ],
+    "stops": [
+      {
+        "name": "쌍둥이돼지국밥 본점",
+        "note": "대연동에서 돼지국밥 또는 수육백반을 고르는 첫 식사 후보.",
+        "minutes": 45,
+        "choiceGroup": "gukbap-main",
+        "foodRole": "메인 선택",
+        "address": "부산광역시 남구 유엔평화로 35-1",
+        "latitude": 35.13177,
+        "longitude": 129.0923,
+        "sourceRecordId": "204"
+      },
+      {
+        "name": "부산박물관",
+        "note": "부산의 역사를 돌아보며 쉬는 관람 구간. 운영일을 확인한다.",
+        "minutes": 70,
+        "address": "부산광역시 남구 유엔평화로 63",
+        "latitude": 35.12957,
+        "longitude": 129.09451,
+        "sourceRecordId": "276"
+      },
+      {
+        "name": "오륙도",
+        "note": "용호동 방향으로 이동해 해안 전망을 즐긴다. 산책 범위에 따라 시간을 조절한다.",
+        "minutes": 65,
+        "address": "부산광역시 남구 오륙도로 137",
+        "latitude": 35.102177,
+        "longitude": 129.12334,
+        "sourceRecordId": "278"
+      },
+      {
+        "name": "합천국밥집",
+        "note": "맑은 국물 스타일을 원하면 이곳을 메인으로 선택한다. 앞에서 식사했다면 다음 방문 후보로 저장한다.",
+        "minutes": 45,
+        "optional": true,
+        "choiceGroup": "gukbap-main",
+        "foodRole": "선택 비교",
+        "address": "부산광역시 남구 용호로 235",
+        "latitude": 35.111244,
+        "longitude": 129.11125,
+        "sourceRecordId": "1511"
+      }
+    ],
+    "sourceUrls": [
+      "https://www.visitbusan.net/index.do?menuCd=DOM_000000201002001000&uc_seq=204&lang_cd=ko",
+      "https://www.visitbusan.net/index.do?menuCd=DOM_000000201001001000&uc_seq=276&lang_cd=ko",
+      "https://www.visitbusan.net/index.do?menuCd=DOM_000000201001001000&uc_seq=278&lang_cd=ko",
+      "https://www.visitbusan.net/index.do?menuCd=DOM_000000201002001000&uc_seq=1511&lang_cd=ko",
+      "https://guide.michelin.com/kr/ko/article/michelin-guide-ceremony/the-michelin-guide-seoul-and-busan-2024-bib-gourmand-selection-korean",
+      "https://guide.michelin.com/kr/ko/article/dining-out/michelin-guide-recommends-6-must-visit-dwaeji-gukbap-restaurants-and-how-best-to-enjoy-them-kr"
+    ],
+    "routeType": "editorial",
+    "transport": "도보·대중교통",
+    "checkedAt": "2026-12-03",
+    "durationNote": "체류·이동을 합친 편집 예상 시간이며 실시간 길찾기·대기시간 계산값이 아니다.",
+    "foodStopCount": 2,
+    "hasOptionalMeal": true
+  },
+  {
+    "id": "food-gijang-coffee",
+    "title": "기장 해안, 빵과 커피 두 장면",
+    "subtitle": "칠암 베이커리 · 임랑 산책 · 웨이브온",
+    "theme": "해변 카페",
+    "description": "칠암에서는 빵을 중심으로, 웨이브온에서는 커피를 중심으로 고른다. 두 카페에서 각각 많은 음식을 주문하지 않아도 해안 풍경을 충분히 즐길 수 있다.",
+    "estimatedDuration": 240,
+    "stopNames": [
+      "칠암사계",
+      "임랑해수욕장",
+      "웨이브온커피"
+    ],
+    "stops": [
+      {
+        "name": "칠암사계",
+        "note": "소금빵이나 칠암돌만주를 골라 나누고 해안 풍경을 본다.",
+        "minutes": 60,
+        "foodRole": "베이커리",
+        "address": "부산광역시 기장군 일광읍 칠암1길 7-10",
+        "latitude": 35.299957,
+        "longitude": 129.25919,
+        "sourceRecordId": "1448"
+      },
+      {
+        "name": "임랑해수욕장",
+        "note": "카페 사이 해변 산책. 파도와 날씨에 따라 걷는 구간을 조절한다.",
+        "minutes": 55,
+        "address": "부산광역시 기장군 장안읍 임랑리",
+        "latitude": 35.31905,
+        "longitude": 129.26451,
+        "sourceRecordId": "262"
+      },
+      {
+        "name": "웨이브온커피",
+        "note": "드립커피나 라떼 한 잔으로 해안 코스를 마무리한다.",
+        "minutes": 60,
+        "foodRole": "카페",
+        "address": "부산광역시 기장군 장안읍 해맞이로 286",
+        "latitude": 35.32225,
+        "longitude": 129.26979,
+        "sourceRecordId": "174"
+      }
+    ],
+    "sourceUrls": [
+      "https://www.visitbusan.net/index.do?menuCd=DOM_000000201002001000&uc_seq=1448&lang_cd=ko",
+      "https://www.visitbusan.net/index.do?menuCd=DOM_000000201001001000&uc_seq=262&lang_cd=ko",
+      "https://www.visitbusan.net/index.do?menuCd=DOM_000000201002001000&uc_seq=174&lang_cd=ko"
+    ],
+    "routeType": "editorial",
+    "transport": "차량·택시 이동 권장",
+    "checkedAt": "2026-12-03",
+    "durationNote": "체류·이동을 합친 편집 예상 시간이며 실시간 길찾기·대기시간 계산값이 아니다.",
+    "foodStopCount": 2,
+    "hasOptionalMeal": false
+  },
+  {
+    "id": "food-choryang-arrival",
+    "title": "부산역 도착, 초량에서 천천히",
+    "subtitle": "밀면 · 이바구길 · 산복도로 카페 · 만두",
+    "theme": "부산역 미식",
+    "description": "부산역 주변에서 한 끼를 먹고 언덕길을 천천히 오른다. 마지막 만두는 선택 간식 또는 포장 후보이며, 밀면집 만두와 중복 주문하지 않도록 구성한다.",
+    "estimatedDuration": 250,
+    "stopNames": [
+      "초량밀면",
+      "초량 이바구길",
+      "초량 1941",
+      "신발원"
+    ],
+    "stops": [
+      {
+        "name": "초량밀면",
+        "note": "부산역 맞은편에서 물·비빔밀면으로 한 끼. 마지막 신발원에 갈 예정이면 만두는 생략해도 좋다.",
+        "minutes": 40,
+        "foodRole": "메인",
+        "address": "부산광역시 동구 중앙대로 225"
+      },
+      {
+        "name": "초량 이바구길",
+        "note": "언덕과 계단 구간을 포함하므로 체력에 맞춰 짧게 둘러본다.",
+        "minutes": 60,
+        "address": "부산 동구 초량동 865-48",
+        "latitude": 35.11814,
+        "longitude": 129.03362,
+        "sourceRecordId": "2594"
+      },
+      {
+        "name": "초량 1941",
+        "note": "산복도로 카페에서 충분히 쉬어간다.",
+        "minutes": 55,
+        "foodRole": "카페",
+        "address": "부산광역시 동구 망양로 533-5",
+        "latitude": 35.11969,
+        "longitude": 129.02942,
+        "sourceRecordId": "245"
+      },
+      {
+        "name": "신발원",
+        "note": "차이나타운으로 내려와 만두를 나눠 먹거나 포장 여부를 확인한다.",
+        "minutes": 30,
+        "optional": true,
+        "foodRole": "선택 간식",
+        "address": "부산 동구 대영로243번길62",
+        "latitude": 35.114815,
+        "longitude": 129.03873,
+        "sourceRecordId": "242"
+      }
+    ],
+    "sourceUrls": [
+      "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=1f558287-84ea-43f8-be79-e2a91e8c58e1",
+      "https://www.visitbusan.net/index.do?menuCd=DOM_000000201001001000&uc_seq=2594&lang_cd=ko",
+      "https://www.visitbusan.net/index.do?menuCd=DOM_000000201002001000&uc_seq=245&lang_cd=ko",
+      "https://www.visitbusan.net/index.do?menuCd=DOM_000000201002001000&uc_seq=242&lang_cd=ko"
+    ],
+    "routeType": "editorial",
+    "transport": "도보·대중교통",
+    "checkedAt": "2026-12-03",
+    "durationNote": "체류·이동을 합친 편집 예상 시간이며 실시간 길찾기·대기시간 계산값이 아니다.",
+    "foodStopCount": 3,
+    "hasOptionalMeal": true
+  },
+  {
+    "id": "food-milmyeon-heritage",
+    "title": "우암에서 대연까지, 밀면 이야기",
+    "subtitle": "골목의 밀면 · 소막마을 · 박물관",
+    "theme": "밀면과 역사",
+    "description": "우암동의 밀면과 피란 생활의 흔적을 함께 보는 코스. 대연밀면은 비교용 대안으로, 이미 식사했다면 다음 일정으로 저장한다.",
+    "estimatedDuration": 240,
+    "stopNames": [
+      "내호냉면",
+      "우암동 소막마을",
+      "부산박물관",
+      "대연밀면"
+    ],
+    "stops": [
+      {
+        "name": "내호냉면",
+        "note": "냉면과 밀면을 함께 파는 우암동 골목집에서 첫 식사 후보를 고른다.",
+        "minutes": 45,
+        "choiceGroup": "heritage-main",
+        "foodRole": "메인 선택",
+        "address": "부산광역시 남구 우암번영로26번길 17",
+        "latitude": 35.126472,
+        "longitude": 129.07086,
+        "sourceRecordId": "2428"
+      },
+      {
+        "name": "우암동 소막마을",
+        "note": "피란 시절 생활의 흔적을 따라 조용히 둘러본다. 주민 생활 공간을 배려한다.",
+        "minutes": 45,
+        "address": "부산광역시 남구 우암번영로 40-1",
+        "latitude": 35.126194,
+        "longitude": 129.07597,
+        "sourceRecordId": "838"
+      },
+      {
+        "name": "부산박물관",
+        "note": "대연동으로 이동해 부산의 역사 전시를 관람한다.",
+        "minutes": 65,
+        "address": "부산광역시 남구 유엔평화로 63",
+        "latitude": 35.12957,
+        "longitude": 129.09451,
+        "sourceRecordId": "276"
+      },
+      {
+        "name": "대연밀면",
+        "note": "비빔밀면을 원할 때 선택하는 대연동 대안. 내호에서 식사했다면 다음 방문으로 남긴다.",
+        "minutes": 40,
+        "optional": true,
+        "choiceGroup": "heritage-main",
+        "foodRole": "선택 비교",
+        "address": "부산광역시 남구 천제등로 55(1층)",
+        "latitude": 35.13132,
+        "longitude": 129.08981,
+        "sourceRecordId": "1510"
+      }
+    ],
+    "sourceUrls": [
+      "https://www.visitbusan.net/index.do?lang_cd=ko&menuCd=DOM_000000202003001000&uc_seq=2428",
+      "https://www.visitbusan.net/index.do?menuCd=DOM_000000201001001000&uc_seq=838&lang_cd=ko",
+      "https://www.visitbusan.net/index.do?menuCd=DOM_000000201001001000&uc_seq=276&lang_cd=ko",
+      "https://www.visitbusan.net/index.do?menuCd=DOM_000000201002001000&uc_seq=1510&lang_cd=ko"
+    ],
+    "routeType": "editorial",
+    "transport": "도보·대중교통",
+    "checkedAt": "2026-12-03",
+    "durationNote": "체류·이동을 합친 편집 예상 시간이며 실시간 길찾기·대기시간 계산값이 아니다.",
+    "foodStopCount": 2,
+    "hasOptionalMeal": true
+  }
+]
