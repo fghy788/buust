@@ -17,7 +17,8 @@
 .map-occupation-head>span{font-size:10px;line-height:14px;font-weight:650;color:#8a6b95;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .map-occupation-share{display:flex;gap:1px;height:5px;margin:5px 0 4px;border-radius:3px;overflow:hidden;background:#fff}
 .map-occupation-share>i{display:block;min-width:3px;height:100%}
-.map-occupation-text strong{font-size:11.5px;line-height:15px;font-weight:750;color:#5b3f69;white-space:nowrap;font-variant-numeric:tabular-nums}
+.map-occupation-text strong{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;line-height:15px;font-weight:750;color:#5b3f69;white-space:nowrap;font-variant-numeric:tabular-nums}
+.map-occupation-ranks{display:flex;gap:10px;margin-bottom:2px;font-size:10px;line-height:14px;color:#7d6489;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden}.map-occupation-ranks>span{display:inline-flex;align-items:center;gap:3px}
 .map-occupation-text small{font-size:10px;line-height:14px;color:#a0679a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .map-preview-occupation>.icon{color:#a183ad}
 @media(max-height:650px){.map-preview-occupation{margin-top:8px;padding:6px 9px}}

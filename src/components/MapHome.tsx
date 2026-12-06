@@ -3,14 +3,15 @@
 import { useEffect, useRef, useState } from 'react';
 import { makeAiRoute } from '@/lib/data';
 import { addMapPlaceToItinerary } from '@/lib/map-itinerary';
-import { nationFill } from '@/lib/map-nations';
-import { formatVisitors, getOccupation } from '@/lib/occupation';
+import { nationFill, nationForProfile, type MapNation } from '@/lib/map-nations';
+import { formatVisitors, getOccupation, josa, sharePercent, standingAt, withCheckin } from '@/lib/occupation';
 import { findShopLandmark } from '@/lib/shop-landmarks';
 import { useBuust } from '@/lib/store';
 import type { Place } from '@/lib/types';
 import { BusanMap } from './BusanMap';
 import { HomeCatalogSearch } from './DiscoveryScreens';
 import { Icon } from './Icon';
+import { FlagIcon, myNationLine } from './MapOccupation';
 import './map-place-preview.css';
 
 export function MapHome({ onNavigate }: { onNavigate: (path: string) => void }) {
@@ -45,6 +46,12 @@ export function MapHome({ onNavigate }: { onNavigate: (path: string) => void }) 
     store.setCurrentRoute(result.route);
     setNotice('내 일정에 45분 방문으로 담았어요.');
   }
+  const mine = nationForProfile(store.profile.nation);
+  function checkIn() {
+    if (!selected || !store.ready || !store.checkIn(selected.id)) return;
+    const after = standingAt(withCheckin(getOccupation(selected), mine, 1), mine);
+    setNotice(after.leading && after.margin <= 1 ? `${josa(mine.label, '이', '가')} 이곳을 차지했어요!` : `${mine.label}에 방문 1명을 더했어요.`);
+  }
   const added = Boolean(selected && store.currentRoute?.stops.some(stop => stop.placeId === selected.id));
   const full = (store.currentRoute?.stops.length || 0) >= 24;
 
@@ -53,6 +60,7 @@ export function MapHome({ onNavigate }: { onNavigate: (path: string) => void }) 
     <div className={`home-map-wrap${selected ? ' has-place-preview' : ''}`}>
       <BusanMap selected={selected?.id} onSelect={selectPlace} query={query} />
       {selected && <MapPlacePreview place={selected} added={added} full={full} ready={store.ready} notice={notice}
+        mine={mine} checkedIn={store.checkins.includes(selected.id)} onCheckIn={checkIn}
         onClose={closePreview} onAdd={addPlace} onDetails={() => onNavigate(`/places/${selected.id}`)} onItinerary={() => onNavigate('/itinerary/current')}
         onShop={shopId => onNavigate(`/shop/near/${shopId}`)} />}
     </div>
@@ -67,12 +75,13 @@ export function MapHome({ onNavigate }: { onNavigate: (path: string) => void }) 
   </div>;
 }
 
-function MapPlacePreview({ place, added, full, ready, notice, onClose, onAdd, onDetails, onItinerary, onShop }: {
-  place: Place; added: boolean; full: boolean; ready: boolean; notice: string;
+function MapPlacePreview({ place, added, full, ready, notice, mine, checkedIn, onCheckIn, onClose, onAdd, onDetails, onItinerary, onShop }: {
+  place: Place; added: boolean; full: boolean; ready: boolean; notice: string; mine: MapNation; checkedIn: boolean; onCheckIn: () => void;
   onClose: () => void; onAdd: () => void; onDetails: () => void; onItinerary: () => void; onShop: (shopId: string) => void;
 }) {
   const preview = useRef<HTMLElement>(null);
-  const occupation = getOccupation(place);
+  // Your own check-in counts for your nation (demo).
+  const occupation = withCheckin(getOccupation(place), mine, checkedIn ? 1 : 0);
   const { nation, challenger } = occupation;
   const shop = findShopLandmark(place.id);
   useEffect(() => { preview.current?.focus({ preventScroll: true }); }, [place.id]);
@@ -85,13 +94,18 @@ function MapPlacePreview({ place, added, full, ready, notice, onClose, onAdd, on
     <button className="map-preview-occupation" disabled={!shop} onClick={() => shop && onShop(shop.id)}
       aria-label={`누적 방문 ${occupation.total.toLocaleString('ko-KR')}명. 1위 ${nation.label}, 2위 ${challenger.nation.label}, ${occupation.gap}명 차이. ${nation.label} 여행자에게 ${occupation.discount}% 할인 NFT, 남은 ${occupation.remaining}장.${shop ? ' 샵에서 보기' : ''}`}>
       <span className="map-occupation-text">
-        <span className="map-occupation-head"><strong>누적 방문 {formatVisitors(occupation.total)}명</strong>
-          <span>{nation.flag} {nation.label} 1위 · {challenger.nation.flag} {occupation.gap.toLocaleString('ko-KR')}명 차</span></span>
+        <span className="map-occupation-head"><strong><FlagIcon nation={nation} size={16} />{josa(nation.label, '이', '가')} 1위 · 방문 {sharePercent(occupation.lead, occupation.total)}%</strong>
+          <span>누적 {formatVisitors(occupation.total)}명</span></span>
         <span className="map-occupation-share" aria-hidden="true">{occupation.visitors.map(item => <i key={item.nation.code} style={{ flexGrow: item.visitors, background: nationFill(item.nation) }} />)}</span>
-        <small>{nation.flag} {nation.label} 여행자에게 {occupation.discount}% 할인 NFT · 남은 {occupation.remaining}장</small>
+        <span className="map-occupation-ranks">{occupation.visitors.slice(1, 3).map((item, index) => <span key={item.nation.code}>{index + 2}위 <FlagIcon nation={item.nation} size={12} /> {item.nation.label} {sharePercent(item.visitors, occupation.total)}%</span>)}</span>
+        <small>{nation.label} 여행자는 {occupation.discount}% 추가 할인 NFT · 남은 {occupation.remaining}장</small>
       </span>
       {shop && <Icon name="chevron-right" size={13} />}
     </button>
+    <div className="map-preview-checkin">
+      <button disabled={!ready || checkedIn} onClick={onCheckIn}><Icon name={checkedIn ? 'check' : 'pin'} size={13} />{checkedIn ? '방문 인증 완료' : `여기 왔어요 · ${mine.label} +1`}</button>
+      <span><FlagIcon nation={mine} size={13} /><span>{myNationLine(occupation, mine)}</span></span>
+    </div>
     <div className="map-preview-actions">
       <button className="btn" onClick={onDetails}>자세히 보기 <Icon name="arrow-right" size={14} /></button>
       <button className="btn btn-primary" disabled={!ready || added || full} onClick={onAdd}><Icon name={added ? 'check' : 'plus'} size={15} />{added ? '일정에 담김' : full ? '일정 24곳까지' : '일정에 추가'}</button>

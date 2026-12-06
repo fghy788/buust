@@ -120,6 +120,72 @@ export const occupationStandings: OccupationStanding[] = (() => {
 })();
 export const totalVisitors = occupationStandings.reduce((a, b) => a + b.visitors, 0);
 
+/** Share of all visitors in whole percent. */
+export const sharePercent = (visitors: number, total: number) => total ? Math.round(visitors / total * 100) : 0;
+
+/** Korean particle after a word: 받침 → first form (이/을/은), none → second (가/를/는). */
+export function josa(word: string, withFinal: string, withoutFinal: string) {
+  const code = word.charCodeAt(word.length - 1) - 0xac00;
+  return `${word}${code >= 0 && code <= 11171 && code % 28 ? withFinal : withoutFinal}`;
+}
+
+/** The same landmark after the traveller's own check-in (one visit for their nation). */
+export function withCheckin(occupation: Occupation, nation: MapNation, added: number): Occupation {
+  if (!added) return occupation;
+  const visitors = occupation.visitors.map(item => item.nation.code === nation.code ? { ...item, visitors: item.visitors + added } : item);
+  if (!visitors.some(item => item.nation.code === nation.code)) visitors.push({ nation, visitors: added });
+  visitors.sort((a, b) => b.visitors - a.visitors || a.nation.code.localeCompare(b.nation.code));
+  return { ...occupation, nation: visitors[0].nation, visitors, total: occupation.total + added,
+    lead: visitors[0].visitors, challenger: visitors[1], gap: visitors[0].visitors - visitors[1].visitors };
+}
+
+/** Where a nation stands at one landmark. margin: lead over second place when
+ * leading, otherwise the visits still needed to take first place. */
+export type NationStanding = { nation: MapNation; rank: number; visitors: number; share: number; leading: boolean; margin: number };
+export function standingAt(occupation: Occupation, nation: MapNation): NationStanding {
+  const index = occupation.visitors.findIndex(item => item.nation.code === nation.code);
+  const visitors = index < 0 ? 0 : occupation.visitors[index].visitors;
+  const leading = index === 0;
+  return { nation, rank: index < 0 ? occupation.visitors.length + 1 : index + 1, visitors, share: sharePercent(visitors, occupation.total), leading,
+    margin: leading ? occupation.gap : occupation.lead - visitors + 1 };
+}
+
+/** A nation's place in the Busan-wide land grab. */
+export function nationSummary(nation: MapNation) {
+  const index = occupationStandings.findIndex(item => item.nation.code === nation.code);
+  const item = occupationStandings[index];
+  return { rank: index + 1, visitors: item?.visitors ?? 0, share: Math.round((item?.share ?? 0) * 100), districts: item?.districts ?? 0, landmarks: item?.landmarks ?? 0 };
+}
+
+/** Battlegrounds: illustrated landmarks where second place is closest, relative to the crowd. */
+export const battlegrounds: { place: Place; occupation: Occupation }[] = mapAttractions.filter(isFeaturedMapPlace)
+  .map(place => ({ place, occupation: getOccupation(place) }))
+  .sort((a, b) => a.occupation.gap / a.occupation.total - b.occupation.gap / b.occupation.total)
+  .slice(0, 4);
+
+/** Territory news for the live ticker (demo narration of the fixture data). */
+export type TerritoryEvent = { id: string; nation: MapNation; when: string; text: string; kind: 'chase' | 'hold' };
+export const territoryFeed: TerritoryEvent[] = (() => {
+  const when = ['방금', '2분 전', '6분 전', '11분 전', '18분 전', '25분 전', '32분 전', '41분 전'];
+  const chases = battlegrounds.map(({ place, occupation }) => ({
+    id: `chase-${place.id}`, nation: occupation.challenger.nation, kind: 'chase' as const,
+    text: `${josa(occupation.challenger.nation.label, '이', '가')} ${place.name}에서 ${josa(occupation.nation.label, '을', '를')} ${occupation.gap.toLocaleString('ko-KR')}명 차이로 추격 중`,
+  }));
+  const holds = [...districtOccupation].filter(item => item.total)
+    .map(item => ({ item, share: sharePercent(item.visitors[0].visitors, item.total) }))
+    .sort((a, b) => b.share - a.share).slice(0, 4)
+    .map(({ item, share }) => ({
+      id: `hold-${item.district}`, nation: item.nation, kind: 'hold' as const,
+      text: `${josa(item.nation.label, '이', '가')} ${josa(item.district, '을', '를')} 차지했어요 · 방문 ${share}%`,
+    }));
+  const events: Omit<TerritoryEvent, 'when'>[] = [];
+  for (let i = 0; i < Math.max(chases.length, holds.length); i++) {
+    if (chases[i]) events.push(chases[i]);
+    if (holds[i]) events.push(holds[i]);
+  }
+  return events.map((event, index) => ({ ...event, when: when[index] ?? `${index * 7}분 전` }));
+})();
+
 /** 31,240 → "3.1만", 4,820 → "4,820". */
 export function formatVisitors(value: number) {
   if (value >= 10000) return `${(value / 10000).toFixed(value >= 100000 ? 0 : 1).replace(/\.0$/, '')}만`;

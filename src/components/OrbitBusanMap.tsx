@@ -2,13 +2,15 @@
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { selectMapPlaces } from '@/lib/map-places';
-import { getMapNation, nationFill } from '@/lib/map-nations';
-import { formatVisitors, occupationStandings, totalVisitors } from '@/lib/occupation';
-import { createBusanScene, type BusanScene, type MapLabel } from '@/lib/busan-scene';
+import { getMapNation, nationFill, nationForProfile } from '@/lib/map-nations';
+import { battlegrounds, formatVisitors, getOccupation, josa, nationSummary, occupationStandings, totalVisitors, withCheckin } from '@/lib/occupation';
+import { createBusanScene, type BusanScene, type MapHover, type MapLabel } from '@/lib/busan-scene';
+import { useBuust } from '@/lib/store';
 import type { Place } from '@/lib/types';
 import { FlatBusanMap, type BusanMapProps } from './BusanMap';
 import { MapPlacesList } from './MapPlacesList';
 import { Icon } from './Icon';
+import { FlagIcon, OccupationWhy, TerritoryTicker } from './MapOccupation';
 import './orbit-busan-map.css';
 
 export default function OrbitBusanMap({ selected, onSelect, filter = '추천', query = '', small = false }: BusanMapProps) {
@@ -23,6 +25,12 @@ export default function OrbitBusanMap({ selected, onSelect, filter = '추천', q
   const [standings, setStandings] = useState(false);
   const [labels, setLabels] = useState<MapLabel[]>([]);
   const [list, setList] = useState<Place[] | null>(null);
+  const [hover, setHover] = useState<MapHover | null>(null);
+  const frame = useRef<HTMLDivElement>(null);
+  const hoverCard = useRef<HTMLDivElement>(null);
+  const { profile, checkins } = useBuust();
+  const mine = nationForProfile(profile.nation);
+  const myStanding = nationSummary(mine);
   const closeList = useCallback(() => setList(null), []);
   const shown = useMemo(() => selectMapPlaces(query, filter), [filter, query]);
 
@@ -35,6 +43,7 @@ export default function OrbitBusanMap({ selected, onSelect, filter = '추천', q
         onLabels: next => { if (active) { setLabels(next); setReady(true); } },
         onSelect: place => onSelectRef.current?.(place),
         onCluster: places => setList(places),
+        onHover: next => { if (active) setHover(next); },
       });
       scene.current = viewer;
       viewer.setPlaces(shown, { searching: Boolean(query.trim()), selectedId: selected });
@@ -53,12 +62,28 @@ export default function OrbitBusanMap({ selected, onSelect, filter = '추천', q
     scene.current?.setLabelElements(new Map(labelElements.current));
   }, [labels]);
 
+  // Hover card: above the artwork, else below it, else beside it, always inside the map.
+  useLayoutEffect(() => {
+    const card = hoverCard.current, box = frame.current;
+    if (!card || !box || !hover) return;
+    const w = card.offsetWidth, h = card.offsetHeight, W = box.clientWidth, H = box.clientHeight, gap = 8, pad = 8;
+    const clampX = (x: number) => Math.min(Math.max(x, pad), W - w - pad);
+    let left = clampX(hover.x - w / 2), top: number;
+    if (hover.y - gap - h >= pad) top = hover.y - gap - h;
+    else if (hover.bottom + gap + h <= H - pad) top = hover.bottom + gap;
+    else {
+      top = Math.min(Math.max((hover.y + hover.bottom - h) / 2, pad), H - h - pad);
+      left = clampX(hover.x > W / 2 ? hover.x - hover.width / 2 - gap - w : hover.x + hover.width / 2 + gap);
+    }
+    card.style.left = `${left}px`; card.style.top = `${top}px`; card.style.visibility = 'visible';
+  }, [hover, selected]);
+
   if (unavailable) return <div className="orbit-fallback">
     <FlatBusanMap selected={selected} onSelect={onSelect} filter={filter} query={query} small={small} />
     <span className="map-fallback-note">이 기기에서는 기본 지도로 보여드려요.</span>
   </div>;
 
-  return <div className={`busan-map orbit-map${small ? ' is-small' : ''}`} data-ready={ready}>
+  return <div ref={frame} className={`busan-map orbit-map${small ? ' is-small' : ''}`} data-ready={ready}>
     <div ref={host} className="orbit-stage" tabIndex={0} role="region" aria-label="부산 3D 관광 지도. 드래그로 회전, 두 손가락 또는 스크롤로 확대. 방향키로 회전, 더하기 빼기로 확대, Home 키로 초기화.">
       <div className="orbit-labels">
         {labels.map(label => {
@@ -73,9 +98,8 @@ export default function OrbitBusanMap({ selected, onSelect, filter = '추천', q
           data-place-id={label.place?.id}
           data-cluster-id={label.place ? undefined : label.id}
           aria-label={label.place ? `${label.place.name} 정보 보기` : `모여 있는 관광지 ${label.count}곳 확대`}
-          title={label.place?.name}
           onClick={event => { if (event.detail === 0) scene.current?.activate(label.id); }}
-        >{label.place ? <>{nation && <span className="orbit-label-flag" role="img" aria-label={`${nation.label} 방문자 1위 · 데모`} data-country-flag={nation.flag}>{nation.flag}</span>}<span className="orbit-label-name">{label.place.name}</span></> : <>{label.count}곳 <Icon name="plus" size={11} /></>}</button>;
+        >{label.place ? <>{nation && <span className="orbit-label-flag" role="img" aria-label={`${nation.label} 방문자 1위 · 데모`} data-country-flag={nation.flag}><FlagIcon nation={nation} size={16} /></span>}<span className="orbit-label-name">{label.place.name}</span></> : <>{label.count}곳 <Icon name="plus" size={11} /></>}</button>;
         })}
       </div>
     </div>
@@ -90,15 +114,21 @@ export default function OrbitBusanMap({ selected, onSelect, filter = '추천', q
         <span className="orbit-occupation-flags" aria-hidden="true">{occupationStandings.slice(0, 3).map(item => <span key={item.nation.code}>{item.nation.flag}</span>)}</span>
       </span>
       <span className="orbit-occupation-share" aria-hidden="true">{occupationStandings.map(item => <i key={item.nation.code} style={{ flexGrow: item.visitors, background: nationFill(item.nation) }} />)}</span>
+      {!small && <span className="orbit-occupation-mine"><FlagIcon nation={mine} size={14} />내 나라 {mine.label} <b>{myStanding.rank}위</b> · {myStanding.districts}개 구 · 명소 {myStanding.landmarks}곳</span>}
     </button>
     {standings && <div className="orbit-occupation-panel glass" role="dialog" aria-label="나라별 누적 방문 현황">
       <div className="orbit-occupation-head"><strong>나라별 누적 방문 <span>{formatVisitors(totalVisitors)}명</span></strong><button aria-label="방문 현황 닫기" onClick={() => setStandings(false)}><Icon name="close" size={13} /></button></div>
-      <ol>{occupationStandings.map((item, index) => <li key={item.nation.code}>
-        <span className="rank">{index + 1}</span><span className="flag" aria-hidden="true">{item.nation.flag}</span><span className="name">{item.nation.label}</span>
+      <ol>{occupationStandings.map((item, index) => <li key={item.nation.code} className={item.nation.code === mine.code ? 'is-mine' : undefined}>
+        <span className="rank">{index + 1}</span><span className="flag" aria-hidden="true"><FlagIcon nation={item.nation} size={16} /></span><span className="name">{item.nation.label}</span>
         <span className="bar" aria-hidden="true"><i style={{ width: `${Math.max(6, Math.round(item.visitors / occupationStandings[0].visitors * 100))}%`, background: nationFill(item.nation) }} /></span>
         <span className="count">{formatVisitors(item.visitors)}</span>
         <span className="held" title="1위인 구">{item.districts ? `${item.districts}개 구` : '-'}</span>
       </li>)}</ol>
+      <h3><Icon name="bolt" size={12} />격전지</h3>
+      <ul className="occ-battles">{battlegrounds.slice(0, 3).map(({ place, occupation }) => <li key={place.id}>
+        <span className="place">{place.name}</span>
+        <span className="vs"><FlagIcon nation={occupation.nation} size={13} /> vs <FlagIcon nation={occupation.challenger.nation} size={13} /><b>{occupation.gap.toLocaleString('ko-KR')}명</b> 차</span>
+      </li>)}</ul>
       <p>방문하고 이용권 NFT를 쓸 때마다 그 나라 방문자 수가 쌓여요. 방문자가 가장 많은 나라가 그 구를 차지하고, 지도는 그 나라 색으로 칠해져요. 1위 나라 여행자에게는 한정 할인 NFT가 열려요.</p>
       <small>데모 수치예요.</small>
     </div>}
@@ -110,6 +140,13 @@ export default function OrbitBusanMap({ selected, onSelect, filter = '추천', q
     {!ready && <p className="orbit-loading" role="status">부산 지도를 불러오고 있어요.</p>}
     {ready && !shown.length && <p className="map-empty glass">찾는 장소가 없어요.<br />다른 이름으로 검색해보세요.</p>}
     <small className="orbit-disclaimer">관광지 탐색용 3D 모형 · 실제 지형·축척과 다릅니다</small>
+    {!small && <TerritoryTicker />}
+    {hover && !small && !selected && (() => {
+      const occupation = withCheckin(getOccupation(hover.place), mine, checkins.includes(hover.place.id) ? 1 : 0);
+      return <div ref={hoverCard} key={hover.place.id} className="occ-hover" role="tooltip" aria-label={`${hover.place.name}: ${josa(occupation.nation.label, '이', '가')} 1위`}>
+        <OccupationWhy name={hover.place.name} occupation={occupation} mine={mine} />
+      </div>;
+    })()}
     {list && <MapPlacesList places={list} onClose={closeList} onSelect={place => { setList(null); onSelect?.(place); }} />}
   </div>;
 }

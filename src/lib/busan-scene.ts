@@ -5,12 +5,15 @@ import { createMarkerLayer, type MapSprite } from './busan-markers';
 import { createDistrictLayer } from './busan-districts';
 import { districtLeader, getOccupation } from './occupation';
 import { isFeaturedMapPlace, mapAttractions } from './map-places';
+import { flagImage } from './map-nations';
 import { mapPriority, visibleMapSprites, type LocatedPlace } from './map-visibility';
 import type { Place } from './types';
 import { MAX_MAP_ZOOM } from './map-config';
 
 export type MapLabel = { id: string; kind: MapSprite['kind']; place?: Place; count?: number; x: number; y: number; width: number; height: number };
-type Callbacks = { onLabels: (labels: MapLabel[]) => void; onSelect: (place: Place) => void; onCluster?: (places: Place[]) => void };
+/** A place under the mouse: x/y is the top centre of its artwork in map pixels. */
+export type MapHover = { place: Place; x: number; y: number; bottom: number; width: number };
+type Callbacks = { onLabels: (labels: MapLabel[]) => void; onSelect: (place: Place) => void; onCluster?: (places: Place[]) => void; onHover?: (hover: MapHover | null) => void };
 export type BusanScene = {
   setPlaces: (places: Place[], options?: { searching?: boolean; selectedId?: string }) => void;
   setLabelElements: (elements: Map<string, HTMLButtonElement>) => void;
@@ -26,7 +29,9 @@ type LabelPlacement = { label: MapLabel; sprite: MapSprite; offsetX: number; off
 type LabelStyle = { element: HTMLButtonElement; transform: string; visibility: string };
 const overlaps = (a: Box,b: Box) => a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top;
 
-const DEFAULT_FLOOR: FloorStyle = 'edge';
+// Round 4: the leading nation's flag over each district reads as a land grab.
+const DEFAULT_FLOOR: FloorStyle = 'flag';
+const DEFAULT_FLAG_OPACITY = .8;
 
 /** Camera motion stays outside React; the marker batch has one draw call. */
 export function createBusanScene(host: HTMLDivElement, compass: HTMLElement | null, onLost: () => void, callbacks: Callbacks): BusanScene {
@@ -36,14 +41,17 @@ export function createBusanScene(host: HTMLDivElement, compass: HTMLElement | nu
   renderer.domElement.setAttribute('aria-hidden','true');host.prepend(renderer.domElement);
   const scene=new THREE.Scene();
   // Each district is tinted with the pastel colour of the nation with the most visitors.
-  // ?floor=solid|wash|edge|glow compares how the colours sit on the ground.
+  // ?floor=flag|solid|wash|edge|glow compares how the colours sit on the ground.
   const requested=new URLSearchParams(window.location.search).get('floor') as FloorStyle|null;
   const style:FloorStyle=requested&&FLOOR_STYLES.includes(requested)?requested:DEFAULT_FLOOR;
   const glows=style==='glow'?mapAttractions.filter(isFeaturedMapPlace).map(place=>{const nation=getOccupation(place).nation;return{x:place.x,y:place.y,color:nation.soft,accent:nation.softAccent};}):[];
+  // ?flag=0.2..1 sets how strongly the flags cover the land (default .8).
+  const flagParam=Number(new URLSearchParams(window.location.search).get('flag'));
+  const flagOpacity=flagParam>0&&flagParam<=1?flagParam:DEFAULT_FLAG_OPACITY;
   const terrain=createBusanTerrain(district=>{
     const leader=districtLeader(district);
-    return leader?{color:leader.nation.soft,accent:leader.nation.softAccent}:undefined;
-  },{style,glows});scene.add(terrain);
+    return leader?{color:leader.nation.soft,accent:leader.nation.softAccent,flag:flagImage(leader.nation)}:undefined;
+  },{style,glows,flagOpacity,onUpdate:()=>requestRender()});scene.add(terrain);
   const districts=createDistrictLayer();scene.add(districts.object);
   scene.add(new THREE.HemisphereLight(0xffffff,0xc4b5e2,.9));
   const sunlight=new THREE.DirectionalLight(0xffffff,1.1);sunlight.position.set(-4,10,5);scene.add(sunlight);
@@ -127,7 +135,9 @@ export function createBusanScene(host: HTMLDivElement, compass: HTMLElement | nu
     sprites = visibleMapSprites(points, camera.zoom, selectedId, searching);
     markerLayer.setMarkers(sprites);
     const reserved: Box[] = [
-      { left: 0, top: 0, right: 200, bottom: 116 },
+      { left: 0, top: 0, right: 215, bottom: 138 },
+      // Live territory ticker above the rotate buttons.
+      { left: 0, top: height - 140, right: width - 62, bottom: height - 102 },
       { left: width - 65, top: 0, right: width, bottom: 70 },
       { left: width - 62, top: height - 174, right: width, bottom: height },
       { left: 0, top: height - 100, right: 94, bottom: height },
@@ -234,12 +244,12 @@ export function createBusanScene(host: HTMLDivElement, compass: HTMLElement | nu
     if(!frame&&!disposed&&visible&&!document.hidden&&!rendering)frame=requestAnimationFrame(render);
   }
   function changed() {
-    settled=false;layoutDirty=true;snapshotDirty=true;moving(true);
+    settled=false;layoutDirty=true;snapshotDirty=true;moving(true);hoverAt(null);
     window.clearTimeout(settleTimer);
     settleTimer=window.setTimeout(()=>{settled=true;requestRender();},140);
     requestRender();
   }
-  function startInteraction() {interacting=true;moving(true);}
+  function startInteraction() {interacting=true;moving(true);hoverAt(null);}
   function endInteraction() {interacting=false;changed();}
   function resize() {
     width=host.clientWidth;height=host.clientHeight;if(!width||!height)return;
@@ -296,7 +306,32 @@ export function createBusanScene(host: HTMLDivElement, compass: HTMLElement | nu
   }
   function pointerMove(event:PointerEvent) {
     if(pointers.has(event.pointerId)&&Math.hypot(event.clientX-gesture.x,event.clientY-gesture.y)>7)gesture.blocked=true;
+    // Mouse hover only (touch uses the tap preview): one lookup per frame at most.
+    if(!pointers.size&&event.pointerType==='mouse'&&callbacks.onHover) {
+      hoverPending={x:event.clientX,y:event.clientY,target:event.target as HTMLElement};
+      if(!hoverFrame)hoverFrame=requestAnimationFrame(()=>{hoverFrame=0;hoverAt(hoverPending);});
+    }
   }
+  let hoverFrame=0,hoverId='',hoverPending:{x:number;y:number;target:HTMLElement}|null=null;
+  function hoverAt(at:{x:number;y:number;target:HTMLElement}|null) {
+    let hit:ScreenSprite|undefined;
+    if(at&&!interacting&&settled) {
+      const markerId=at.target.closest('[data-marker-id]')?.getAttribute('data-marker-id');
+      const all=screenSprites();
+      if(markerId)hit=all.find(item=>item.sprite.id===markerId);
+      else {
+        const rect=host.getBoundingClientRect(),x=at.x-rect.left,y=at.y-rect.top;
+        hit=all.filter(item=>Math.abs(item.x-x)<=item.sprite.width/2&&y>=item.y-item.sprite.height*markerLayer.artHeight(item.sprite)&&y<=item.y+4)
+          .sort((a,b)=>Math.hypot(a.x-x,a.y-a.sprite.height/2-y)-Math.hypot(b.x-x,b.y-b.sprite.height/2-y))[0];
+      }
+    }
+    const place=hit&&hit.sprite.kind!=='cluster'?hit.sprite.place:undefined;
+    const id=place?hit!.sprite.id:'';
+    if(id===hoverId)return;
+    hoverId=id;
+    callbacks.onHover?.(place&&hit?{place,x:hit.x,y:hit.y-hit.sprite.height*markerLayer.artHeight(hit.sprite),bottom:hit.y,width:hit.sprite.width}:null);
+  }
+  function pointerLeave(){hoverPending=null;hoverAt(null);}
   function pointerUp(event:PointerEvent) {
     const tracked=pointers.delete(event.pointerId);
     if(tracked&&!pointers.size&&!gesture.blocked) {
@@ -333,7 +368,7 @@ export function createBusanScene(host: HTMLDivElement, compass: HTMLElement | nu
   const intersection=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;if(visible)requestRender();else if(frame){cancelAnimationFrame(frame);frame=0;}});intersection.observe(host);
   controls.addEventListener('change',changed);controls.addEventListener('start',startInteraction);controls.addEventListener('end',endInteraction);
   host.addEventListener('keydown',keyboard);
-  host.addEventListener('pointerdown',pointerDown,true);host.addEventListener('pointermove',pointerMove,true);host.addEventListener('pointerup',pointerUp,true);host.addEventListener('pointercancel',pointerCancel,true);
+  host.addEventListener('pointerdown',pointerDown,true);host.addEventListener('pointermove',pointerMove,true);host.addEventListener('pointerup',pointerUp,true);host.addEventListener('pointercancel',pointerCancel,true);host.addEventListener('pointerleave',pointerLeave);
   renderer.domElement.addEventListener('webglcontextlost',lost);document.addEventListener('visibilitychange',visibility);
   resize();
   // Font loading can change text widths; recompute once without any frame polling.
@@ -369,7 +404,7 @@ export function createBusanScene(host: HTMLDivElement, compass: HTMLElement | nu
     rotate(direction){controls.rotateLeft(direction*.25);requestRender();},
     reset,
     dispose() {
-      disposed=true;cancelAnimationFrame(frame);window.clearTimeout(settleTimer);
+      disposed=true;cancelAnimationFrame(frame);cancelAnimationFrame(hoverFrame);host.removeEventListener('pointerleave',pointerLeave);window.clearTimeout(settleTimer);
       observer.disconnect();intersection.disconnect();document.removeEventListener('visibilitychange',visibility);
       host.removeEventListener('keydown',keyboard);
       host.removeEventListener('pointerdown',pointerDown,true);host.removeEventListener('pointermove',pointerMove,true);host.removeEventListener('pointerup',pointerUp,true);host.removeEventListener('pointercancel',pointerCancel,true);

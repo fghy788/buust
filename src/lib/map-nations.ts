@@ -19,6 +19,18 @@ const fallbackColors = { color: '#8c7aa8', soft: '#d8cdea' };
 export const mapDemoNations: readonly MapNation[] = demoNations;
 const byCode = new Map(demoNations.map(nation => [nation.code, nation]));
 export const nationByCode = (code: string): MapNation | undefined => byCode.get(code);
+const aliases: Record<string, string> = { 한국: 'KR', 남한: 'KR', korea: 'KR', 'south korea': 'KR', japan: 'JP', 'united states': 'US', usa: 'US', taiwan: 'TW', australia: 'AU', singapore: 'SG' };
+/** The traveller's own team on the map, from the profile's nation text
+ * ("대한민국", "KR", "🇰🇷", "Japan"). Unknown values fall back to Korea. */
+export function nationForProfile(value: string): MapNation {
+  const text = value.trim(), lower = text.toLowerCase();
+  return demoNations.find(nation => nation.label === text || nation.code === text.toUpperCase() || nation.flag === text)
+    ?? byCode.get(aliases[lower] ?? aliases[text] ?? '') ?? byCode.get('KR')!;
+}
+/** Flag artwork (SVG, flag-icons MIT) for the demo nations. Emoji flags do not
+ * render on Windows, so the map floor and new panels use these images. */
+export const flagImage = (nation: Pick<MapNation, 'code'>): string | undefined =>
+  byCode.has(nation.code) ? `/assets/flags/${nation.code.toLowerCase()}.svg` : undefined;
 /** Flag colours as a CSS background; two-colour flags split in half. */
 export const nationFill = (nation: MapNation, soft = false) => {
   const color = soft ? nation.soft : nation.color, accent = soft ? nation.softAccent : nation.accent;

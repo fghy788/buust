@@ -20,6 +20,8 @@ type DemoState = {
   checkoutRouteId: string | null;
   /** Sample vouchers are added once, so a used or emptied wallet stays as the user left it. */
   demoTicketsSeeded: boolean;
+  /** Places the traveller checked in at (demo): each adds one visit for their nation. */
+  checkins: string[];
 };
 type PurchaseResult = { ok: boolean; error?: string; ticketIds?: string[] };
 type BuustContextValue = DemoState & {
@@ -36,6 +38,7 @@ type BuustContextValue = DemoState & {
   useTicket: (id: string) => boolean;
   rateTicket: (id: string, rating: number, review: string) => boolean;
   resetDemo: () => void;
+  checkIn: (placeId: string) => boolean;
 };
 
 // Three sample vouchers so "나의 이용권" is not empty on first visit (demo only).
@@ -55,6 +58,7 @@ const initialState = (): DemoState => ({
   checkoutItems: [],
   checkoutRouteId: null,
   demoTicketsSeeded: true,
+  checkins: [],
 });
 const record = (value: unknown): value is Record<string, unknown> => Boolean(value && typeof value === 'object' && !Array.isArray(value));
 const cleanText = (value: unknown, fallback: string, max = 160) => typeof value === 'string' ? value.trim().slice(0, max) || fallback : fallback;
@@ -148,6 +152,7 @@ function hydrateState(value: unknown): DemoState {
     checkoutItems: checkoutRouteId ? (checkoutSource ? checkoutForRoute(checkoutSource, checkoutItems) : []) : checkoutItems,
     checkoutRouteId: checkoutSource ? checkoutRouteId : null,
     demoTicketsSeeded: true,
+    checkins: Array.isArray(data.checkins) ? [...new Set(data.checkins.map(safeId).filter(Boolean))].slice(0, 300) : [],
   };
 }
 function todayLocal(): string {
@@ -266,7 +271,13 @@ export function BuustProvider({ children }: { children: ReactNode }) {
     return true;
   }, [commit]);
   const resetDemo = useCallback(() => commit(initialState()), [commit]);
-  const value = useMemo<BuustContextValue>(() => ({ ...state, ready, setProfile, connectWallet, topUp, toggleLike, saveRoute, deleteRoute, setCurrentRoute, setCheckoutItems, purchase, useTicket, rateTicket, resetDemo }), [state, ready, setProfile, connectWallet, topUp, toggleLike, saveRoute, deleteRoute, setCurrentRoute, setCheckoutItems, purchase, useTicket, rateTicket, resetDemo]);
+  const checkIn = useCallback((placeId: string): boolean => {
+    const current = stateRef.current;
+    if (!safeId(placeId) || !findPlace(placeId) || current.checkins.includes(placeId)) return false;
+    commit({ ...current, checkins: [placeId, ...current.checkins].slice(0, 300) });
+    return true;
+  }, [commit]);
+  const value = useMemo<BuustContextValue>(() => ({ ...state, ready, setProfile, connectWallet, topUp, toggleLike, saveRoute, deleteRoute, setCurrentRoute, setCheckoutItems, purchase, useTicket, rateTicket, resetDemo, checkIn }), [state, ready, setProfile, connectWallet, topUp, toggleLike, saveRoute, deleteRoute, setCurrentRoute, setCheckoutItems, purchase, useTicket, rateTicket, resetDemo, checkIn]);
   return <BuustContext.Provider value={value}>{children}</BuustContext.Provider>;
 }
 

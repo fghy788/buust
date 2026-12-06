@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { DISTRICT_LINES, ISLAND, MAINLAND } from './busan-geo';
+import { DISTRICT_LABELS, DISTRICT_LINES, ISLAND, MAINLAND } from './busan-geo';
 import { DISTRICT_AREAS } from './busan-district-areas';
 import { territoryRuns } from './busan-territory';
 
@@ -171,13 +171,17 @@ function geometry(positions: number[], colors?: number[], normals = true) {
   return result;
 }
 
-export type DistrictTint = { color: string; accent?: string };
+/** flag: image URL of the leading nation's flag, used by the 'flag' floor. */
+export type DistrictTint = { color: string; accent?: string; flag?: string };
 /** How nation colours sit on the ground: solid sticker (round 2), a light wash,
- * a wash that deepens toward each border, or soft glows under each landmark. */
-export type FloorStyle = 'solid' | 'wash' | 'edge' | 'glow';
-export const FLOOR_STYLES: readonly FloorStyle[] = ['solid', 'wash', 'edge', 'glow'];
+ * a wash that deepens toward each border, soft glows under each landmark, or
+ * the leading nation's actual flag painted over each district (round 4). */
+export type FloorStyle = 'flag' | 'solid' | 'wash' | 'edge' | 'glow';
+export const FLOOR_STYLES: readonly FloorStyle[] = ['flag', 'solid', 'wash', 'edge', 'glow'];
 export type LandmarkGlow = { x: number; y: number; color: string; accent?: string };
-export type TerritoryOptions = { style?: FloorStyle; glows?: LandmarkGlow[] };
+/** flagOpacity: how strongly the flags cover the land (0-1).
+ * onUpdate: called after the flag images load and the texture is repainted. */
+export type TerritoryOptions = { style?: FloorStyle; glows?: LandmarkGlow[]; flagOpacity?: number; onUpdate?: () => void };
 const TEXTURE_SCALE = 2048 / 600;
 const rgba = (hex: string, alpha: number) => {
   const value = Number.parseInt(hex.slice(1), 16);
@@ -186,7 +190,7 @@ const rgba = (hex: string, alpha: number) => {
 
 /** Paints district territories once: pastel fills clipped to the coastline and
  * soft white seams. Returns null when 2D canvas is unavailable. */
-function territoryTexture(tint: (district: string) => DistrictTint | undefined, { style = 'solid', glows = [] }: TerritoryOptions = {}) {
+function territoryTexture(tint: (district: string) => DistrictTint | undefined, { style = 'solid', glows = [], flagOpacity = .8, onUpdate }: TerritoryOptions = {}) {
   const canvas = document.createElement('canvas');
   canvas.width = 2048; canvas.height = Math.round(530 * TEXTURE_SCALE);
   const fills = document.createElement('canvas');
@@ -259,7 +263,8 @@ function territoryTexture(tint: (district: string) => DistrictTint | undefined, 
   };
   if (style === 'solid') {
     ctx.globalAlpha = .8; ctx.drawImage(fills, 0, 0);
-  } else if (style === 'wash') {
+  } else if (style === 'wash' || style === 'flag') {
+    // The flag floor starts as the light wash and is repainted once the flags load.
     ctx.globalAlpha = .74; ctx.drawImage(pale(.42), 0, 0);
   } else if (style === 'edge') {
     // Pale wash inside, deepening toward every border and the coast: stacked
@@ -298,22 +303,101 @@ function territoryTexture(tint: (district: string) => DistrictTint | undefined, 
   }
   ctx.globalAlpha = 1;
   // Seams: a soft white glow with a crisp core, painted on the ground itself.
-  ctx.lineJoin = ctx.lineCap = 'round';
-  ctx.save();
-  ctx.beginPath();
-  for (const ring of RINGS) ringPath(ctx, ring.flatMap(point => [point[0], point[1]]));
-  ctx.clip();
-  // Lighter styles get a quieter seam so the borders do not look cut out.
-  const seamStrength = style === 'solid' ? 1 : .7;
-  for (const [width, alpha] of [[16, .16], [8, .34], [3.2, .95]] as const) {
-    ctx.lineWidth = width; ctx.strokeStyle = `rgba(255,255,255,${alpha * seamStrength})`;
-    strokeLines(ctx);
-  }
-  ctx.restore();
+  const seams = () => {
+    ctx.lineJoin = ctx.lineCap = 'round';
+    ctx.save();
+    ctx.beginPath();
+    for (const ring of RINGS) ringPath(ctx, ring.flatMap(point => [point[0], point[1]]));
+    ctx.clip();
+    // Lighter styles get a quieter seam so the borders do not look cut out.
+    const seamStrength = style === 'solid' || style === 'flag' ? 1 : .7;
+    for (const [width, alpha] of [[16, .16], [8, .34], [3.2, .95]] as const) {
+      ctx.lineWidth = width; ctx.strokeStyle = `rgba(255,255,255,${alpha * seamStrength})`;
+      strokeLines(ctx);
+    }
+    ctx.restore();
+  };
+  seams();
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.anisotropy = 4;
+  if (style === 'flag') paintFlags(ctx, canvas, areas, runs, ringPath, flagOpacity, () => {
+    seams(); texture.needsUpdate = true; onUpdate?.();
+  });
   return texture;
+}
+
+/** The land-grab floor: each district shows its leading nation's real flag,
+ * cover-fitted around the district's name anchor and clipped to the district,
+ * so the map reads like territory taken by each country. Images load once;
+ * the wash stays if any flag fails to load. */
+function paintFlags(
+  ctx: CanvasRenderingContext2D, canvas: HTMLCanvasElement,
+  areas: { area: { name: string; ring: number[] }; colors: DistrictTint | undefined }[],
+  runs: ReturnType<typeof territoryRuns>,
+  ringPath: (target: CanvasRenderingContext2D, flat: number[]) => void,
+  opacity: number, done: () => void,
+) {
+  const urls = [...new Set(areas.map(item => item.colors?.flag).filter((url): url is string => Boolean(url)))];
+  if (!urls.length) return;
+  const images = new Map<string, HTMLImageElement>();
+  let pending = urls.length, failed = false;
+  const finish = () => {
+    if (--pending || failed) return;
+    const S = TEXTURE_SCALE;
+    const mask = document.createElement('canvas');
+    mask.width = canvas.width; mask.height = canvas.height;
+    const layer = mask.getContext('2d');
+    if (!layer) return;
+    const land = new Path2D();
+    for (const ring of RINGS) {
+      land.moveTo(ring[0][0] * S, ring[0][1] * S);
+      for (const point of ring.slice(1)) land.lineTo(point[0] * S, point[1] * S);
+      land.closePath();
+    }
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    for (const { area, colors } of areas) {
+      const image = colors?.flag ? images.get(colors.flag) : undefined;
+      if (!image) continue;
+      const cells = runs.get(area.name) ?? [];
+      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+      for (const [y, x0, x1] of cells) { minX = Math.min(minX, x0); maxX = Math.max(maxX, x1); minY = Math.min(minY, y); maxY = Math.max(maxY, y + 1); }
+      for (let i = 0; i < area.ring.length; i += 2) {
+        minX = Math.min(minX, area.ring[i]); maxX = Math.max(maxX, area.ring[i]);
+        minY = Math.min(minY, area.ring[i + 1]); maxY = Math.max(maxY, area.ring[i + 1]);
+      }
+      // Centre the flag's emblem on the district's name, then cover the whole district.
+      const anchor = DISTRICT_LABELS.find(label => label.name === area.name);
+      const cx = anchor?.x ?? (minX + maxX) / 2, cy = anchor?.y ?? (minY + maxY) / 2;
+      const aspect = image.naturalWidth / image.naturalHeight || 4 / 3;
+      const width = Math.max(2 * Math.max(cx - minX, maxX - cx), 2 * Math.max(cy - minY, maxY - cy) * aspect);
+      const height = width / aspect;
+      // District mask (grid cells plus exact polygon, inside the coast), flag drawn into it.
+      layer.globalCompositeOperation = 'source-over';
+      layer.clearRect(0, 0, mask.width, mask.height);
+      layer.save(); layer.clip(land);
+      layer.fillStyle = '#000';
+      layer.beginPath();
+      for (const [y, x0, x1] of cells) {
+        const left = Math.round(x0 * S), top = Math.round(y * S);
+        layer.rect(left, top, Math.round(x1 * S) - left, Math.round((y + 1) * S) - top);
+      }
+      layer.fill();
+      layer.beginPath(); ringPath(layer, area.ring); layer.fill();
+      layer.restore();
+      layer.globalCompositeOperation = 'source-in';
+      layer.drawImage(image, (cx - width / 2) * S, (cy - height / 2) * S, width * S, height * S);
+      ctx.globalAlpha = opacity; ctx.drawImage(mask, 0, 0); ctx.globalAlpha = 1;
+    }
+    done();
+  };
+  for (const url of urls) {
+    const image = new Image();
+    image.decoding = 'async';
+    image.onload = () => { images.set(url, image); finish(); };
+    image.onerror = () => { failed = true; finish(); };
+    image.src = url;
+  }
 }
 
 /** Eight draw calls, one canvas texture, no shaders, listeners, animation, or
@@ -373,7 +457,7 @@ export function createBusanTerrain(tint?: (district: string) => DistrictTint | u
       map: texture, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1,
       // A little self-light keeps the pastel nation colours clear on shaded faces.
       // Lighter styles keep less self-light so the land's own shading shows through.
-      emissive: '#ffffff', emissiveMap: texture, emissiveIntensity: (options.style ?? 'solid') === 'solid' ? .32 : .12,
+      emissive: '#ffffff', emissiveMap: texture, emissiveIntensity: (options.style ?? 'solid') === 'solid' ? .32 : options.style === 'flag' ? .22 : .12,
     }));
     territory.name = 'busan-district-territory';
     territory.renderOrder = 1;
