@@ -36,7 +36,9 @@ export function visibleMapSprites(points:LocatedPlace[],zoom:number,selectedId?:
     const selected=point.place.id===selectedId;
     if (featuredIds.has(point.place.id)||selected||(searching&&points.length<=10)) {
       const art=isFeaturedMapPlace(point.place);
-      const size=art?(overview?72:zoom<DETAIL_ZOOM?64:60):(selected?36:32);
+      // Name tags sit on the art (round 5), so the art is drawn larger to stay
+      // readable around its tag; crowded art shrinks in busan-scene instead.
+      const size=art?(overview?84:zoom<DETAIL_ZOOM?78:72):(selected?36:32);
       result.push({id:point.place.id,place:point.place,members:[point.place],position:point.position,width:size,height:size,kind:art?'landmark':'pin'});
     } else if (!overview) {
       // The overview stays clean; other places appear as pins and clusters on zoom.

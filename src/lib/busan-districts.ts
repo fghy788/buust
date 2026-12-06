@@ -20,16 +20,24 @@ const toWorld = (x: number, y: number, lift: number) => new THREE.Vector3((x - 3
 const NAME_PX = 11;
 /** The overview shows only landmarks and territory colours; names join when zooming in. */
 const NAME_MIN_ZOOM = 1.6;
-const minZoomOf = (label: { minZoom: number }) => Math.max(label.minZoom, NAME_MIN_ZOOM);
 const ATLAS_WIDTH = 256, ATLAS_ROW = 48;
+const FLAG_W = 30, FLAG_H = 22, FLAG_GAP = 6;
+/** flagFor: the occupying nation's flag image per district. With flags, the
+ * main district names show from the overview, so every territory says whose it
+ * is (round 5). onUpdate: called when the flag images arrive. */
+export type DistrictOptions = { flagFor?: (district: string) => string | undefined; onUpdate?: () => void };
 
 /**
  * District names as ground-aligned quads sharing one small atlas (one draw call).
  * Borders and territory colours are painted into the terrain texture instead.
  */
-export function createDistrictLayer(): DistrictLayer {
+export function createDistrictLayer({ flagFor, onUpdate }: DistrictOptions = {}): DistrictLayer {
   const object = new THREE.Group();
   object.name = 'busan-districts';
+  const minZoomOf = (label: { minZoom: number }) => flagFor ? label.minZoom : Math.max(label.minZoom, NAME_MIN_ZOOM);
+  const flags = DISTRICT_LABELS.map(label => flagFor?.(label.name));
+  const flagImages = new Map<string, HTMLImageElement>();
+  let disposed = false;
 
   // Name atlas: one row per district.
   const canvas = document.createElement('canvas');
@@ -50,16 +58,40 @@ export function createDistrictLayer(): DistrictLayer {
     ctx.lineJoin = 'round';
     DISTRICT_LABELS.forEach((label, index) => {
       const y = index * ATLAS_ROW + ATLAS_ROW / 2;
-      textWidths[index] = Math.min(ATLAS_WIDTH - 8, ctx.measureText(label.name).width + 12);
+      const text = ctx.measureText(label.name).width;
+      const flag = flags[index] ? flagImages.get(flags[index]!) : undefined;
+      // Flag first, then the name, centred together in the row.
+      const content = text + (flag ? FLAG_W + FLAG_GAP : 0);
+      textWidths[index] = Math.min(ATLAS_WIDTH - 8, content + 12);
+      const left = ATLAS_WIDTH / 2 - content / 2;
+      if (flag) {
+        ctx.save();
+        ctx.beginPath(); ctx.roundRect(left - 2, y - FLAG_H / 2 - 2, FLAG_W + 4, FLAG_H + 4, 5);
+        ctx.fillStyle = '#ffffff'; ctx.fill();
+        ctx.beginPath(); ctx.roundRect(left, y - FLAG_H / 2, FLAG_W, FLAG_H, 3); ctx.clip();
+        // Cover-fit: flags are 4:3, the slot is a little wider.
+        const naturalW = flag.naturalWidth || 640, naturalH = flag.naturalHeight || 480;
+        const scale = Math.max(FLAG_W / naturalW, FLAG_H / naturalH);
+        const w = naturalW * scale, h = naturalH * scale;
+        ctx.drawImage(flag, left + (FLAG_W - w) / 2, y - h / 2, w, h);
+        ctx.restore();
+      }
+      const x = left + (flag ? FLAG_W + FLAG_GAP : 0) + text / 2;
       ctx.lineWidth = 7;
       ctx.strokeStyle = 'rgba(255,255,255,.92)';
-      ctx.strokeText(label.name, ATLAS_WIDTH / 2, y);
-      ctx.fillStyle = '#6f5a92';
-      ctx.fillText(label.name, ATLAS_WIDTH / 2, y);
+      ctx.strokeText(label.name, x, y);
+      ctx.fillStyle = flagFor ? '#3a2d48' : '#6f5a92';
+      ctx.fillText(label.name, x, y);
     });
     texture.needsUpdate = true;
   }
   redraw();
+  for (const url of new Set(flags.filter((flag): flag is string => Boolean(flag)))) {
+    const image = new Image();
+    image.decoding = 'async';
+    image.onload = () => { if (disposed) return; flagImages.set(url, image); redraw(); writeUvs(); lastNames = ''; onUpdate?.(); };
+    image.src = url;
+  }
   const anchors = DISTRICT_LABELS.map(label => toWorld(label.x, label.y, .03));
   const namePositions = new Float32Array(DISTRICT_LABELS.length * 12);
   const nameUvs = new Float32Array(DISTRICT_LABELS.length * 8);
@@ -133,6 +165,7 @@ export function createDistrictLayer(): DistrictLayer {
       hidden = next; lastNames = '';
     },
     dispose() {
+      disposed = true;
       nameGeometry.dispose(); (names.material as THREE.Material).dispose(); texture.dispose();
     },
   };

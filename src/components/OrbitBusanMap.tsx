@@ -44,7 +44,7 @@ export default function OrbitBusanMap({ selected, onSelect, filter = '추천', q
         onSelect: place => onSelectRef.current?.(place),
         onCluster: places => setList(places),
         onHover: next => { if (active) setHover(next); },
-      });
+      }, { mine: mine.code });
       scene.current = viewer;
       viewer.setPlaces(shown, { searching: Boolean(query.trim()), selectedId: selected });
       return () => { active = false; viewer.dispose(); scene.current = null; };
@@ -58,6 +58,8 @@ export default function OrbitBusanMap({ selected, onSelect, filter = '추천', q
   useEffect(() => {
     scene.current?.setPlaces(shown, { searching: Boolean(query.trim()), selectedId: selected });
   }, [shown, query, selected]);
+  // Your own nation's territory glows yellow, like your own turf on KYRO.
+  useEffect(() => { scene.current?.setMine(mine.code); }, [mine.code]);
   useLayoutEffect(() => {
     scene.current?.setLabelElements(new Map(labelElements.current));
   }, [labels]);
@@ -113,14 +115,26 @@ export default function OrbitBusanMap({ selected, onSelect, filter = '추천', q
         <strong className="orbit-occupation-total">{formatVisitors(totalVisitors)}명</strong>
         <span className="orbit-occupation-flags" aria-hidden="true">{occupationStandings.slice(0, 3).map(item => <span key={item.nation.code}>{item.nation.flag}</span>)}</span>
       </span>
-      <span className="orbit-occupation-share" aria-hidden="true">{occupationStandings.map(item => <i key={item.nation.code} style={{ flexGrow: item.visitors, background: nationFill(item.nation) }} />)}</span>
-      {!small && <span className="orbit-occupation-mine"><FlagIcon nation={mine} size={14} />내 나라 {mine.label} <b>{myStanding.rank}위</b> · {myStanding.districts}개 구 · 명소 {myStanding.landmarks}곳</span>}
+      <span className="orbit-occupation-share" aria-hidden="true">{occupationStandings.map(item => <i key={item.nation.code} style={{ flexGrow: item.visitors, background: nationFill(item.nation, mine.code) }} />)}</span>
+      {!small && <span className="orbit-occupation-mine"><i className="orbit-mine-swatch" aria-hidden="true" /><FlagIcon nation={mine} size={14} />내 나라 {mine.label} <b>{myStanding.rank}위</b> · {myStanding.districts}개 구 · 명소 {myStanding.landmarks}곳</span>}
     </button>
     {standings && <div className="orbit-occupation-panel glass" role="dialog" aria-label="나라별 누적 방문 현황">
       <div className="orbit-occupation-head"><strong>나라별 누적 방문 <span>{formatVisitors(totalVisitors)}명</span></strong><button aria-label="방문 현황 닫기" onClick={() => setStandings(false)}><Icon name="close" size={13} /></button></div>
+      {/* KYRO's battle podium: 2nd, 1st (crowned), 3rd, each with its territory. */}
+      <div className="occ-podium" aria-hidden="true">{[1, 0, 2].map(rank => {
+        const item = occupationStandings[rank];
+        if (!item) return null;
+        return <div key={item.nation.code} className={`occ-podium-step is-${rank + 1}${item.nation.code === mine.code ? ' is-mine' : ''}`}>
+          {rank === 0 && <span className="occ-podium-crown">👑</span>}
+          <span className="occ-podium-flag" style={{ borderColor: nationFill(item.nation, mine.code) }}><FlagIcon nation={item.nation} size={28} /></span>
+          <span className="occ-podium-name">{item.nation.label}</span>
+          <span className="occ-podium-held">{item.districts}개 구</span>
+          <span className="occ-podium-block" style={{ background: nationFill(item.nation, mine.code) }}>{rank + 1}</span>
+        </div>;
+      })}</div>
       <ol>{occupationStandings.map((item, index) => <li key={item.nation.code} className={item.nation.code === mine.code ? 'is-mine' : undefined}>
         <span className="rank">{index + 1}</span><span className="flag" aria-hidden="true"><FlagIcon nation={item.nation} size={16} /></span><span className="name">{item.nation.label}</span>
-        <span className="bar" aria-hidden="true"><i style={{ width: `${Math.max(6, Math.round(item.visitors / occupationStandings[0].visitors * 100))}%`, background: nationFill(item.nation) }} /></span>
+        <span className="bar" aria-hidden="true"><i style={{ width: `${Math.max(6, Math.round(item.visitors / occupationStandings[0].visitors * 100))}%`, background: nationFill(item.nation, mine.code) }} /></span>
         <span className="count">{formatVisitors(item.visitors)}</span>
         <span className="held" title="1위인 구">{item.districts ? `${item.districts}개 구` : '-'}</span>
       </li>)}</ol>
@@ -136,7 +150,7 @@ export default function OrbitBusanMap({ selected, onSelect, filter = '추천', q
     <div className="orbit-rotate glass"><button aria-label="지도 왼쪽으로 회전" onClick={() => scene.current?.rotate(1)}>↶</button><button aria-label="지도 오른쪽으로 회전" onClick={() => scene.current?.rotate(-1)}>↷</button></div>
     <div className="orbit-zoom glass"><button aria-label="지도 확대" onClick={() => scene.current?.zoom(1)}><Icon name="plus" size={18} /></button><button aria-label="지도 축소" onClick={() => scene.current?.zoom(-1)}><Icon name="minus" size={18} /></button><button aria-label="지도 위치 초기화" onClick={() => scene.current?.reset()}><Icon name="locate" size={17} /></button></div>
     <div className="orbit-caption"><span>궁금한 곳을 누르고, 가까이 둘러보세요</span><button aria-label="지도 조작 안내" aria-expanded={help} onClick={() => { setStandings(false); setHelp(!help); }}><Icon name="info" size={14} /></button></div>
-    {help && <div className="orbit-help glass" role="status"><strong>부산을 원하는 각도로</strong><p>한 손가락 드래그로 회전<br />두 손가락으로 확대·축소·이동</p><p>숫자를 누르면 주변 명소가 펼쳐져요.<br />관광지를 누르면 지도에서 바로 확인해요.</p><p>마우스 휠로 확대 · 오른쪽 드래그로 이동<br />방향키로 회전 · + / − 확대 · Home 초기화</p><p className="orbit-demo-note">지도 색은 그 구에 방문자가 가장 많은 나라, 이름표의 국기는 그 랜드마크 방문자 1위 나라예요. 1위 나라 여행자에게 한정 할인 NFT가 열려요. (데모)</p></div>}
+    {help && <div className="orbit-help glass" role="status"><strong>부산을 원하는 각도로</strong><p>한 손가락 드래그로 회전<br />두 손가락으로 확대·축소·이동</p><p>숫자를 누르면 주변 명소가 펼쳐져요.<br />관광지를 누르면 지도에서 바로 확인해요.</p><p>마우스 휠로 확대 · 오른쪽 드래그로 이동<br />방향키로 회전 · + / − 확대 · Home 초기화</p><p className="orbit-demo-note">지도 색은 그 구를 차지한 나라의 색이고, 노란색은 내 나라 땅이에요. 구 이름 옆 국기가 그 구의 주인, 이름표의 국기는 그 랜드마크 방문자 1위 나라예요. 1위 나라 여행자에게 한정 할인 NFT가 열려요. (데모)</p></div>}
     {!ready && <p className="orbit-loading" role="status">부산 지도를 불러오고 있어요.</p>}
     {ready && !shown.length && <p className="map-empty glass">찾는 장소가 없어요.<br />다른 이름으로 검색해보세요.</p>}
     <small className="orbit-disclaimer">관광지 탐색용 3D 모형 · 실제 지형·축척과 다릅니다</small>

@@ -1,21 +1,28 @@
 import type { Place } from './types';
 
-/** color: flag colour for maps and bars; accent: second flag colour (split
- * fill); soft: the pastel tint used on the 3D map's territory layer. */
-export type MapNation = { code: string; flag: string; label: string; demo: true; color: string; accent?: string; soft: string; softAccent?: string };
+/** color: flag colour; accent: second flag colour (split fill); soft: the
+ * pastel tint of the older map floors; team: the one saturated colour a nation
+ * paints its territory with on the KYRO-style map (round 5). */
+export type MapNation = { code: string; flag: string; label: string; demo: true; color: string; accent?: string; soft: string; softAccent?: string; team: string };
 type NationPlace = Pick<Place, 'id' | 'nation'>;
 
 // Presentation fixtures only: these are not nationality or visitor statistics.
+// Team colours are one distinct hue per nation, like KYRO's crew colours, so
+// two red flags (JP, KR) never look alike on the map.
 const demoNations: MapNation[] = [
-  { code: 'JP', flag: '🇯🇵', label: '일본', demo: true, color: '#e0444f', soft: '#f6a9b6' },
-  { code: 'US', flag: '🇺🇸', label: '미국', demo: true, color: '#2f4fb5', soft: '#9fb3f2' },
-  { code: 'TW', flag: '🇹🇼', label: '대만', demo: true, color: '#b23a8e', soft: '#e3a6d6' },
+  { code: 'JP', flag: '🇯🇵', label: '일본', demo: true, color: '#e0444f', soft: '#f6a9b6', team: '#ef4b63' },
+  { code: 'US', flag: '🇺🇸', label: '미국', demo: true, color: '#2f4fb5', soft: '#9fb3f2', team: '#3d6cf0' },
+  { code: 'TW', flag: '🇹🇼', label: '대만', demo: true, color: '#b23a8e', soft: '#e3a6d6', team: '#9a4fe0' },
   // 태극: red and blue halves.
-  { code: 'KR', flag: '🇰🇷', label: '대한민국', demo: true, color: '#cd2e3a', accent: '#0047a0', soft: '#f3b1bd', softAccent: '#a5bdf0' },
-  { code: 'AU', flag: '🇦🇺', label: '호주', demo: true, color: '#0f8a55', accent: '#f2bf2a', soft: '#9fe0c2', softAccent: '#f6dc8f' },
-  { code: 'SG', flag: '🇸🇬', label: '싱가포르', demo: true, color: '#e8742c', soft: '#f7c39d' },
+  { code: 'KR', flag: '🇰🇷', label: '대한민국', demo: true, color: '#cd2e3a', accent: '#0047a0', soft: '#f3b1bd', softAccent: '#a5bdf0', team: '#12aaa0' },
+  { code: 'AU', flag: '🇦🇺', label: '호주', demo: true, color: '#0f8a55', accent: '#f2bf2a', soft: '#9fe0c2', softAccent: '#f6dc8f', team: '#25a855' },
+  { code: 'SG', flag: '🇸🇬', label: '싱가포르', demo: true, color: '#e8742c', soft: '#f7c39d', team: '#f28a2e' },
 ];
-const fallbackColors = { color: '#8c7aa8', soft: '#d8cdea' };
+const fallbackColors = { color: '#8c7aa8', soft: '#d8cdea', team: '#8c7aa8' };
+/** KYRO paints the runner's own territory bright yellow; here, your nation's. */
+export const MINE_COLOR = '#ffd60a';
+/** Territory colour: yellow for your own nation, the team colour otherwise. */
+export const teamColor = (nation: Pick<MapNation, 'code' | 'team'>, mine?: string) => nation.code === mine ? MINE_COLOR : nation.team;
 export const mapDemoNations: readonly MapNation[] = demoNations;
 const byCode = new Map(demoNations.map(nation => [nation.code, nation]));
 export const nationByCode = (code: string): MapNation | undefined => byCode.get(code);
@@ -31,11 +38,9 @@ export function nationForProfile(value: string): MapNation {
  * render on Windows, so the map floor and new panels use these images. */
 export const flagImage = (nation: Pick<MapNation, 'code'>): string | undefined =>
   byCode.has(nation.code) ? `/assets/flags/${nation.code.toLowerCase()}.svg` : undefined;
-/** Flag colours as a CSS background; two-colour flags split in half. */
-export const nationFill = (nation: MapNation, soft = false) => {
-  const color = soft ? nation.soft : nation.color, accent = soft ? nation.softAccent : nation.accent;
-  return accent ? `linear-gradient(90deg,${color} 0 50%,${accent} 50% 100%)` : color;
-};
+/** Bar and legend colour, the same as the nation's territory on the map:
+ * the team colour, or yellow for your own nation when `mine` is given. */
+export const nationFill = (nation: MapNation, mine?: string) => teamColor(nation, mine);
 // Demo occupiers for landmarks whose source data only carries a placeholder flag,
 // so the occupation board reads as a contest. Map flags and the shop share this.
 const demoOccupiers: Record<string, string> = {

@@ -171,13 +171,16 @@ function geometry(positions: number[], colors?: number[], normals = true) {
   return result;
 }
 
-/** flag: image URL of the leading nation's flag, used by the 'flag' floor. */
-export type DistrictTint = { color: string; accent?: string; flag?: string };
+/** flag: image URL of the leading nation's flag, used by the 'flag' floor.
+ * mine: the district belongs to the traveller's own nation ('kyro' floor glow). */
+export type DistrictTint = { color: string; accent?: string; flag?: string; mine?: boolean };
 /** How nation colours sit on the ground: solid sticker (round 2), a light wash,
- * a wash that deepens toward each border, soft glows under each landmark, or
- * the leading nation's actual flag painted over each district (round 4). */
-export type FloorStyle = 'flag' | 'solid' | 'wash' | 'edge' | 'glow';
-export const FLOOR_STYLES: readonly FloorStyle[] = ['flag', 'solid', 'wash', 'edge', 'glow'];
+ * a wash that deepens toward each border, soft glows under each landmark, the
+ * leading nation's actual flag painted over each district (round 4), or KYRO's
+ * look: one saturated team colour per nation with a bold outline around its
+ * whole territory, your own nation in glowing yellow (round 5). */
+export type FloorStyle = 'kyro' | 'flag' | 'solid' | 'wash' | 'edge' | 'glow';
+export const FLOOR_STYLES: readonly FloorStyle[] = ['kyro', 'flag', 'solid', 'wash', 'edge', 'glow'];
 export type LandmarkGlow = { x: number; y: number; color: string; accent?: string };
 /** flagOpacity: how strongly the flags cover the land (0-1).
  * onUpdate: called after the flag images load and the texture is repainted. */
@@ -261,7 +264,27 @@ function territoryTexture(tint: (district: string) => DistrictTint | undefined, 
     target.fillStyle = `rgba(255,255,255,${amount})`; target.fillRect(0, 0, copy.width, copy.height);
     return copy;
   };
-  if (style === 'solid') {
+  if (style === 'kyro') {
+    // KYRO: the team colour, see-through so the land's relief still shows. The
+    // land under it is lavender, so a thin white base first keeps the colours
+    // clean (yellow would turn khaki), and your own nation gets a second coat.
+    ctx.globalAlpha = .32; ctx.drawImage(pale(1), 0, 0);
+    ctx.globalAlpha = .6; ctx.drawImage(fills, 0, 0);
+    ctx.save(); ctx.globalAlpha = .45; ctx.beginPath();
+    for (const ring of RINGS) ringPath(ctx, ring.flatMap(point => [point[0], point[1]]));
+    ctx.clip();
+    for (const { area, colors } of areas) {
+      if (!colors?.mine) continue;
+      ctx.fillStyle = colors.color; ctx.beginPath();
+      for (const [y, x0, x1] of runs.get(area.name) ?? []) {
+        const left = Math.round(x0 * S), top = Math.round(y * S);
+        ctx.rect(left, top, Math.round(x1 * S) - left, Math.round((y + 1) * S) - top);
+      }
+      ctx.fill(); ctx.beginPath(); ringPath(ctx, area.ring); ctx.fill();
+    }
+    ctx.restore(); ctx.globalAlpha = 1;
+    paintOutlines(ctx, canvas, areas, runs, ringPath);
+  } else if (style === 'solid') {
     ctx.globalAlpha = .8; ctx.drawImage(fills, 0, 0);
   } else if (style === 'wash' || style === 'flag') {
     // The flag floor starts as the light wash and is repainted once the flags load.
@@ -310,9 +333,11 @@ function territoryTexture(tint: (district: string) => DistrictTint | undefined, 
     for (const ring of RINGS) ringPath(ctx, ring.flatMap(point => [point[0], point[1]]));
     ctx.clip();
     // Lighter styles get a quieter seam so the borders do not look cut out.
+    // KYRO outlines whole territories, so district seams inside one are faint.
     const seamStrength = style === 'solid' || style === 'flag' ? 1 : .7;
-    for (const [width, alpha] of [[16, .16], [8, .34], [3.2, .95]] as const) {
-      ctx.lineWidth = width; ctx.strokeStyle = `rgba(255,255,255,${alpha * seamStrength})`;
+    const layers: readonly (readonly [number, number])[] = style === 'kyro' ? [[2.6, .42]] : [[16, .16 * seamStrength], [8, .34 * seamStrength], [3.2, .95 * seamStrength]];
+    for (const [width, alpha] of layers) {
+      ctx.lineWidth = width; ctx.strokeStyle = `rgba(255,255,255,${alpha})`;
       strokeLines(ctx);
     }
     ctx.restore();
@@ -325,6 +350,75 @@ function territoryTexture(tint: (district: string) => DistrictTint | undefined, 
     seams(); texture.needsUpdate = true; onUpdate?.();
   });
   return texture;
+}
+
+/** KYRO outline: one bold band of the team colour just inside the edge of each
+ * nation's whole territory (its districts merged), so a nation reads as one
+ * shape. Your own nation's band is wider and glows yellow. The band is the
+ * territory mask minus the mask shrunk by the band width. */
+function paintOutlines(
+  ctx: CanvasRenderingContext2D, canvas: HTMLCanvasElement,
+  areas: { area: { name: string; ring: number[] }; colors: DistrictTint | undefined }[],
+  runs: ReturnType<typeof territoryRuns>,
+  ringPath: (target: CanvasRenderingContext2D, flat: number[]) => void,
+) {
+  const S = TEXTURE_SCALE;
+  const make = () => {
+    const layer = document.createElement('canvas');
+    layer.width = canvas.width; layer.height = canvas.height;
+    return { layer, context: layer.getContext('2d') };
+  };
+  const { layer: mask, context: maskContext } = make();
+  const { layer: shrunk, context: shrunkContext } = make();
+  if (!maskContext || !shrunkContext) return;
+  const land = new Path2D();
+  for (const ring of RINGS) {
+    land.moveTo(ring[0][0] * S, ring[0][1] * S);
+    for (const point of ring.slice(1)) land.lineTo(point[0] * S, point[1] * S);
+    land.closePath();
+  }
+  const groups = new Map<string, { mine: boolean; names: { name: string; ring: number[] }[] }>();
+  for (const { area, colors } of areas) {
+    if (!colors) continue;
+    const group = groups.get(colors.color) ?? { mine: Boolean(colors.mine), names: [] };
+    group.names.push(area); groups.set(colors.color, group);
+  }
+  // Your nation last, so its glow sits on top of the neighbours' bands.
+  for (const [color, group] of [...groups].sort((a, b) => Number(a[1].mine) - Number(b[1].mine))) {
+    maskContext.globalCompositeOperation = 'source-over';
+    maskContext.clearRect(0, 0, mask.width, mask.height);
+    maskContext.save(); maskContext.clip(land); maskContext.fillStyle = '#000';
+    for (const area of group.names) {
+      maskContext.beginPath();
+      for (const [y, x0, x1] of runs.get(area.name) ?? []) {
+        const left = Math.round(x0 * S), top = Math.round(y * S);
+        maskContext.rect(left, top, Math.round(x1 * S) - left, Math.round((y + 1) * S) - top);
+      }
+      maskContext.fill();
+      maskContext.beginPath(); ringPath(maskContext, area.ring); maskContext.fill();
+    }
+    maskContext.restore();
+    // Shrink: keep only pixels whose neighbours in 16 directions are all inside.
+    const width = (group.mine ? 4.6 : 3.2) * S;
+    shrunkContext.globalCompositeOperation = 'source-over';
+    shrunkContext.clearRect(0, 0, shrunk.width, shrunk.height);
+    shrunkContext.drawImage(mask, 0, 0);
+    shrunkContext.globalCompositeOperation = 'destination-in';
+    for (let step = 0; step < 16; step++) {
+      const angle = step / 16 * Math.PI * 2;
+      shrunkContext.drawImage(mask, Math.cos(angle) * width, Math.sin(angle) * width);
+    }
+    // Band = mask minus shrunk mask, in the team colour.
+    maskContext.globalCompositeOperation = 'destination-out';
+    maskContext.drawImage(shrunk, 0, 0);
+    maskContext.globalCompositeOperation = 'source-in';
+    maskContext.fillStyle = color; maskContext.fillRect(0, 0, mask.width, mask.height);
+    ctx.save();
+    if (group.mine) { ctx.shadowColor = 'rgba(255,214,10,.95)'; ctx.shadowBlur = 9 * S; }
+    ctx.globalAlpha = .96; ctx.drawImage(mask, 0, 0);
+    if (group.mine) { ctx.shadowBlur = 0; ctx.globalAlpha = .5; ctx.drawImage(mask, 0, 0); }
+    ctx.restore();
+  }
 }
 
 /** The land-grab floor: each district shows its leading nation's real flag,
@@ -457,13 +551,13 @@ export function createBusanTerrain(tint?: (district: string) => DistrictTint | u
       map: texture, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1,
       // A little self-light keeps the pastel nation colours clear on shaded faces.
       // Lighter styles keep less self-light so the land's own shading shows through.
-      emissive: '#ffffff', emissiveMap: texture, emissiveIntensity: (options.style ?? 'solid') === 'solid' ? .32 : options.style === 'flag' ? .22 : .12,
+      emissive: '#ffffff', emissiveMap: texture, emissiveIntensity: (options.style ?? 'solid') === 'solid' ? .32 : options.style === 'kyro' ? .3 : options.style === 'flag' ? .22 : .12,
     }));
     territory.name = 'busan-district-territory';
     territory.renderOrder = 1;
   }
 
-  const wire = new THREE.LineSegments(new THREE.WireframeGeometry(topGeometry), new THREE.LineBasicMaterial({ color: '#ffffff', transparent: true, opacity: texture ? .2 : .48, depthWrite: false }));
+  const wire = new THREE.LineSegments(new THREE.WireframeGeometry(topGeometry), new THREE.LineBasicMaterial({ color: '#ffffff', transparent: true, opacity: texture ? options.style === 'kyro' ? .06 : .2 : .48, depthWrite: false }));
   wire.name = 'busan-white-wireframe';
   wire.position.y = .005;
   wire.renderOrder = 2;

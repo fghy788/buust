@@ -34,6 +34,8 @@ export function createMarkerLayer(invalidate: (relayout?: boolean) => void) {
   const loaded = new Set<string>();
   /** Art height above the anchor, as a share of the tile, by image URL. */
   const artHeights = new Map<string, number>();
+  /** Gap under the visible art, above the anchor, as a share of the tile. */
+  const artBottoms = new Map<string, number>();
   let disposed = false;
 
   function circle(x: number, y: number, radius: number, fill: string, stroke = '#ffffff') {
@@ -97,9 +99,19 @@ export function createMarkerLayer(invalidate: (relayout?: boolean) => void) {
         const w=image.naturalWidth*scale,h=image.naturalHeight*scale;
         ctx.drawImage(image,(128-w)/2,124-h,w,h);
         ctx.restore();texture.needsUpdate=true;loaded.add(key);
-        artHeights.set(image.src,(h+4)/TILE);
-        // Labels sit on the art, so re-place them only when the art is clearly shorter.
-        invalidate((h+4)/TILE<.86);
+        // Measure the visible picture (not the image's transparent padding), so
+        // name tags land on the same part of every artwork.
+        let top=124-h,bottom=124;
+        try {
+          const alpha=ctx.getImageData(x,y,TILE,TILE).data;
+          const rows:number[]=[];
+          for(let row=0;row<TILE;row++){for(let col=0;col<TILE;col+=2){if(alpha[(row*TILE+col)*4+3]>40){rows.push(row);break;}}}
+          if(rows.length){top=rows[0];bottom=rows[rows.length-1]+1;}
+        } catch { /* keep the image box */ }
+        artHeights.set(image.src,(TILE-top)/TILE);
+        artBottoms.set(image.src,(TILE-bottom)/TILE);
+        // Name tags sit on the art itself: place them again for the measured shape.
+        invalidate(true);
       };
       image.onerror=()=>{
         pending.delete(image);
@@ -188,6 +200,13 @@ export function createMarkerLayer(invalidate: (relayout?: boolean) => void) {
       const image=sprite.place!.image;
       const absolute=typeof window==='undefined' ? image : new URL(image,window.location.href).href;
       return artHeights.get(absolute) ?? 116/TILE;
+    },
+    /** Share of the tile between the anchor and the bottom of the visible art. */
+    artBottom(sprite:MapSprite) {
+      if (sprite.kind!=='landmark') return 0;
+      const image=sprite.place!.image;
+      const absolute=typeof window==='undefined' ? image : new URL(image,window.location.href).href;
+      return artBottoms.get(absolute) ?? 4/TILE;
     },
     dispose() {
       disposed=true;

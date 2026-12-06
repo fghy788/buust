@@ -5,7 +5,7 @@ import { createMarkerLayer, type MapSprite } from './busan-markers';
 import { createDistrictLayer } from './busan-districts';
 import { districtLeader, getOccupation } from './occupation';
 import { isFeaturedMapPlace, mapAttractions } from './map-places';
-import { flagImage } from './map-nations';
+import { flagImage, teamColor } from './map-nations';
 import { mapPriority, visibleMapSprites, type LocatedPlace } from './map-visibility';
 import type { Place } from './types';
 import { MAX_MAP_ZOOM } from './map-config';
@@ -18,6 +18,8 @@ export type BusanScene = {
   setPlaces: (places: Place[], options?: { searching?: boolean; selectedId?: string }) => void;
   setLabelElements: (elements: Map<string, HTMLButtonElement>) => void;
   activate: (id: string) => void;
+  /** The traveller's nation code: its territory glows yellow on the KYRO floor. */
+  setMine: (code: string) => void;
   zoom: (direction: 1 | -1) => void;
   rotate: (direction: 1 | -1) => void;
   reset: () => void;
@@ -29,12 +31,19 @@ type LabelPlacement = { label: MapLabel; sprite: MapSprite; offsetX: number; off
 type LabelStyle = { element: HTMLButtonElement; transform: string; visibility: string };
 const overlaps = (a: Box,b: Box) => a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top;
 
-// Round 4: the leading nation's flag over each district reads as a land grab.
-const DEFAULT_FLOOR: FloorStyle = 'flag';
+// Round 5: KYRO's look. One saturated team colour per nation, a bold outline
+// around each nation's territory, your own nation in glowing yellow, and the
+// occupier's flag beside every district name. ?floor=flag keeps round 4.
+const DEFAULT_FLOOR: FloorStyle = 'kyro';
 const DEFAULT_FLAG_OPACITY = .8;
+/** Landmark name tags sit on the art itself, this far up from its bottom (share
+ * of the art's height): on 광안대교 that is the band between sea and sand. */
+const TAG_ON_ART = .2;
+/** Crowded art shrinks to this size (share) before its tag is dropped. */
+const CROWDED_ART = .78;
 
 /** Camera motion stays outside React; the marker batch has one draw call. */
-export function createBusanScene(host: HTMLDivElement, compass: HTMLElement | null, onLost: () => void, callbacks: Callbacks): BusanScene {
+export function createBusanScene(host: HTMLDivElement, compass: HTMLElement | null, onLost: () => void, callbacks: Callbacks, options: { mine?: string } = {}): BusanScene {
   const renderer = new THREE.WebGLRenderer({alpha:true,antialias:true,powerPreference:'low-power'});
   renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
   renderer.setClearColor(0xffffff,0);renderer.outputColorSpace=THREE.SRGBColorSpace;
@@ -48,11 +57,22 @@ export function createBusanScene(host: HTMLDivElement, compass: HTMLElement | nu
   // ?flag=0.2..1 sets how strongly the flags cover the land (default .8).
   const flagParam=Number(new URLSearchParams(window.location.search).get('flag'));
   const flagOpacity=flagParam>0&&flagParam<=1?flagParam:DEFAULT_FLAG_OPACITY;
-  const terrain=createBusanTerrain(district=>{
+  let mine=options.mine;
+  const buildTerrain=()=>createBusanTerrain(district=>{
     const leader=districtLeader(district);
-    return leader?{color:leader.nation.soft,accent:leader.nation.softAccent,flag:flagImage(leader.nation)}:undefined;
-  },{style,glows,flagOpacity,onUpdate:()=>requestRender()});scene.add(terrain);
-  const districts=createDistrictLayer();scene.add(districts.object);
+    if(!leader)return undefined;
+    if(style==='kyro')return{color:teamColor(leader.nation,mine),mine:leader.nation.code===mine};
+    return{color:leader.nation.soft,accent:leader.nation.softAccent,flag:flagImage(leader.nation)};
+  },{style,glows,flagOpacity,onUpdate:()=>requestRender()});
+  let terrain=buildTerrain();scene.add(terrain);
+  const disposeTerrain=(group:THREE.Group)=>group.traverse(object=>{
+    if('geometry'in object)(object.geometry as THREE.BufferGeometry).dispose();
+    if('material'in object){const material=object.material as THREE.Material|THREE.Material[];(Array.isArray(material)?material:[material]).forEach(item=>{(item as THREE.MeshLambertMaterial).map?.dispose();item.dispose();});}
+  });
+  const districts=createDistrictLayer(style==='kyro'?{
+    flagFor:district=>{const leader=districtLeader(district);return leader?flagImage(leader.nation):undefined;},
+    onUpdate:()=>{layoutDirty=true;requestRender();},
+  }:{});scene.add(districts.object);
   scene.add(new THREE.HemisphereLight(0xffffff,0xc4b5e2,.9));
   const sunlight=new THREE.DirectionalLight(0xffffff,1.1);sunlight.position.set(-4,10,5);scene.add(sunlight);
   const camera=new THREE.OrthographicCamera(-5,5,7,-7,.1,70);camera.position.set(0,10.5,7.2);
@@ -147,22 +167,58 @@ export function createBusanScene(host: HTMLDivElement, compass: HTMLElement | nu
     const visibleSprites = screenSprites().sort((a, b) =>
       (a.sprite.place ? mapPriority(a.sprite.place, selectedId) : 30) - (b.sprite.place ? mapPriority(b.sprite.place, selectedId) : 30));
     const artTop = (item: ScreenSprite) => item.y - item.sprite.height * markerLayer.artHeight(item.sprite);
-    const artwork = visibleSprites.map(item => ({ id: item.sprite.id, box: {
+    const artBox = (item: ScreenSprite): Box => ({
       left: item.x - item.sprite.width / 2 + 3, right: item.x + item.sprite.width / 2 - 3,
-      top: artTop(item) + 3, bottom: item.y - 3,
-    } }));
+      top: artTop(item) + 3, bottom: item.y - item.sprite.height * markerLayer.artBottom(item.sprite) - 3,
+    });
     const placements: LabelPlacement[] = [];
-    let placeLabels = 0, clusterLabels = 0;
+    const placedArt: { id: string; box: Box }[] = [];
+    let placeLabels = 0, clusterLabels = 0, resized = false;
+    // Landmark name tags are stuck onto the lower part of their own art, the
+    // same spot for every landmark, never flipped above or below. When tags or
+    // art crowd, the lower-priority art shrinks (its tag moves with it); if it
+    // is still crowded, that tag is left out rather than moved elsewhere.
+    const tagOnArt = (item: ScreenSprite, size: { width: number; height: number }) => {
+      const cx = THREE.MathUtils.clamp(item.x, size.width / 2 + 5, width - size.width / 2 - 5);
+      const bottom = markerLayer.artBottom(item.sprite), top = markerLayer.artHeight(item.sprite);
+      const cy = item.y - item.sprite.height * (bottom + (top - bottom) * TAG_ON_ART) - size.height / 2;
+      return { x: cx, y: cy, box: { left: cx - size.width / 2 - 2, top: cy - 2, right: cx + size.width / 2 + 2, bottom: cy + size.height + 2 } };
+    };
+    const tagFits = (tag: { x: number; box: Box }, item: ScreenSprite) => Math.abs(tag.x - item.x) <= 42
+      && tag.box.left >= 2 && tag.box.right <= width - 2 && tag.box.top >= 2 && tag.box.bottom <= height - 2
+      && !occupied.some(other => overlaps(tag.box, other));
+    // Art may touch its neighbours; it is crowded when a tag lands on other art
+    // or a quarter of this art hides behind another.
+    const shared = (a: Box, b: Box) => Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
+    const crowdsArt = (item: ScreenSprite, tag: { box: Box }) => {
+      const own = artBox(item), area = Math.max(1, (own.right - own.left) * (own.bottom - own.top));
+      return placedArt.some(other => overlaps(tag.box, other.box) || shared(own, other.box) / area > .25);
+    };
+    for (const item of visibleSprites) {
+      if (item.sprite.kind !== 'landmark') continue;
+      const size = sizeFor(item.sprite.place!, 'landmark');
+      let tag = tagOnArt(item, size);
+      if (!tagFits(tag, item) || crowdsArt(item, tag)) {
+        const scaled = Math.round(item.sprite.width * CROWDED_ART);
+        item.sprite.width = item.sprite.height = scaled; resized = true;
+        tag = tagOnArt(item, size);
+      }
+      placedArt.push({ id: item.sprite.id, box: artBox(item) });
+      if (placeLabels >= 18 || !tagFits(tag, item)) continue;
+      occupied.push(tag.box);
+      const label: MapLabel = { id: item.sprite.id, kind: 'landmark', x: tag.x, y: tag.y, ...size, place: item.sprite.place };
+      placements.push({ label, sprite: item.sprite, offsetX: tag.x - item.x, offsetY: tag.y - item.y });
+      placeLabels++;
+    }
+    if (resized) markerLayer.setMarkers(sprites);
+    const artwork = visibleSprites.map(item => ({ id: item.sprite.id, box: artBox(item) }));
     for (const item of visibleSprites) {
       const { sprite, x, y } = item;
+      if (sprite.kind === 'landmark') continue;
       if (sprite.kind === 'cluster' ? clusterLabels >= 6 : placeLabels >= 18) continue;
       const size = sprite.kind === 'cluster' ? { width: 44, height: 44 } : sizeFor(sprite.place!, sprite.kind);
-      // Landmark names sit on top of their art (a name tag), or just below it when
-      // that spot is taken. Pins keep the four-way search.
-      const candidates = sprite.kind === 'cluster' ? [{ x, y: y - 39 }] : sprite.kind === 'landmark' ? [
-        { x, y: artTop(item) - size.height + 6 },
-        { x, y: y + 4 },
-      ] : [
+      // Pins keep the four-way search.
+      const candidates = sprite.kind === 'cluster' ? [{ x, y: y - 39 }] : [
         { x, y: y + 4 },
         { x, y: y - sprite.height - size.height - 4 },
         { x: x + sprite.width / 2 + size.width / 2 + 4, y: y - sprite.height / 2 - size.height / 2 },
@@ -401,6 +457,14 @@ export function createBusanScene(host: HTMLDivElement, compass: HTMLElement | nu
       requestRender();
     },
     activate,zoom,
+    setMine(code) {
+      // Only the KYRO floor paints your own nation differently.
+      if(code===mine||disposed)return;
+      mine=code;
+      if(style!=='kyro')return;
+      scene.remove(terrain);disposeTerrain(terrain);
+      terrain=buildTerrain();scene.add(terrain);requestRender();
+    },
     rotate(direction){controls.rotateLeft(direction*.25);requestRender();},
     reset,
     dispose() {
@@ -410,10 +474,7 @@ export function createBusanScene(host: HTMLDivElement, compass: HTMLElement | nu
       host.removeEventListener('pointerdown',pointerDown,true);host.removeEventListener('pointermove',pointerMove,true);host.removeEventListener('pointerup',pointerUp,true);host.removeEventListener('pointercancel',pointerCancel,true);
       renderer.domElement.removeEventListener('webglcontextlost',lost);
       controls.removeEventListener('change',changed);controls.removeEventListener('start',startInteraction);controls.removeEventListener('end',endInteraction);controls.dispose();markerLayer.dispose();districts.dispose();
-      terrain.traverse(object=>{
-        if('geometry'in object)(object.geometry as THREE.BufferGeometry).dispose();
-        if('material'in object){const material=object.material as THREE.Material|THREE.Material[];(Array.isArray(material)?material:[material]).forEach(item=>{(item as THREE.MeshLambertMaterial).map?.dispose();item.dispose();});}
-      });
+      disposeTerrain(terrain);
       renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();points=[];sprites=[];labelPlacements=[];labelElements.clear();labelStyles.clear();labelSizes.clear();
     },
   };
