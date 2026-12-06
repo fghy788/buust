@@ -82,4 +82,10 @@
 .orbit-occupation-perk,.orbit-occupation-next{display:flex;align-items:center;gap:4px;font-size:10px;font-weight:650;color:#7d6489;white-space:nowrap}
 .orbit-occupation-perk>.icon,.orbit-occupation-next>.icon{color:#e26aba;flex-shrink:0}
 .orbit-occupation-perk>b{padding:1px 6px;border-radius:8px;background:#fbeef7;color:#c2337f;font-weight:800}
+/* Round 9: the card is one line; the perk is a pink chip, the details live in the panel. */
+.orbit-occupation-row.is-mine{gap:5px}
+.orbit-occupation-me{font-size:10.5px;font-weight:700;color:#574164;white-space:nowrap}.orbit-occupation-me>b{color:#c2337f;font-weight:800}
+.orbit-occupation-row>.orbit-occupation-perk{padding:2px 7px 2px 5px;border-radius:9px;background:#fbeef7;color:#c2337f;font-weight:800}
+.orbit-occupation-perk.is-panel,.orbit-occupation-next.is-panel{margin:0 0 6px;font-size:10.5px}
+.orbit-occupation-next.is-panel{margin-bottom:10px}.orbit-occupation-next.is-panel>b{max-width:none}
 .orbit-occupation-next>b{max-width:84px;overflow:hidden;text-overflow:ellipsis;color:#574164;font-weight:800}

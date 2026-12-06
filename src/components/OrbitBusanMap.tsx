@@ -118,22 +118,23 @@ export default function OrbitBusanMap({ selected, onSelect, filter = '추천', q
     </div>}
     <button className="orbit-place-list glass" aria-label={`관광지 ${shown.length}곳 목록 보기`} onClick={() => { setHelp(false); setStandings(false); setList(shown); }}><Icon name="pin" size={12} />{shown.length}곳 <span>목록</span></button>
     <button className="orbit-occupation glass" aria-expanded={standings}
-      aria-label={`부산 누적 방문 ${formatVisitors(totalVisitors)}명. 1위부터 ${occupationStandings.slice(0, 3).map(item => `${item.nation.label} ${formatVisitors(item.visitors)}명`).join(', ')}. 나라별 현황 보기`}
+      aria-label={small ? `부산 누적 방문 ${formatVisitors(totalVisitors)}명. 1위부터 ${occupationStandings.slice(0, 3).map(item => `${item.nation.label} ${formatVisitors(item.visitors)}명`).join(', ')}. 나라별 현황 보기` : `내 나라 ${mine.label} ${myStanding.rank}위, 1위 명소 ${perks.held}곳에서 최대 ${perks.maxDiscount}% 할인. 나라별 현황 보기`}
       onClick={() => { setHelp(false); setStandings(!standings); }}>
-      <span className="orbit-occupation-row">
+      {/* Round 9: one short line, your rank and the best discount you hold. */}
+      {!small && <span className="orbit-occupation-row is-mine"><FlagIcon nation={mine} size={15} /><span className="orbit-occupation-me">{mine.label} <b>{myStanding.rank}위</b></span><span className="orbit-occupation-perk"><Icon name="ticket" size={11} />최대 {perks.maxDiscount}% 할인</span></span>}
+      {small && <span className="orbit-occupation-row">
         <span className="orbit-occupation-title">누적 방문</span>
         <strong className="orbit-occupation-total">{formatVisitors(totalVisitors)}명</strong>
         {/* Round flag chips ringed in each nation's map colour: the map's legend. */}
         <span className="orbit-occupation-flags" aria-hidden="true">{occupationStandings.slice(0, 3).map(item => <span key={item.nation.code} className="orbit-occupation-chip" style={{ borderColor: nationFill(item.nation) }}><FlagIcon nation={item.nation} size={18} /></span>)}</span>
-      </span>
-      <span className="orbit-occupation-share" aria-hidden="true">{occupationStandings.map(item => <i key={item.nation.code} style={{ flexGrow: item.visitors, background: nationFill(item.nation) }} />)}</span>
-      {!small && <span className="orbit-occupation-mine"><i className="orbit-mine-swatch" aria-hidden="true" /><FlagIcon nation={mine} size={14} />내 나라 {mine.label} <b>{myStanding.rank}위</b> · {myStanding.districts}개 구 차지</span>}
-      {/* What first place is worth, and the closest landmark to take next. */}
-      {!small && <span className="orbit-occupation-perk"><Icon name="ticket" size={11} />1위 혜택<b>명소 {perks.held}곳에서 최대 {perks.maxDiscount}% 할인</b></span>}
-      {!small && perks.next && <span className="orbit-occupation-next"><Icon name="bolt" size={11} />다음 목표<b>{perks.next.place.name}</b>{perks.next.standing.margin.toLocaleString('ko-KR')}명 차 · 뺏으면 {perks.next.occupation.discount}%</span>}
+      </span>}
+      {small && <span className="orbit-occupation-share" aria-hidden="true">{occupationStandings.map(item => <i key={item.nation.code} style={{ flexGrow: item.visitors, background: nationFill(item.nation) }} />)}</span>}
     </button>
     {standings && <div className="orbit-occupation-panel glass" role="dialog" aria-label="나라별 누적 방문 현황">
       <div className="orbit-occupation-head"><strong>나라별 누적 방문 <span>{formatVisitors(totalVisitors)}명</span></strong><button aria-label="방문 현황 닫기" onClick={() => setStandings(false)}><Icon name="close" size={13} /></button></div>
+      {/* What first place is worth, and the closest landmark to take next. */}
+      <p className="orbit-occupation-perk is-panel"><Icon name="ticket" size={11} />1위 혜택<b>명소 {perks.held}곳에서 최대 {perks.maxDiscount}% 할인</b></p>
+      {perks.next && <p className="orbit-occupation-next is-panel"><Icon name="bolt" size={11} />다음 목표<b>{perks.next.place.name}</b>{perks.next.standing.margin.toLocaleString('ko-KR')}명 차 · 뺏으면 {perks.next.occupation.discount}%</p>}
       {/* KYRO's battle podium: 2nd, 1st (crowned), 3rd, each with its territory. */}
       <div className="occ-podium" aria-hidden="true">{[1, 0, 2].map(rank => {
         const item = occupationStandings[rank];

@@ -84,8 +84,8 @@
 .orbit-floor-toggle>button:focus-visible{outline:2px solid #b464a6;outline-offset:1px}
 @media(max-height:650px){.orbit-floor-toggle{top:35px}}
 /* The card grew two rows (perk, next target): open the standings below it. */
-.orbit-occupation-panel{top:168px;max-height:calc(100% - 176px);overflow-y:auto;overscroll-behavior:contain}
-@media(max-height:650px){.orbit-occupation-panel{top:162px}}
+.orbit-occupation-panel{top:112px;max-height:calc(100% - 120px);overflow-y:auto;overscroll-behavior:contain}
+@media(max-height:650px){.orbit-occupation-panel{top:106px}}
 /* The occupier's discount on each landmark tag; pink when it is yours to use. */
 .orbit-label-perk{flex-shrink:0;padding:0 4px;border-radius:7px;background:#f1eaf7;color:#8a6f9c;font-size:9px;line-height:13px;font-weight:800;font-variant-numeric:tabular-nums}
 .orbit-label-perk.is-mine{background:#e26aba;color:#fff}

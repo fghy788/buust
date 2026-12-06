@@ -85,7 +85,9 @@ export function createBusanScene(host: HTMLDivElement, compass: HTMLElement | nu
     flagFor:district=>{const leader=districtLeader(district);return leader?flagImage(leader.nation):undefined;},
     onUpdate:()=>{layoutDirty=true;requestRender();},
   }:{});
-  let districts=buildDistricts();scene.add(districts.object);
+  // Round 9: district names off by default (travellers don't think in 구); ?names=1 shows them.
+  const showNames=new URLSearchParams(window.location.search).get('names')==='1';
+  let districts=buildDistricts();districts.object.visible=showNames;scene.add(districts.object);
   scene.add(new THREE.HemisphereLight(0xffffff,0xc4b5e2,.9));
   const sunlight=new THREE.DirectionalLight(0xffffff,1.1);sunlight.position.set(-4,10,5);scene.add(sunlight);
   const camera=new THREE.OrthographicCamera(-5,5,7,-7,.1,70);camera.position.set(0,10.5,7.2);
@@ -488,7 +490,7 @@ export function createBusanScene(host: HTMLDivElement, compass: HTMLElement | nu
       // District names carry flags only on the every-nation floors.
       if(flags!==territories()){
         scene.remove(districts.object);districts.dispose();
-        districts=buildDistricts();scene.add(districts.object);
+        districts=buildDistricts();districts.object.visible=showNames;scene.add(districts.object);
       }
       layoutDirty=true;snapshotDirty=true;requestRender();
     },
