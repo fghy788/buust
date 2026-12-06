@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="760" viewBox="0 0 1440 760" role="img" aria-labelledby="title desc">
+  <title id="title">When Live — AI 에이전트에서 NFT 쿠폰 사용까지</title>
+  <desc id="desc">상용화 구상. 여행자가 여행 요청과 지갑을 제공하면 AI 에이전트가 Buust API에서 결제 가능한 여행 루트와 이용권을 조회합니다. 여행자가 SOL 결제를 승인하면 같은 지갑으로 NFT 쿠폰이 발급되고 현지 매장에서 사용할 수 있습니다. 현재 데모의 실제 결제나 NFT 발급을 뜻하지 않습니다.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fbf9fd"/>
+      <stop offset="0.55" stop-color="#f4effa"/>
+      <stop offset="1" stop-color="#ede9f7"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#df399e"/>
+      <stop offset="1" stop-color="#9874d7"/>
+    </linearGradient>
+    <linearGradient id="wallet" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#30243f"/>
+      <stop offset="1" stop-color="#201b2e"/>
+    </linearGradient>
+    <marker id="arrow" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M1 1 L7 4.5 L1 8" fill="none" stroke="#9d85b9" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <style>
+      text{font-family:Pretendard,'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif;fill:#18171e}
+      .kicker{font-size:18px;font-weight:700;letter-spacing:2.2px;fill:#8c5eb1}
+      .heading{font-size:44px;font-weight:750;letter-spacing:-1.5px}
+      .subtitle{font-size:23px;fill:#777080}
+      .card-title{font-size:30px;font-weight:700;letter-spacing:-.8px}
+      .body{font-size:22px;fill:#777080;letter-spacing:-.3px}
+      .number{font-size:17px;font-weight:700;letter-spacing:1px;fill:#a39aaf}
+      .icon{fill:none;stroke:#9b70c5;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+      .connector{fill:none;stroke:#ac94c5;stroke-width:2.5;marker-end:url(#arrow)}
+    </style>
+  </defs>
+
+  <rect width="1440" height="760" rx="32" fill="url(#bg)"/>
+  <circle cx="1360" cy="40" r="180" fill="#e8ddf4" opacity=".4"/>
+  <circle cx="80" cy="760" r="175" fill="#f1dfed" opacity=".55"/>
+  <rect x="64" y="38" width="292" height="36" rx="18" fill="#ede4f6"/>
+  <text x="84" y="62" class="kicker">WHEN LIVE · PLANNED</text>
+  <text x="64" y="126" class="heading">여행 추천이 결제와 사용까지 이어집니다.</text>
+  <text x="64" y="166" class="subtitle">에이전트가 준비한 여행, 결제한 지갑에 담기는 NFT 쿠폰.</text>
+
+  <!-- 01 → 02 → 03 -->
+  <g>
+    <rect x="64" y="210" width="400" height="190" rx="24" fill="#ffffff" fill-opacity=".88" stroke="#ffffff" stroke-width="2"/>
+    <rect x="520" y="210" width="400" height="190" rx="24" fill="#ffffff" fill-opacity=".88" stroke="#ffffff" stroke-width="2"/>
+    <rect x="976" y="210" width="400" height="190" rx="24" fill="#ffffff" fill-opacity=".88" stroke="#ffffff" stroke-width="2"/>
+  </g>
+
+  <text x="92" y="246" class="number">01</text>
+  <g class="icon" transform="translate(406 232)">
+    <path d="M2 2h25a5 5 0 0 1 5 5v14a5 5 0 0 1-5 5H12L3 33v-8a5 5 0 0 1-5-5V7a5 5 0 0 1 4-5Z"/>
+    <path d="M6 11h17M6 17h11"/>
+  </g>
+  <text x="92" y="295" class="card-title">여행 요청 + 지갑</text>
+  <text x="92" y="338" class="body">“광안리에서 3시간,</text>
+  <text x="92" y="369" class="body">식사와 카페까지 준비해줘.”</text>
+
+  <text x="548" y="246" class="number">02</text>
+  <g class="icon" transform="translate(861 234)">
+    <path d="m16 0 4.5 12 12 4.5-12 4.5L16 33l-4.5-12L0 16.5 11.5 12Z"/>
+    <path d="m33-5 2 5 5 2-5 2-2 5-2-5-5-2 5-2Z"/>
+  </g>
+  <text x="548" y="295" class="card-title">AI 에이전트</text>
+  <text x="548" y="338" class="body">취향·시간·예산을 바탕으로</text>
+  <text x="548" y="369" class="body">Buust API를 호출합니다.</text>
+
+  <text x="1004" y="246" class="number">03</text>
+  <g class="icon" transform="translate(1316 231)">
+    <path d="M3 7h26M3 18h26M3 29h26"/>
+    <circle cx="9" cy="7" r="4" fill="#ffffff"/>
+    <circle cx="23" cy="18" r="4" fill="#ffffff"/>
+    <circle cx="13" cy="29" r="4" fill="#ffffff"/>
+  </g>
+  <text x="1004" y="295" class="card-title">결제 가능한 루트</text>
+  <text x="1004" y="338" class="body">방문 순서·이용권·결제 금액을</text>
+  <text x="1004" y="369" class="body">에이전트에 제공합니다.</text>
+
+  <path d="M478 305h27" class="connector"/>
+  <path d="M934 305h27" class="connector"/>
+  <path d="M1176 413v29" class="connector"/>
+
+  <!-- 06 ← 05 ← 04 -->
+  <g>
+    <rect x="976" y="454" width="400" height="190" rx="24" fill="#ffffff" fill-opacity=".88" stroke="#ffffff" stroke-width="2"/>
+    <rect x="520" y="454" width="400" height="190" rx="24" fill="url(#wallet)"/>
+    <rect x="64" y="454" width="400" height="190" rx="24" fill="#ffffff" fill-opacity=".88" stroke="#ffffff" stroke-width="2"/>
+  </g>
+
+  <text x="1004" y="490" class="number">04</text>
+  <g class="icon" transform="translate(1317 477)">
+    <circle cx="15" cy="16" r="16"/>
+    <path d="m7 16 6 6 11-12"/>
+  </g>
+  <text x="1004" y="539" class="card-title">사용자가 결제 승인</text>
+  <text x="1004" y="582" class="body">선택한 루트의 이용권을</text>
+  <text x="1004" y="613" class="body">SOL로 한 번에 결제합니다.</text>
+
+  <text x="548" y="490" class="number" style="fill:#c2acd7">05</text>
+  <g transform="translate(858 476)" fill="none" stroke="#e6c1ef" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M2 5h27a4 4 0 0 1 4 4v21H2a4 4 0 0 1-4-4V9a4 4 0 0 1 4-4Z"/>
+    <path d="M25 15h10v9H25a4.5 4.5 0 0 1 0-9Z"/>
+    <path d="M3 5V0h23v5"/>
+  </g>
+  <text x="548" y="539" class="card-title" style="fill:#ffffff">같은 지갑으로 NFT 쿠폰</text>
+  <text x="548" y="582" class="body" style="fill:#d6c9e0">결제 완료 후 이용권을 발급해</text>
+  <text x="548" y="613" class="body" style="fill:#d6c9e0">해당 지갑에 담아드립니다.</text>
+
+  <text x="92" y="490" class="number">06</text>
+  <g class="icon" transform="translate(404 476)">
+    <path d="m1 12 4-12h25l4 12M3 13v19h29V13M0 12c0 7 11 7 11 0 0 7 11 7 11 0 0 7 12 7 12 0M15 32V22h9v10"/>
+  </g>
+  <text x="92" y="539" class="card-title">현지 매장에서 사용</text>
+  <text x="92" y="582" class="body">식당·카페·숙소에서</text>
+  <text x="92" y="613" class="body">지갑의 NFT 쿠폰을 사용합니다.</text>
+
+  <path d="M962 549h-27" class="connector"/>
+  <path d="M506 549h-27" class="connector"/>
+
+  <circle cx="77" cy="704" r="5" fill="url(#accent)"/>
+  <text x="94" y="712" font-size="21" style="fill:#777080">상용화 구상 · 현재 데모는 추천·결제·이용권 발급 흐름을 시뮬레이션합니다.</text>
+</svg>
