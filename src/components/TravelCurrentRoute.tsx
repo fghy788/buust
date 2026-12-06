@@ -5,6 +5,7 @@ import { makeAiRoute } from '@/lib/data';
 import { useBuust } from '@/lib/store';
 import { RouteMap } from './BusanMap';
 import { Icon } from './Icon';
+import { RouteCostSummary } from './RouteCostSummary';
 import './travel-current-route.css';
 
 const suggestions = ['광안리 3시간 코스 짜줘', '부산 밀면 투어 짜줘', '해운대랑 송정 바다 코스 추천해줘'];
@@ -26,6 +27,7 @@ export function TravelCurrentRoute({ onNavigate }: { onNavigate: (path: string) 
     <div className="travel-current-heading"><div><span className="ex-tag">MY CURRENT ROUTE</span><h1 id="travel-current-heading">현재 내 루트</h1></div><span className="travel-current-count">{currentRoute.stops.length}곳 · {currentRoute.duration}</span></div>
     <button className="travel-current-map" onClick={() => onNavigate('/itinerary/current')} aria-label="현재 내 루트 상세 보기"><RouteMap route={currentRoute} /></button>
     <div className="travel-current-info"><h2>{currentRoute.title}</h2><p>{currentRoute.stops.map(stop => stop.name).join(' → ')}</p></div>
+    <RouteCostSummary route={currentRoute} inset />
     <div className="travel-current-actions"><button className="btn btn-primary" onClick={() => onNavigate('/itinerary/current')}><Icon name="edit" size={16} />이어서 코스 짜기</button><button className="btn glass" aria-label="현재 내 루트 공유하기" onClick={() => {const id = saveRoute(currentRoute); if (id) onNavigate(`/share/${id}`);}}><Icon name="share" size={16} />공유</button></div>
   </section>;
 

@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { createBusanTerrain, mapPosition } from './busan-terrain';
 import { createMarkerLayer, type MapSprite } from './busan-markers';
+import { createDistrictLayer } from './busan-districts';
 import { mapPriority, visibleMapSprites, type LocatedPlace } from './map-visibility';
 import type { Place } from './types';
 import { MAX_MAP_ZOOM } from './map-config';
@@ -31,6 +32,7 @@ export function createBusanScene(host: HTMLDivElement, compass: HTMLElement | nu
   renderer.domElement.setAttribute('aria-hidden','true');host.prepend(renderer.domElement);
   const scene=new THREE.Scene();
   const terrain=createBusanTerrain();scene.add(terrain);
+  const districts=createDistrictLayer();scene.add(districts.object);
   scene.add(new THREE.HemisphereLight(0xffffff,0xc4b5e2,.9));
   const sunlight=new THREE.DirectionalLight(0xffffff,1.1);sunlight.position.set(-4,10,5);scene.add(sunlight);
   const camera=new THREE.OrthographicCamera(-5,5,7,-7,.1,70);camera.position.set(0,10.5,7.2);
@@ -52,7 +54,7 @@ export function createBusanScene(host: HTMLDivElement, compass: HTMLElement | nu
   const labelStyles = new Map<string, LabelStyle>();
   const labelSizes = new Map<string, { width: number; height: number }>();
   const textContext = document.createElement('canvas').getContext('2d');
-  if (textContext) textContext.font = '600 11px Pretendard, -apple-system, sans-serif';
+  if (textContext) textContext.font = '600 10px Pretendard, -apple-system, sans-serif';
   let domLabelUpdates = 0;
   const projected=new THREE.Vector3(),north=new THREE.Vector3(),center=new THREE.Vector3();
   const markerLayer=createMarkerLayer(()=>{snapshotDirty=true;requestRender();});scene.add(markerLayer.mesh);
@@ -75,10 +77,10 @@ export function createBusanScene(host: HTMLDivElement, compass: HTMLElement | nu
   function sizeFor(place: Place) {
     const cached = labelSizes.get(place.name);
     if (cached) return cached;
-    const textWidth = textContext?.measureText(place.name).width ?? place.name.length * 11;
-    // Reserve the flag, gap, padding and border with a small rounding margin.
-    const labelWidth = Math.min(156, Math.max(76, Math.ceil(textWidth) + 44));
-    const size = { width: labelWidth, height: textWidth > labelWidth - 44 ? 44 : 30 };
+    const textWidth = textContext?.measureText(place.name).width ?? place.name.length * 10;
+    // Compact one-line pill: flag, gap, padding and border with a small rounding margin.
+    const labelWidth = Math.min(124, Math.max(54, Math.ceil(textWidth) + 34));
+    const size = { width: labelWidth, height: 22 };
     labelSizes.set(place.name, size);
     return size;
   }
@@ -110,7 +112,7 @@ export function createBusanScene(host: HTMLDivElement, compass: HTMLElement | nu
     sprites = visibleMapSprites(points, camera.zoom, selectedId, searching);
     markerLayer.setMarkers(sprites);
     const reserved: Box[] = [
-      { left: 0, top: 0, right: 158, bottom: 76 },
+      { left: 0, top: 0, right: 196, bottom: 106 },
       { left: width - 65, top: 0, right: width, bottom: 70 },
       { left: width - 62, top: height - 174, right: width, bottom: height },
       { left: 0, top: height - 100, right: 94, bottom: height },
@@ -156,6 +158,20 @@ export function createBusanScene(host: HTMLDivElement, compass: HTMLElement | nu
     }
     labelPlacements = placements;
     labels = placements.map(placement => placement.label);
+    // District names are ground text: drop the ones covered by art, pins or labels.
+    const blockers = [...artwork.map(item => item.box), ...placements.map(placement => ({
+      left: placement.label.x - placement.label.width / 2, right: placement.label.x + placement.label.width / 2,
+      top: placement.label.y, bottom: placement.label.y + placement.label.height,
+    }))];
+    const hiddenNames = new Set<number>();
+    districts.names().forEach((name, index) => {
+      if (camera.zoom < name.minZoom) return;
+      projected.copy(name.anchor).project(camera);
+      const x = (projected.x + 1) * width / 2, y = (1 - projected.y) * height / 2;
+      const box = { left: x - name.width / 2 - 2, right: x + name.width / 2 + 2, top: y - name.height / 2, bottom: y + name.height / 2 };
+      if (blockers.some(other => overlaps(box, other))) hiddenNames.add(index);
+    });
+    districts.setHidden(hiddenNames);
     callbacks.onLabels(labels);
     layoutDirty = false;
     snapshotDirty = true;
@@ -179,6 +195,7 @@ export function createBusanScene(host: HTMLDivElement, compass: HTMLElement | nu
     if(disposed||!visible||document.hidden)return;
     rendering=true;const moved=controls.update();rendering=false;
     if(settled&&!interacting&&layoutDirty)rebuildMarkers();
+    districts.update({worldPerPixel:(camera.right-camera.left)/(Math.max(width,1)*camera.zoom),zoom:camera.zoom,azimuth:controls.getAzimuthalAngle(),polar:controls.getPolarAngle()});
     renderer.render(scene,camera);rendered++;
     updateLabelPositions();
     if(compass) {
@@ -302,7 +319,8 @@ export function createBusanScene(host: HTMLDivElement, compass: HTMLElement | nu
   void document.fonts?.ready.then(() => {
     if (disposed) return;
     labelSizes.clear();
-    if (textContext) textContext.font = '600 11px Pretendard, -apple-system, sans-serif';
+    districts.redraw();
+    if (textContext) textContext.font = '600 10px Pretendard, -apple-system, sans-serif';
     layoutDirty = true;
     requestRender();
   });
@@ -335,7 +353,7 @@ export function createBusanScene(host: HTMLDivElement, compass: HTMLElement | nu
       host.removeEventListener('keydown',keyboard);
       host.removeEventListener('pointerdown',pointerDown,true);host.removeEventListener('pointermove',pointerMove,true);host.removeEventListener('pointerup',pointerUp,true);host.removeEventListener('pointercancel',pointerCancel,true);
       renderer.domElement.removeEventListener('webglcontextlost',lost);
-      controls.removeEventListener('change',changed);controls.removeEventListener('start',startInteraction);controls.removeEventListener('end',endInteraction);controls.dispose();markerLayer.dispose();
+      controls.removeEventListener('change',changed);controls.removeEventListener('start',startInteraction);controls.removeEventListener('end',endInteraction);controls.dispose();markerLayer.dispose();districts.dispose();
       terrain.traverse(object=>{
         if('geometry'in object)(object.geometry as THREE.BufferGeometry).dispose();
         if('material'in object){const material=object.material as THREE.Material|THREE.Material[];(Array.isArray(material)?material:[material]).forEach(item=>item.dispose());}

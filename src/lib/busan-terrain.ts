@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { ISLAND, MAINLAND } from './busan-geo';
 
 type Point = readonly [number, number];
 type Face = [number, number, number];
@@ -8,18 +9,6 @@ type SurfaceTriangle = {
   minX: number; maxX: number; minY: number; maxY: number;
 };
 
-// The same illustrative outline as the original SVG. These are design
-// coordinates, not GIS boundaries or real elevation measurements.
-const MAINLAND: Point[] = [
-  [85, 4], [315, 0], [365, 41], [422, 30], [447, 67], [495, 65],
-  [523, 106], [561, 122], [568, 172], [542, 195], [552, 227],
-  [509, 249], [502, 285], [465, 295], [454, 325], [420, 333],
-  [405, 362], [360, 353], [344, 379], [306, 374], [294, 413],
-  [263, 433], [250, 459], [215, 455], [197, 486], [172, 479],
-  [155, 516], [116, 507], [91, 476], [78, 427], [45, 386],
-  [58, 340], [31, 282], [48, 220], [28, 158], [49, 111], [40, 68],
-];
-const ISLAND: Point[] = [[289, 444], [333, 439], [373, 461], [369, 498], [333, 525], [294, 496], [283, 471]];
 const RINGS = [MAINLAND, ISLAND];
 const LAND_BASE = 0.012;
 const COAST_HEIGHT = 0.12;

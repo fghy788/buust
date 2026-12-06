@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from 'react';
 import { makeAiRoute } from '@/lib/data';
 import { addMapPlaceToItinerary } from '@/lib/map-itinerary';
 import { getMapNation } from '@/lib/map-nations';
+import { getOccupation } from '@/lib/occupation';
+import { findShopLandmark } from '@/lib/shop-landmarks';
 import { useBuust } from '@/lib/store';
 import type { Place } from '@/lib/types';
 import { BusanMap } from './BusanMap';
@@ -51,7 +53,8 @@ export function MapHome({ onNavigate }: { onNavigate: (path: string) => void }) 
     <div className={`home-map-wrap${selected ? ' has-place-preview' : ''}`}>
       <BusanMap selected={selected?.id} onSelect={selectPlace} query={query} />
       {selected && <MapPlacePreview place={selected} added={added} full={full} ready={store.ready} notice={notice}
-        onClose={closePreview} onAdd={addPlace} onDetails={() => onNavigate(`/places/${selected.id}`)} onItinerary={() => onNavigate('/itinerary/current')} />}
+        onClose={closePreview} onAdd={addPlace} onDetails={() => onNavigate(`/places/${selected.id}`)} onItinerary={() => onNavigate('/itinerary/current')}
+        onShop={shopId => onNavigate(`/shop/near/${shopId}`)} />}
     </div>
     <div className="home-bottom">
       {suggestions && <div className="ai-suggestions glass"><span>이렇게 물어보세요</span>{['광안리 3시간 코스 짜줘', '부산 밀면 투어 짜줘', '돼지국밥과 시장 산책 코스'].map(value => <button key={value} onClick={() => ask(value)}>{value}<Icon name="plus" size={13} /></button>)}</div>}
@@ -64,12 +67,14 @@ export function MapHome({ onNavigate }: { onNavigate: (path: string) => void }) 
   </div>;
 }
 
-function MapPlacePreview({ place, added, full, ready, notice, onClose, onAdd, onDetails, onItinerary }: {
+function MapPlacePreview({ place, added, full, ready, notice, onClose, onAdd, onDetails, onItinerary, onShop }: {
   place: Place; added: boolean; full: boolean; ready: boolean; notice: string;
-  onClose: () => void; onAdd: () => void; onDetails: () => void; onItinerary: () => void;
+  onClose: () => void; onAdd: () => void; onDetails: () => void; onItinerary: () => void; onShop: (shopId: string) => void;
 }) {
   const preview = useRef<HTMLElement>(null);
   const nation = getMapNation(place);
+  const occupation = getOccupation(place);
+  const shop = findShopLandmark(place.id);
   useEffect(() => { preview.current?.focus({ preventScroll: true }); }, [place.id]);
   return <article ref={preview} className="map-place-preview glass" data-place-id={place.id} tabIndex={-1} aria-label={`${place.name} 미리보기`} onKeyDown={event => { if (event.key === 'Escape') { event.stopPropagation(); onClose(); } }}>
     <button className="map-preview-close icon-button" aria-label="장소 미리보기 닫기" onClick={onClose}><Icon name="close" size={16} /></button>
@@ -77,6 +82,13 @@ function MapPlacePreview({ place, added, full, ready, notice, onClose, onAdd, on
       <div className="map-preview-art"><img src={place.image} alt="" width={58} height={58} /><span className="map-preview-flag" role="img" aria-label={`${nation.label} 국기 · 데모`} data-country-flag={nation.flag}>{nation.flag}</span></div>
       <div><span>{place.district} · {place.category}</span><h2>{place.name}</h2><p>{place.description}</p></div>
     </div>
+    <button className="map-preview-occupation" disabled={!shop} onClick={() => shop && onShop(shop.id)}
+      aria-label={`${occupation.nation.label} 점령 중, 한정 할인 NFT ${occupation.discount}% 발행 중, 남은 ${occupation.remaining}장. 샵에서 보기`}>
+      <span className="map-occupation-flag" aria-hidden="true">{occupation.nation.flag}</span>
+      <span className="map-occupation-text"><strong>{occupation.nation.label} 점령 중</strong><small>한정 할인 NFT {occupation.discount}% 발행 중 · 남은 {occupation.remaining}장</small></span>
+      <span className="map-occupation-gauge" aria-hidden="true"><i style={{ width: `${Math.round(occupation.minted / occupation.supply * 100)}%` }} /></span>
+      {shop && <Icon name="chevron-right" size={13} />}
+    </button>
     <div className="map-preview-actions">
       <button className="btn" onClick={onDetails}>자세히 보기 <Icon name="arrow-right" size={14} /></button>
       <button className="btn btn-primary" disabled={!ready || added || full} onClick={onAdd}><Icon name={added ? 'check' : 'plus'} size={15} />{added ? '일정에 담김' : full ? '일정 24곳까지' : '일정에 추가'}</button>

@@ -12,10 +12,22 @@ const demoNations: MapNation[] = [
   { code: 'AU', flag: '🇦🇺', label: '호주', demo: true },
   { code: 'SG', flag: '🇸🇬', label: '싱가포르', demo: true },
 ];
+export const mapDemoNations: readonly MapNation[] = demoNations;
+const byCode = new Map(demoNations.map(nation => [nation.code, nation]));
+// Demo occupiers for landmarks whose source data only carries a placeholder flag,
+// so the occupation board reads as a contest. Map flags and the shop share this.
+const demoOccupiers: Record<string, string> = {
+  dadaepo: 'TW', songdo: 'TW', bupyeong: 'JP',
+  station: 'US', dalmaji: 'US', citizens: 'US', ananti: 'US',
+  oldsongjeong: 'AU', gijangmarket: 'SG', minrak: 'SG',
+  sujeonghouse: 'KR', asiad: 'KR', breakwater: 'KR', hwamyeong: 'KR',
+};
 const known = new Map(demoNations.map(nation => [nation.flag, nation]));
 const countryNames = new Intl.DisplayNames(['ko'], { type: 'region' });
 
 export function getMapNation(place: NationPlace): MapNation {
+  const occupier = byCode.get(demoOccupiers[place.id]);
+  if (occupier) return occupier;
   const flag = place.nation.trim();
   const existing = known.get(flag);
   if (existing) return existing;

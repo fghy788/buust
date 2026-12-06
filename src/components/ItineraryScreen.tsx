@@ -11,11 +11,13 @@ import { Icon } from './Icon';
 import { MerchantOfferCard } from './MerchantOfferCard';
 import { RouteDeleteButton } from './RouteDeleteButton';
 import { AttractionPicker } from './AttractionPicker';
+import { RouteCostSummary } from './RouteCostSummary';
 import './itinerary-celebrity.css';
 import './itinerary-distance.css';
 import './voucher-flow.css';
 import './itinerary-delete.css';
 import './itinerary-attractions.css';
+import './itinerary-avatar.css';
 
 function attractionStop(place: Place): Stop {
  return {id:`visit-${crypto.randomUUID()}`,placeId:place.id,name:place.name,minutes:45,note:place.description,productIds:[]};
@@ -100,8 +102,9 @@ export function ItineraryScreen({route,editable=false,onNavigate}:{route:Itinera
    {celebrity.url&&<a className="celebrity-cover-credit" href={celebrity.url} target="_blank" rel="noopener noreferrer">{celebrity.credit}<Icon name="arrow-right" size={12}/></a>}
   </section>}
   {showMap&&<RouteMap route={active}/>}
-  {route.source==='travel'&&<div className="author-line"><span className="avatar">{route.avatar}</span><div><strong>{route.author}의 부산</strong><p>{route.nation} · 직접 다녀온 여행 기록</p></div><button className="icon-button glass" aria-label="루트 좋아요" onClick={()=>store.toggleLike(route.id)}><Icon name="heart" className={store.likedRouteIds.includes(route.id)?'liked':''}/></button></div>}
+  {route.source==='travel'&&<div className="author-line"><span className="avatar">{route.avatar.startsWith('/')||route.avatar.startsWith('http')?<img src={route.avatar} alt=""/>:route.avatar||route.author.slice(0,1)}</span><div><strong>{route.author}의 부산</strong><p>{route.nation} · 직접 다녀온 여행 기록</p></div><button className="icon-button glass" aria-label="루트 좋아요" onClick={()=>store.toggleLike(route.id)}><Icon name="heart" className={store.likedRouteIds.includes(route.id)?'liked':''}/></button></div>}
   {route.source==='ai'&&<p className="demo-note"><span className="ai-orb tiny"/> 요청한 지역을 바탕으로 구성한 데모 추천이에요.</p>}
+  {(editable||route.source==='saved')&&<RouteCostSummary route={active}/>}
   <div className="section-title"><h2>{editable?'나의 이동 경로':isCourse?'코스 이동 경로':`${route.author}의 이동 경로`}</h2>{editable?<div className="itinerary-route-tools"><span>{active.stops.length}곳</span><button className="itinerary-add-place glass" onClick={openAttractions} disabled={active.stops.length>=24}><Icon name="plus" size={14}/>관광지 추가</button></div>:<span>{active.stops.length}곳</span>}</div>
   {deleteNotice&&<p className="route-delete-notice" role="status">{deleteNotice}</p>}
   <div className="timeline">{active.stops.map((stop,index)=>{

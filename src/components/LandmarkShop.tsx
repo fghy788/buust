@@ -8,6 +8,7 @@ import type { Product } from '@/lib/types';
 import { matchesQuery, normalizeName } from '@/lib/catalog';
 import { Icon } from './Icon';
 import { restaurantImage } from '@/lib/catalog-offers';
+import { getOccupationById, occupationStandings } from '@/lib/occupation';
 import './landmark-shop.css';
 
 type Props = { onNavigate: (path: string) => void; landmarkId?: string };
@@ -33,12 +34,19 @@ export function LandmarkShopScreen({ onNavigate, landmarkId }: Props) {
         <span className="ls-benefit-description">NFT로 발급되는 쿠폰을 사용하며<br/>환전과 결제 없이 편하게 다니기!</span>
         <span className="ls-benefit-action">혜택 둘러보기<span><Icon name="arrow-right" size={16}/></span></span>
       </button>
+      <section className="ls-occupation-board glass" aria-label="랜드마크 점령 현황">
+        <div className="ls-occupation-board-head"><h2>지금 부산을 점령 중인 나라</h2><span>데모</span></div>
+        <ol>{occupationStandings.slice(0, 3).map((item, index) => <li key={item.nation.code}><span className="rank">{index + 1}</span><span className="flag" aria-hidden="true">{item.nation.flag}</span><span className="name">{item.nation.label}</span><strong>{item.landmarks}곳</strong></li>)}</ol>
+        <p>랜드마크에서 NFT를 사고 쓰면 우리나라 점수가 올라가요. 점령된 랜드마크에서는 한정 할인 NFT가 발행돼요.</p>
+      </section>
       <div className="ls-list-tools"><label className="ls-region glass"><Icon name="pin" size={14}/><span>지역</span><select aria-label="관광지 지역 선택" value={district} onChange={event => { setDistrict(event.target.value); setVisibleCount(24); }}><option value="전체">부산 전체</option>{shopDistricts.map(area => <option key={area} value={area}>{area}</option>)}</select></label><span role="status">{shown.length}곳</span></div>
       <div className="ex-section-heading"><h2>{district === '전체' ? '어디에서 시작할까요?' : `${district}에서 시작해요`}</h2><span>{Math.min(visibleCount, shown.length)}곳 보기</span></div>
       <div className="ls-landmarks">{shown.slice(0, visibleCount).map(landmark => {
         const hasImage = landmark.illustrated || !landmark.image.includes('/placeholders/');
-        return <button className="ls-landmark glass" key={landmark.id} onClick={() => onNavigate(`/shop/near/${landmark.id}`)} aria-label={`${landmark.name} 주변 매장 보기`}>
+        const occupation = getOccupationById(landmark.placeId);
+        return <button className="ls-landmark glass" key={landmark.id} onClick={() => onNavigate(`/shop/near/${landmark.id}`)} aria-label={`${landmark.name} 주변 매장 보기${occupation ? `, ${occupation.nation.label} 점령 중, 할인 NFT ${occupation.discount}%` : ''}`}>
           <span className="ls-district">{landmark.district}</span>
+          {occupation && <span className="ls-occupation-chip" aria-hidden="true">{occupation.nation.flag}<b>-{occupation.discount}%</b></span>}
           {hasImage ? <img className={landmark.illustrated ? '' : 'ls-photo'} src={landmark.image} alt="" loading="lazy" /> : <span className={`ls-attraction-art ls-art-${landmark.category}`} aria-hidden="true"><Icon name={landmark.category === '바다' || landmark.category === '자연' ? 'compass' : landmark.category === '야경' ? 'sparkles' : 'pin'} size={40}/><small>{landmark.category}</small></span>}
           <div><h3>{landmark.name}</h3><p>{hasShopCoordinates(landmark) ? '가까운 식당·카페 보기' : `${landmark.district} 매장 보기`}</p></div><span className="ls-card-arrow"><Icon name="arrow-right" size={15} /></span>
         </button>;
@@ -50,6 +58,7 @@ export function LandmarkShopScreen({ onNavigate, landmarkId }: Props) {
   }
 
   const located = hasShopCoordinates(selected);
+  const occupation = getOccupationById(selected.placeId);
   const localNearby = located ? merchantsNear(selected) : [];
   const merchants = localNearby.filter(merchant => {
     const inCategory = filter === '전체' || (filter === '식당' && merchant.category === 'restaurant') || (filter === '카페' && merchant.category === 'cafe');
@@ -78,6 +87,12 @@ export function LandmarkShopScreen({ onNavigate, landmarkId }: Props) {
 
   return <div className="page-content ex-screen ls-screen">
     <section className="ls-selected glass"><div><p className="eyebrow">YOUR NEXT STOP</p><h1>{selected.name}</h1><p>{selected.area}</p><button className="pill" onClick={() => onNavigate('/shop')}>관광지 변경 <Icon name="chevron-right" size={13} /></button></div>{selected.illustrated || !selected.image.includes('/placeholders/') ? <img src={selected.image} alt="" /> : <span className="ls-selected-art" aria-hidden="true"><Icon name="pin" size={64}/></span>}</section>
+    {occupation && <section className="ls-occupation glass" aria-label="이 랜드마크의 점령 현황">
+      <span className="ls-occupation-flag" aria-hidden="true">{occupation.nation.flag}</span>
+      <div><strong>{occupation.nation.label} 점령 중 · 한정 할인 NFT {occupation.discount}% 발행 중</strong>
+        <span className="ls-occupation-gauge" aria-hidden="true"><i style={{ width: `${Math.round(occupation.minted / occupation.supply * 100)}%` }} /></span>
+        <small>{occupation.supply}장 중 남은 {occupation.remaining}장 · 2위 {occupation.challenger.flag} {occupation.challenger.label} {occupation.gap}점 차 추격 중</small></div>
+    </section>}
     <p className="ls-place-description">{selected.description}</p>
     {!located && <p className="ls-distance-note"><Icon name="pin" size={15}/><span>이 관광지의 위치 정보가 아직 없어, {selected.district} 매장을 먼저 보여드려요. 방문 전 매장 주소를 확인해 주세요.</span></p>}
     <Search value={query} onChange={updateQuery} placeholder="매장 이름이나 메뉴를 검색하세요" label="주변 매장 검색" />
