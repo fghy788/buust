@@ -5,7 +5,7 @@ import type { Place } from './types';
  * paints its territory with on the KYRO-style map (round 5); pastel: the
  * territory colour of the default map, in the app's lavender-pink tone (round 6). */
 export type MapNation = { code: string; flag: string; label: string; demo: true; color: string; accent?: string; soft: string; softAccent?: string; team: string; pastel: string };
-type NationPlace = Pick<Place, 'id' | 'nation'>;
+type NationPlace = Pick<Place, 'id' | 'nation' | 'x' | 'y'>;
 
 // Presentation fixtures only: these are not nationality or visitor statistics.
 // Team colours are one distinct hue per nation, like KYRO's crew colours, so
@@ -44,21 +44,48 @@ export const flagImage = (nation: Pick<MapNation, 'code'>): string | undefined =
  * map. Your own nation keeps its colour; the map and panels mark it with a
  * glowing white rim and a pink highlight instead of a different colour. */
 export const nationFill = (nation: MapNation) => nation.pastel;
-// Demo occupiers for landmarks whose source data only carries a placeholder flag,
-// so the occupation board reads as a contest. Map flags and the shop share this.
-const demoOccupiers: Record<string, string> = {
-  dadaepo: 'TW', songdo: 'TW', bupyeong: 'JP',
-  station: 'US', dalmaji: 'US', citizens: 'US', ananti: 'US',
-  oldsongjeong: 'AU', gijangmarket: 'SG', minrak: 'SG',
-  sujeonghouse: 'KR', asiad: 'KR', breakwater: 'KR', hwamyeong: 'KR',
-  // Overview landmarks match their district's leader so flag and map colour agree.
-  'vb-place-1674': 'KR', 'vb-place-1673': 'KR', 'vb-place-457': 'KR',
+// Round 11: each nation's travellers gather around a home ground (map x/y), so
+// the place web reads as territories that meet, and fight, at their borders.
+// Presentation fixtures only: not real visitor statistics.
+const homeGrounds: { code: string; x: number; y: number; reach: number }[] = [
+  { code: 'JP', x: 205, y: 390, reach: 1.05 }, // 남포·중구·부산역
+  { code: 'TW', x: 105, y: 470, reach: 1 }, // 감천·다대포·송도
+  { code: 'US', x: 450, y: 262, reach: 1.1 }, // 해운대·센텀
+  { code: 'SG', x: 500, y: 130, reach: 1 }, // 기장·송정
+  { code: 'AU', x: 330, y: 478, reach: .95 }, // 영도·태종대
+  { code: 'AU', x: 85, y: 230, reach: 1.05 }, // 강서·사상 생태공원
+  { code: 'KR', x: 305, y: 210, reach: .8 }, // 동래·연제·금정
+  { code: 'KR', x: 372, y: 340, reach: .7 }, // 광안리·남구 바닷가
+];
+export type Territory = { owner: MapNation; rival: MapNation; /** 0 on the border, 1 deep inside. */ hold: number };
+const territories = new Map<string, Territory>();
+const placeHash = (id: string, salt: string) => {
+  let hash = 2166136261;
+  for (const character of `${salt}:${id}`) hash = Math.imul(hash ^ character.codePointAt(0)!, 16777619);
+  return hash >>> 0;
 };
+/** Which nation holds a place and who is pushing at its border (demo). */
+export function territoryOf(place: Pick<Place, 'id' | 'x' | 'y'>): Territory | undefined {
+  if (!Number.isFinite(place.x) || !Number.isFinite(place.y)) return undefined;
+  const cached = territories.get(place.id);
+  if (cached) return cached;
+  // A little noise per place lets the borders interleave instead of running straight.
+  const noise = (placeHash(place.id, 'border') % 41) - 20;
+  const best = new Map<string, number>();
+  for (const ground of homeGrounds) {
+    const distance = Math.hypot(place.x - ground.x, place.y - ground.y) / ground.reach + (ground.code === 'KR' ? noise * .6 : noise * (ground.code.charCodeAt(0) % 2 ? .5 : -.5));
+    best.set(ground.code, Math.min(best.get(ground.code) ?? Infinity, distance));
+  }
+  const [first, second] = [...best].sort((a, b) => a[1] - b[1]);
+  const territory = { owner: byCode.get(first[0])!, rival: byCode.get(second[0])!, hold: Math.min(1, Math.max(0, (second[1] - first[1]) / 70)) };
+  territories.set(place.id, territory);
+  return territory;
+}
 const known = new Map(demoNations.map(nation => [nation.flag, nation]));
 const countryNames = new Intl.DisplayNames(['ko'], { type: 'region' });
 
 export function getMapNation(place: NationPlace): MapNation {
-  const occupier = byCode.get(demoOccupiers[place.id]);
+  const occupier = territoryOf(place)?.owner;
   if (occupier) return occupier;
   const flag = place.nation.trim();
   const existing = known.get(flag);

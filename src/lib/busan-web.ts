@@ -152,3 +152,56 @@ export function createPlaceWeb(places: WebPlace[], options: WebOptions): THREE.G
   group.add(fillMesh, boardMesh, ownMesh, plain, marked);
   return group;
 }
+
+function ring(fill: string) {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 64;
+  const context = canvas.getContext('2d')!;
+  context.fillStyle = '#ffffff';
+  context.beginPath(); context.arc(32, 32, 30, 0, Math.PI * 2); context.fill();
+  context.fillStyle = fill;
+  context.beginPath(); context.arc(32, 32, 21, 0, Math.PI * 2); context.fill();
+  return new THREE.CanvasTexture(canvas);
+}
+
+/**
+ * Round 11: a recommended route drawn over the web, stop to stop, as a ribbon
+ * that follows the ground (white edge, deep pink core) with ringed stop dots.
+ */
+export function createRoutePath(stops: Point[], color = '#c2337f'): THREE.Group {
+  const group = new THREE.Group();
+  group.name = 'busan-route-path';
+  if (stops.length < 2) return group;
+  const ribbon = (width: number, lift: number) => {
+    const positions: number[] = [];
+    for (let i = 0; i < stops.length - 1; i++) {
+      const from = stops[i], to = stops[i + 1];
+      const length = Math.hypot(to.x - from.x, to.y - from.y) || 1;
+      // Sideways in map units (60 per world unit), split so the ribbon hugs the hills.
+      const side = { x: -(to.y - from.y) / length * width * 30, y: (to.x - from.x) / length * width * 30 };
+      const pieces = Math.max(2, Math.ceil(length / 8));
+      for (let j = 0; j < pieces; j++) {
+        const a = j / pieces, b = (j + 1) / pieces;
+        const p = { x: from.x + (to.x - from.x) * a, y: from.y + (to.y - from.y) * a };
+        const q = { x: from.x + (to.x - from.x) * b, y: from.y + (to.y - from.y) * b };
+        const pl = world({ x: p.x + side.x, y: p.y + side.y }, lift), pr = world({ x: p.x - side.x, y: p.y - side.y }, lift);
+        const ql = world({ x: q.x + side.x, y: q.y + side.y }, lift), qr = world({ x: q.x - side.x, y: q.y - side.y }, lift);
+        positions.push(...pl, ...pr, ...ql, ...pr, ...qr, ...ql);
+      }
+    }
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+    return geometry;
+  };
+  const edge = new THREE.Mesh(ribbon(.11, .06), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: .95, depthTest: false, depthWrite: false, side: THREE.DoubleSide }));
+  edge.renderOrder = 9;
+  const core = new THREE.Mesh(ribbon(.055, .07), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: .95, depthTest: false, depthWrite: false, side: THREE.DoubleSide }));
+  core.renderOrder = 10;
+  const positions = stops.flatMap(stop => world(stop, .08));
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  const dots = new THREE.Points(geometry, new THREE.PointsMaterial({ size: 15, sizeAttenuation: false, map: ring(color), transparent: true, alphaTest: .2, depthTest: false, depthWrite: false }));
+  dots.renderOrder = 11;
+  group.add(edge, core, dots);
+  return group;
+}

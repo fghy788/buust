@@ -1,24 +1,45 @@
-.map-place-preview{position:absolute;left:14px;right:14px;bottom:26px;z-index:6;border-radius:24px;padding:16px;background:linear-gradient(135deg,#fffffff5,#f5f0f9ed);box-shadow:0 8px 30px #62507824;outline:none}
+.map-place-preview{position:absolute;left:12px;right:12px;bottom:18px;z-index:6;border-radius:22px;padding:13px 14px 12px;background:linear-gradient(135deg,#fffffff7,#f5f0f9f0);box-shadow:0 8px 30px #62507824;outline:none}
 .map-preview-close{position:absolute;right:9px;top:8px;width:28px;height:28px;color:#81758b;background:#fff9}
-.map-preview-intro{display:flex;gap:11px;align-items:center;padding-right:18px}
-.map-preview-art{position:relative;width:58px;height:58px;flex-shrink:0}.map-preview-art>img{width:100%;height:100%;object-fit:contain}.map-preview-art .map-preview-flag{position:absolute;right:-2px;bottom:-1px;background:white;border:1px solid #ebdaef;border-radius:9px;padding:1px 4px;font-size:17px;line-height:22px}
+.map-preview-intro{display:flex;gap:10px;align-items:center;padding-right:30px}
+.map-preview-art{position:relative;width:46px;height:46px;flex-shrink:0}.map-preview-art>img{width:100%;height:100%;object-fit:contain}
 .map-preview-intro>div{min-width:0}.map-preview-intro span{font-size:10px;color:#96759e}
-.map-preview-intro h2{font-size:16px;line-height:1.4;margin:3px 0;letter-spacing:-.4px}
-.map-preview-intro p{font-size:11px;line-height:1.6;color:#817889;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.map-preview-actions{display:flex;gap:8px;margin-top:12px}.map-preview-actions .btn{flex:1;min-height:38px;padding:8px 10px;font-size:12px;gap:6px}.map-preview-actions .btn:first-child{background:#fff;border:1px solid #e9e0ef}.map-preview-actions .btn:disabled{opacity:.7}
-.map-preview-saved{display:flex;align-items:center;justify-content:space-between;gap:7px;font-size:10px;color:#98709e;margin-top:9px}.map-preview-saved button{display:inline-flex;gap:3px;align-items:center;color:#775582;font-size:10px;flex-shrink:0;padding:3px}.map-preview-notice{font-size:10px;color:#98709e;margin-top:9px}
-.has-place-preview .orbit-caption{visibility:hidden}.has-place-preview .orbit-zoom{bottom:auto;top:12px;right:12px;flex-direction:row}.has-place-preview .orbit-compass,.has-place-preview .orbit-rotate{visibility:hidden}
-@media(max-height:650px){.map-place-preview{bottom:18px;padding:12px;border-radius:19px}.map-preview-art{width:42px;height:42px}.map-preview-intro p{display:none}.map-preview-intro h2{font-size:14px}.map-preview-actions{margin-top:9px}.map-preview-actions .btn{min-height:34px;font-size:11px}}
-/* Occupation strip: which nation holds the landmark and its limited discount NFT. */
-.map-preview-occupation{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;width:100%;margin-top:11px;padding:8px 10px;border-radius:14px;border:1px solid #f0d9ea;background:linear-gradient(100deg,#fff6fb,#f6f0ff);text-align:left;color:#5d4569}
-.map-preview-occupation:disabled{cursor:default}
-.map-occupation-text{display:flex;flex-direction:column;min-width:0}
-.map-occupation-head{display:flex;align-items:baseline;justify-content:space-between;gap:6px;min-width:0}
-.map-occupation-head>span{font-size:10px;line-height:14px;font-weight:650;color:#8a6b95;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.map-occupation-share{display:flex;gap:1px;height:5px;margin:5px 0 4px;border-radius:3px;overflow:hidden;background:#fff}
-.map-occupation-share>i{display:block;min-width:3px;height:100%}
-.map-occupation-text strong{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;line-height:15px;font-weight:750;color:#5b3f69;white-space:nowrap;font-variant-numeric:tabular-nums}
-.map-occupation-ranks{display:flex;gap:10px;margin-bottom:2px;font-size:10px;line-height:14px;color:#7d6489;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden}.map-occupation-ranks>span{display:inline-flex;align-items:center;gap:3px}
-.map-occupation-text small{font-size:10px;line-height:14px;color:#a0679a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.map-preview-occupation>.icon{color:#a183ad}
-@media(max-height:650px){.map-preview-occupation{margin-top:8px;padding:6px 9px}}
+.map-preview-intro h2{font-size:16px;line-height:1.35;margin:1px 0 0;letter-spacing:-.4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.map-preview-actions{display:flex;gap:7px;margin-top:10px}.map-preview-actions .btn{flex:1;min-height:38px;padding:8px 10px;font-size:12px;gap:5px}.map-preview-actions .btn:disabled{opacity:.7}
+.map-preview-actions .mpp-checkin{background:#fff;border:1px solid #f0cfe4;color:#b23a83;font-weight:700}.map-preview-actions .mpp-checkin.is-done{color:#8a6f9c;border-color:#e9e0ef}
+.map-preview-actions .mpp-checkin .flag-icon{border-radius:2px}
+.map-preview-actions .mpp-more{flex:0 0 38px;padding:0;background:#fff;border:1px solid #e9e0ef;color:#775582}
+.map-preview-saved{display:flex;align-items:center;justify-content:space-between;gap:7px;font-size:10px;color:#98709e;margin-top:8px}.map-preview-saved button{display:inline-flex;gap:3px;align-items:center;color:#775582;font-size:10px;flex-shrink:0;padding:3px}.map-preview-notice{font-size:10px;color:#98709e;margin-top:8px}
+.has-place-preview .orbit-caption,.has-place-preview .occ-ticker,.has-place-preview .orbit-view-label,.has-place-preview .orbit-place-list,.has-place-preview .orbit-occupation,.has-place-preview .orbit-occupation-panel{visibility:hidden}.has-place-preview .orbit-zoom{bottom:auto;top:12px;right:12px;flex-direction:row}.has-place-preview .orbit-compass,.has-place-preview .orbit-rotate{visibility:hidden}
+
+/* Round 11: who holds the place, what it unlocks, and whether you have it. */
+.mpp-hold{margin-top:10px;padding:9px 10px 8px;border-radius:14px;border:1px solid #f0d9ea;background:linear-gradient(100deg,#fff6fb,#f6f0ff);color:#5d4569}
+.mpp-hold.is-mine{border-color:#efb3d6;background:linear-gradient(100deg,#ffeaf5,#fbeef7)}
+.mpp-hold-head{display:flex;align-items:center;gap:5px;min-width:0;font-variant-numeric:tabular-nums}
+.mpp-hold-head strong{font-size:12.5px;line-height:16px;font-weight:780;color:#5b3f69;white-space:nowrap}
+.mpp-share{font-size:11px;font-weight:700;color:#a0679a}
+.mpp-chase{margin-left:auto;display:inline-flex;align-items:center;gap:3px;font-size:10px;font-weight:650;color:#8a6f9c;white-space:nowrap}.mpp-chase .icon{color:#e26aba}
+.mpp-bar{display:flex;gap:1px;height:6px;margin:6px 0 7px;border-radius:3px;overflow:hidden;background:#fff}.mpp-bar>i{display:block;min-width:3px;height:100%}
+.mpp-perk{display:flex;align-items:center;gap:5px;width:100%;padding:0;text-align:left;font-size:10.5px;line-height:15px;color:#7d6489;min-width:0}
+.mpp-perk:disabled{cursor:default}.mpp-perk>.icon{flex-shrink:0;color:#c2337f}
+.mpp-perk>span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mpp-perk b{font-weight:750;color:#5b3f69}
+.mpp-perk em{margin-left:auto;flex-shrink:0;font-style:normal;font-size:10px;font-weight:700;padding:2px 7px;border-radius:999px;background:#f1eaf7;color:#8a6f9c}
+.mpp-perk em.is-open{background:#c2337f;color:#fff}
+
+/* Recommended routes through the place: a sideways list; the chosen one is on the map. */
+.mpp-routes{margin-top:10px}
+.mpp-routes h3{font-size:11px;font-weight:750;color:#6d5279;margin:0 0 6px;display:flex;align-items:center;gap:5px}.mpp-routes h3 span{font-size:10px;color:#fff;background:#d58ac0;border-radius:999px;padding:0 6px;line-height:15px}
+.mpp-route-list{display:flex;gap:7px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -14px;padding:0 14px 2px;scrollbar-width:none}.mpp-route-list::-webkit-scrollbar{display:none}
+.mpp-route{flex:0 0 78%;scroll-snap-align:start;display:flex;flex-direction:column;gap:4px;padding:8px 10px;border-radius:13px;border:1px solid #ece2f1;background:#fff;text-align:left;color:#5d4569;min-width:0}
+.mpp-route.is-active{border-color:#e26aba;box-shadow:0 0 0 2px #e26aba33;background:linear-gradient(100deg,#fff,#fff4fa)}
+.mpp-route strong{font-size:12px;line-height:16px;font-weight:750;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mpp-stops{display:flex;align-items:center;font-size:10px;line-height:14px;color:#7d6489;white-space:nowrap;overflow:hidden;min-width:0}
+.mpp-stops>span{display:inline-flex;align-items:center;gap:3px;flex-shrink:0}
+.mpp-dot{width:7px;height:7px;border-radius:50%;box-shadow:0 0 0 1.5px #fff,0 0 0 2.5px #e7dcef;flex-shrink:0}
+.mpp-link{width:10px;height:1.5px;margin:0 3px;background:#dccbe6;flex-shrink:0}
+.mpp-route small{display:flex;align-items:center;gap:6px;font-size:10px;line-height:14px;color:#98709e;white-space:nowrap}
+.mpp-route small b{font-weight:750;color:#c2337f;background:#fbeef7;border-radius:999px;padding:0 6px}
+.mpp-route small em{margin-left:auto;display:inline-flex;align-items:center;gap:1px;font-style:normal;font-weight:750;color:#c2337f}
+
+@media(max-height:700px){.map-place-preview{bottom:12px;padding:11px 12px 10px;border-radius:19px}.map-preview-art{width:38px;height:38px}.map-preview-intro h2{font-size:14px}.mpp-hold{margin-top:8px;padding:7px 9px}.mpp-routes{margin-top:8px}.map-preview-actions{margin-top:8px}.map-preview-actions .btn{min-height:34px;font-size:11px}}
+/* With a place open the top row is just the switch (left) and zoom (right). */
+.has-place-preview .orbit-floor-toggle{left:12px;right:auto;top:14px}

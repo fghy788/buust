@@ -3,11 +3,11 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { createBusanTerrain, FLOOR_STYLES, mapPosition, type FloorStyle } from './busan-terrain';
 import { createMarkerLayer, type MapSprite } from './busan-markers';
 import { createDistrictLayer } from './busan-districts';
-import { createPlaceWeb } from './busan-web';
+import { createPlaceWeb, createRoutePath } from './busan-web';
 import { districtLeader, getOccupation } from './occupation';
 import { isFeaturedMapPlace, mapAttractions } from './map-places';
 import { flagImage, nationByCode, teamColor } from './map-nations';
-import { mapPriority, visibleMapSprites, type LocatedPlace } from './map-visibility';
+import { mapPriority, OVERVIEW_ZOOM, visibleMapSprites, type LocatedPlace } from './map-visibility';
 import type { Place } from './types';
 import { MAX_MAP_ZOOM } from './map-config';
 
@@ -23,6 +23,10 @@ export type BusanScene = {
   setMine: (code: string) => void;
   /** Switch the floor live: 'mine' (only your land) or 'soft' (every nation). */
   setFloor: (style: 'mine' | 'soft') => void;
+  /** Round 11: draw a recommended route over the map (map x/y per stop), or clear it.
+   * from/to: the band of the map (shares of its height, 0 = top) left clear by the
+   * map buttons and the place card; the route is framed inside it. */
+  setRoute: (stops: { x: number; y: number }[] | null, options?: { from?: number; to?: number }) => void;
   zoom: (direction: 1 | -1) => void;
   rotate: (direction: 1 | -1) => void;
   reset: () => void;
@@ -34,11 +38,14 @@ type LabelPlacement = { label: MapLabel; sprite: MapSprite; offsetX: number; off
 type LabelStyle = { element: HTMLButtonElement; transform: string; visibility: string };
 const overlaps = (a: Box,b: Box) => a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top;
 
-// Round 7: the original lavender diorama with only your own nation's land
-// painted, in soft pink. The map's 우리 점령지 / 전체 switch turns on round 6's
-// pastel floor (every nation, ?floor=soft). ?floor=kyro keeps round 5,
-// ?floor=flag round 4, ?floor=none no territory; ?mesh=0 hides the wireframe.
-const DEFAULT_FLOOR: FloorStyle = 'mine';
+// Round 11: the place web is the board. Dots are places, lines join neighbours,
+// and the pink triangles between places your nation holds are your land; the
+// 우리 점령지 / 전체 switch shows every nation's web (?floor=web-all).
+// ?floor=mine keeps round 8's pink districts (switch: round 6 ?floor=soft),
+// ?floor=kyro round 5, ?floor=flag round 4, ?floor=none no territory; ?mesh=0 hides the wireframe.
+const DEFAULT_FLOOR: FloorStyle = 'web';
+/** The web board opens a step closer, so its dots and lines read (round 11 pick: 3). */
+const WEB_START_ZOOM = 1.45;
 /** Your own territory on the default floor: the app's soft pink. */
 const MINE_PINK='#f6b5d7';
 const DEFAULT_FLAG_OPACITY = .8;
@@ -76,7 +83,8 @@ export function createBusanScene(host: HTMLDivElement, compass: HTMLElement | nu
     const group=createBusanTerrain(undefined,{style:'none',mesh:false,onUpdate:()=>requestRender()});
     group.add(createPlaceWeb(mapAttractions.map(place=>({x:place.x,y:place.y,owner:getOccupation(place).nation.code})),{
       mine:mine??'',mode:style==='web'?'mine':'all',mineColor:MINE_PINK,mineLine:'#e26aba',
-      colorFor:code=>nationByCode(code)?.pastel??'#ffffff',
+      // Every-nation view: each rival in its one saturated team colour, so no rival reads as your pink.
+      colorFor:code=>nationByCode(code)?.team??'#ffffff',
     }));
     return group;
   };
@@ -110,7 +118,9 @@ export function createBusanScene(host: HTMLDivElement, compass: HTMLElement | nu
   controls.minZoom=.8;controls.maxZoom=MAX_MAP_ZOOM;controls.zoomToCursor=true;
   controls.minPolarAngle=.12;controls.maxPolarAngle=Math.PI/2.55;
   controls.screenSpacePanning=false;controls.cursor.copy(controls.target);controls.maxTargetRadius=7;
+  if(isWeb()){camera.zoom=WEB_START_ZOOM;camera.updateProjectionMatrix();}
   controls.update();controls.saveState();
+  let route:THREE.Group|null=null;
 
   let width=1,height=1,frame=0,rendered=0,disposed=false,visible=true,rendering=false;
   let interacting=false,settled=true,layoutDirty=true,snapshotDirty=true,settleTimer=0;
@@ -507,6 +517,29 @@ export function createBusanScene(host: HTMLDivElement, compass: HTMLElement | nu
       }
       layoutDirty=true;snapshotDirty=true;requestRender();
     },
+    setRoute(stops,options={}) {
+      if(disposed)return;
+      if(route){scene.remove(route);disposeTerrain(route);route=null;}
+      if(stops&&stops.length>1){
+        route=createRoutePath(stops);scene.add(route);
+        // Frame the whole route in the visible band above the card, at the current angle.
+        const from=THREE.MathUtils.clamp(options.from??0,0,.6),to=THREE.MathUtils.clamp(options.to??1,from+.2,1);
+        const middle=1-(from+to),half=to-from;
+        const world=stops.map(stop=>mapPosition(stop.x,stop.y));
+        const center=new THREE.Vector3();world.forEach(point=>center.add(point));center.multiplyScalar(1/world.length);
+        const right=new THREE.Vector3(1,0,0).applyQuaternion(camera.quaternion),up=new THREE.Vector3(0,1,0).applyQuaternion(camera.quaternion);
+        let halfX=.4,halfY=.3;
+        for(const point of world){const offset=point.clone().sub(center);halfX=Math.max(halfX,Math.abs(offset.dot(right)));halfY=Math.max(halfY,Math.abs(offset.dot(up)));}
+        const fit=Math.min(.8*camera.right/halfX,.82*half*camera.top/halfY);
+        // Stay in the clean overview (landmarks only, no pin clusters) while a route is shown.
+        const zoomLevel=THREE.MathUtils.clamp(fit,1.2,OVERVIEW_ZOOM-.05);
+        const forward=new THREE.Vector3();camera.getWorldDirection(forward);forward.y=0;forward.normalize();
+        const lean=forward.dot(up)||1;
+        const target=center.clone().sub(forward.multiplyScalar(middle*camera.top/(zoomLevel*lean)));
+        focus(target,zoomLevel);
+      }
+      requestRender();
+    },
     rotate(direction){controls.rotateLeft(direction*.25);requestRender();},
     reset,
     dispose() {
@@ -516,7 +549,7 @@ export function createBusanScene(host: HTMLDivElement, compass: HTMLElement | nu
       host.removeEventListener('pointerdown',pointerDown,true);host.removeEventListener('pointermove',pointerMove,true);host.removeEventListener('pointerup',pointerUp,true);host.removeEventListener('pointercancel',pointerCancel,true);
       renderer.domElement.removeEventListener('webglcontextlost',lost);
       controls.removeEventListener('change',changed);controls.removeEventListener('start',startInteraction);controls.removeEventListener('end',endInteraction);controls.dispose();markerLayer.dispose();districts.dispose();
-      disposeTerrain(terrain);
+      disposeTerrain(terrain);if(route)disposeTerrain(route);
       renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();points=[];sprites=[];labelPlacements=[];labelElements.clear();labelStyles.clear();labelSizes.clear();
     },
   };

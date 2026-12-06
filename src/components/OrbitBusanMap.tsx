@@ -13,7 +13,7 @@ import { Icon } from './Icon';
 import { FlagIcon, OccupationWhy, TerritoryTicker } from './MapOccupation';
 import './orbit-busan-map.css';
 
-export default function OrbitBusanMap({ selected, onSelect, filter = '추천', query = '', small = false }: BusanMapProps) {
+export default function OrbitBusanMap({ selected, onSelect, filter = '추천', query = '', small = false, route = null }: BusanMapProps) {
   const host = useRef<HTMLDivElement>(null);
   const compass = useRef<HTMLSpanElement>(null);
   const scene = useRef<BusanScene | null>(null);
@@ -62,6 +62,15 @@ export default function OrbitBusanMap({ selected, onSelect, filter = '추천', q
   useEffect(() => {
     scene.current?.setPlaces(shown, { searching: Boolean(query.trim()), selectedId: selected });
   }, [shown, query, selected]);
+  // Round 11: the route chosen on the place card, drawn stop to stop.
+  useEffect(() => {
+    // Frame it in the band of map left above the place card.
+    const box = host.current?.getBoundingClientRect();
+    const card = frame.current?.parentElement?.querySelector('.map-place-preview')?.getBoundingClientRect();
+    const clear = frame.current?.querySelector('.orbit-floor-toggle')?.getBoundingClientRect();
+    const share = (y: number) => box && box.height ? (y - box.top) / box.height : 0;
+    scene.current?.setRoute(route, { from: clear ? share(clear.bottom + 10) : 0, to: card ? share(card.top - 8) : 1 });
+  }, [route, ready]);
   // Your own nation's territory gets a pink rim (yellow on ?floor=kyro).
   useEffect(() => { scene.current?.setMine(mine.code); }, [mine.code]);
   useLayoutEffect(() => {
@@ -158,14 +167,14 @@ export default function OrbitBusanMap({ selected, onSelect, filter = '추천', q
         <span className="place">{place.name}</span>
         <span className="vs"><FlagIcon nation={occupation.nation} size={13} /> vs <FlagIcon nation={occupation.challenger.nation} size={13} /><b>{occupation.gap.toLocaleString('ko-KR')}명</b> 차</span>
       </li>)}</ul>
-      <p>방문하고 이용권 NFT를 쓸 때마다 그 나라 방문자 수가 쌓여요. 방문자가 가장 많은 나라가 그 구를 차지해요. 지도는 내 나라가 차지한 땅만 분홍으로 칠하고, 「전체」를 누르면 모든 나라의 땅이 나라 색으로 보여요. 1위 나라 여행자에게는 한정 할인 NFT가 열려요.</p>
+      <p>방문하고 이용권 NFT를 쓸 때마다 그 나라 방문 기록이 쌓여요. 명소마다 방문이 가장 많은 나라가 그곳을 차지해요. 지도의 점은 명소, 분홍 점은 내 나라가 1위인 명소예요. 분홍 점끼리 이어진 면이 우리 땅이라, 구석구석 다닐수록 점이 이어져 땅이 넓어져요. 「전체」를 누르면 모든 나라의 땅이 보여요. 1위 나라 여행자에게는 한정 할인 NFT가 열려요.</p>
       <small>데모 수치예요.</small>
     </div>}
     <button className="orbit-compass glass" onClick={() => scene.current?.reset()} aria-label="지도를 북쪽 기준으로 초기화"><span ref={compass}>N<span>↑</span></span></button>
     <div className="orbit-rotate glass"><button aria-label="지도 왼쪽으로 회전" onClick={() => scene.current?.rotate(1)}>↶</button><button aria-label="지도 오른쪽으로 회전" onClick={() => scene.current?.rotate(-1)}>↷</button></div>
     <div className="orbit-zoom glass"><button aria-label="지도 확대" onClick={() => scene.current?.zoom(1)}><Icon name="plus" size={18} /></button><button aria-label="지도 축소" onClick={() => scene.current?.zoom(-1)}><Icon name="minus" size={18} /></button><button aria-label="지도 위치 초기화" onClick={() => scene.current?.reset()}><Icon name="locate" size={17} /></button></div>
     <div className="orbit-caption"><span>궁금한 곳을 누르고, 가까이 둘러보세요</span><button aria-label="지도 조작 안내" aria-expanded={help} onClick={() => { setStandings(false); setHelp(!help); }}><Icon name="info" size={14} /></button></div>
-    {help && <div className="orbit-help glass" role="status"><strong>부산을 원하는 각도로</strong><p>한 손가락 드래그로 회전<br />두 손가락으로 확대·축소·이동</p><p>숫자를 누르면 주변 명소가 펼쳐져요.<br />관광지를 누르면 지도에서 바로 확인해요.</p><p>마우스 휠로 확대 · 오른쪽 드래그로 이동<br />방향키로 회전 · + / − 확대 · Home 초기화</p><p className="orbit-demo-note">분홍으로 칠한 곳이 내 나라가 1위인 땅이에요. 오른쪽 위 「전체」를 누르면 모든 나라의 땅이 나라 색으로 보여요. 이름표의 국기는 그 랜드마크 방문자 1위 나라, 옆의 %는 그 나라 여행자가 받는 할인이에요. 분홍 %는 지금 내가 받을 수 있어요. 1위 나라 여행자에게 한정 할인 NFT가 열려요. (데모)</p></div>}
+    {help && <div className="orbit-help glass" role="status"><strong>부산을 원하는 각도로</strong><p>한 손가락 드래그로 회전<br />두 손가락으로 확대·축소·이동</p><p>숫자를 누르면 주변 명소가 펼쳐져요.<br />관광지를 누르면 지도에서 바로 확인해요.</p><p>마우스 휠로 확대 · 오른쪽 드래그로 이동<br />방향키로 회전 · + / − 확대 · Home 초기화</p><p className="orbit-demo-note">분홍 점은 내 나라가 1위인 명소, 분홍 점끼리 이어진 면이 우리 땅이에요. 오른쪽 위 「전체」를 누르면 모든 나라의 땅이 나라 색으로 보여요. 이름표의 국기는 그 랜드마크 방문자 1위 나라, 옆의 %는 그 나라 여행자가 받는 할인이에요. 분홍 %는 지금 내가 받을 수 있어요. 1위 나라 여행자에게 한정 할인 NFT가 열려요. (데모)</p></div>}
     {!ready && <p className="orbit-loading" role="status">부산 지도를 불러오고 있어요.</p>}
     {ready && !shown.length && <p className="map-empty glass">찾는 장소가 없어요.<br />다른 이름으로 검색해보세요.</p>}
     <small className="orbit-disclaimer">관광지 탐색용 3D 모형 · 실제 지형·축척과 다릅니다</small>

@@ -1,4 +1,4 @@
-import { getMapNation, mapDemoNations, nationByCode, type MapNation } from './map-nations';
+import { getMapNation, mapDemoNations, nationByCode, territoryOf, type MapNation } from './map-nations';
 import { isFeaturedMapPlace, mapAttractions } from './map-places';
 import type { Place } from './types';
 
@@ -51,10 +51,14 @@ export function getOccupation(place: Place): Occupation {
   const featured = isFeaturedMapPlace(place);
   const total = featured ? 1800 + h % 4200 : 140 + h % 900;
   const nations = mapDemoNations.some(nation => nation.code === occupier.code) ? [...mapDemoNations] : [...mapDemoNations, occupier];
-  const lean = districtLean[place.district];
-  const weights = nations.map((nation, index) => 2 + ((h >>> ((index * 4 + 3) % 28)) % 9) + (nation.code === lean ? 6 : 0));
+  // Round 11: the neighbouring nation across the border is the one chasing, and
+  // the closer a place sits to that border the thinner the lead.
+  const territory = territoryOf(place);
+  const lean = territory?.rival.code ?? districtLean[place.district];
+  const weights = nations.map((nation, index) => 2 + ((h >>> ((index * 4 + 3) % 28)) % 9) + (nation.code === lean ? 7 : 0));
   const leader = nations.findIndex(nation => nation.code === occupier.code);
-  weights[leader] = Math.max(...weights) + 3 + (h >>> 27) % 5;
+  const others = weights.filter((_, index) => index !== leader);
+  weights[leader] = Math.max(...others) + 1 + Math.round((territory?.hold ?? .5) * 7) + (h >>> 27) % 3;
   const sum = weights.reduce((a, b) => a + b, 0);
   const visitors = nations.map((nation, index) => ({ nation, visitors: Math.round(total * weights[index] / sum) }))
     .sort((a, b) => b.visitors - a.visitors || a.nation.code.localeCompare(b.nation.code));
