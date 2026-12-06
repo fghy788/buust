@@ -1,121 +1,86 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="760" viewBox="0 0 1440 760" role="img" aria-labelledby="title desc">
-  <title id="title">When Live — AI 에이전트에서 NFT 쿠폰 사용까지</title>
-  <desc id="desc">상용화 구상. 여행자가 여행 요청과 지갑을 제공하면 AI 에이전트가 Buust API에서 결제 가능한 여행 루트와 이용권을 조회합니다. 여행자가 SOL 결제를 승인하면 같은 지갑으로 NFT 쿠폰이 발급되고 현지 매장에서 사용할 수 있습니다. 현재 데모의 실제 결제나 NFT 발급을 뜻하지 않습니다.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1010" viewBox="0 0 1440 1010" role="img" aria-labelledby="title desc">
+  <title id="title">When Live — 앱과 AI 에이전트가 함께 사용하는 Buust API</title>
+  <desc id="desc">상용화 목표를 설명하는 개념도. Buust 앱과 외부 AI 에이전트는 같은 Buust API를 통해 검색, 추천, 일정 편집, 저장, 공유, 국가 인증과 추가 할인, 결제, 쿠폰 발급과 사용, 후기에 접근합니다. 결제 가능한 여행 루트를 확인하고 사용자가 SOL 결제를 승인하면 결제한 지갑으로 NFT 쿠폰을 발급받아 현지 매장에서 사용합니다. 현재 데모는 실제 결제와 NFT 발급을 수행하지 않습니다.</desc>
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#fbf9fd"/>
-      <stop offset="0.55" stop-color="#f4effa"/>
-      <stop offset="1" stop-color="#ede9f7"/>
-    </linearGradient>
-    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#df399e"/>
-      <stop offset="1" stop-color="#9874d7"/>
-    </linearGradient>
-    <linearGradient id="wallet" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#30243f"/>
-      <stop offset="1" stop-color="#201b2e"/>
-    </linearGradient>
-    <marker id="arrow" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto" markerUnits="userSpaceOnUse">
-      <path d="M1 1 L7 4.5 L1 8" fill="none" stroke="#9d85b9" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-    </marker>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fbf9fd"/><stop offset=".55" stop-color="#f4effa"/><stop offset="1" stop-color="#ede9f7"/></linearGradient>
+    <linearGradient id="dark" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#352842"/><stop offset="1" stop-color="#211b2e"/></linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#df399e"/><stop offset="1" stop-color="#9874d7"/></linearGradient>
+    <marker id="arrow" markerWidth="11" markerHeight="11" refX="8" refY="5.5" orient="auto" markerUnits="userSpaceOnUse"><path d="m2 2 6 3.5-6 3.5" fill="none" stroke="#ac8dc6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></marker>
     <style>
       text{font-family:Pretendard,'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif;fill:#18171e}
       .kicker{font-size:18px;font-weight:700;letter-spacing:2.2px;fill:#8c5eb1}
-      .heading{font-size:44px;font-weight:750;letter-spacing:-1.5px}
-      .subtitle{font-size:23px;fill:#777080}
-      .card-title{font-size:30px;font-weight:700;letter-spacing:-.8px}
-      .body{font-size:22px;fill:#777080;letter-spacing:-.3px}
+      .heading{font-size:43px;font-weight:750;letter-spacing:-1.5px}
+      .sub{font-size:23px;fill:#777080;letter-spacing:-.4px}
+      .entry-title{font-size:29px;font-weight:700;letter-spacing:-.6px}
+      .body{font-size:21px;fill:#777080;letter-spacing:-.3px}
+      .step-title{font-size:27px;font-weight:700;letter-spacing:-.7px}
       .number{font-size:17px;font-weight:700;letter-spacing:1px;fill:#a39aaf}
-      .icon{fill:none;stroke:#9b70c5;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
-      .connector{fill:none;stroke:#ac94c5;stroke-width:2.5;marker-end:url(#arrow)}
+      .connector{fill:none;stroke:#ac8dc6;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;marker-end:url(#arrow)}
+      .line{fill:none;stroke:#ac8dc6;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+      .icon{fill:none;stroke:#9b70c5;stroke-width:2.7;stroke-linecap:round;stroke-linejoin:round}
     </style>
   </defs>
-
-  <rect width="1440" height="760" rx="32" fill="url(#bg)"/>
-  <circle cx="1360" cy="40" r="180" fill="#e8ddf4" opacity=".4"/>
-  <circle cx="80" cy="760" r="175" fill="#f1dfed" opacity=".55"/>
+  <rect width="1440" height="1010" rx="32" fill="url(#bg)"/>
+  <circle cx="1395" cy="45" r="180" fill="#e8ddf4" opacity=".4"/>
+  <circle cx="60" cy="1000" r="175" fill="#f1dfed" opacity=".55"/>
   <rect x="64" y="38" width="292" height="36" rx="18" fill="#ede4f6"/>
   <text x="84" y="62" class="kicker">WHEN LIVE · PLANNED</text>
-  <text x="64" y="126" class="heading">여행 추천이 결제와 사용까지 이어집니다.</text>
-  <text x="64" y="166" class="subtitle">에이전트가 준비한 여행, 결제한 지갑에 담기는 NFT 쿠폰.</text>
+  <text x="64" y="126" class="heading">앱에서도, 에이전트에서도. 하나의 Buust.</text>
+  <text x="64" y="166" class="sub">부산 여행을 세상에서 가장 간단하게 만드는 것이 목표입니다.</text>
 
-  <!-- 01 → 02 → 03 -->
-  <g>
-    <rect x="64" y="210" width="400" height="190" rx="24" fill="#ffffff" fill-opacity=".88" stroke="#ffffff" stroke-width="2"/>
-    <rect x="520" y="210" width="400" height="190" rx="24" fill="#ffffff" fill-opacity=".88" stroke="#ffffff" stroke-width="2"/>
-    <rect x="976" y="210" width="400" height="190" rx="24" fill="#ffffff" fill-opacity=".88" stroke="#ffffff" stroke-width="2"/>
-  </g>
+  <rect x="104" y="208" width="520" height="120" rx="24" fill="#ffffff" stroke="#ffffff" stroke-width="2"/>
+  <g class="icon" transform="translate(134 239)"><rect width="30" height="47" rx="6"/><path d="M10 6h10M12 40h6"/></g>
+  <text x="188" y="255" class="entry-title">Buust 앱</text>
+  <text x="188" y="292" class="body">화면에서 직접 고르고 여행을 준비해요.</text>
+  <rect x="816" y="208" width="520" height="120" rx="24" fill="#ffffff" stroke="#ffffff" stroke-width="2"/>
+  <g class="icon" transform="translate(846 244)"><path d="m17 0 5 13 13 5-13 5-5 13-5-13L-1 18l13-5Z"/><path d="m35-8 2.5 6 6 2.5-6 2.5-2.5 6-2.5-6-6-2.5 6-2.5Z"/></g>
+  <text x="900" y="255" class="entry-title">외부 AI 에이전트</text>
+  <text x="900" y="292" class="body">한 줄의 요청으로 여행을 준비해요.</text>
 
-  <text x="92" y="246" class="number">01</text>
-  <g class="icon" transform="translate(406 232)">
-    <path d="M2 2h25a5 5 0 0 1 5 5v14a5 5 0 0 1-5 5H12L3 33v-8a5 5 0 0 1-5-5V7a5 5 0 0 1 4-5Z"/>
-    <path d="M6 11h17M6 17h11"/>
-  </g>
-  <text x="92" y="295" class="card-title">여행 요청 + 지갑</text>
-  <text x="92" y="338" class="body">“광안리에서 3시간,</text>
-  <text x="92" y="369" class="body">식사와 카페까지 준비해줘.”</text>
+  <path d="M364 342v20h712v-20" class="line"/>
+  <path d="M720 362v25" class="connector"/>
+  <rect x="64" y="401" width="1312" height="216" rx="26" fill="url(#dark)"/>
+  <text x="98" y="452" font-size="34" font-weight="750" style="fill:#ffffff">Buust API</text>
+  <text x="319" y="450" font-size="24" style="fill:#d7c7e3">같은 여행 데이터와 앱의 모든 기능을 API로 연결합니다.</text>
+  <rect x="98" y="483" width="390" height="102" rx="16" fill="#ffffff" fill-opacity=".08"/>
+  <text x="120" y="521" font-size="24" font-weight="700" style="fill:#f3d8ed">탐색과 계획</text>
+  <text x="120" y="558" font-size="22" style="fill:#e0d6e9">장소·맛집 검색 · 추천 · 일정 편집</text>
+  <rect x="525" y="483" width="390" height="102" rx="16" fill="#ffffff" fill-opacity=".08"/>
+  <text x="547" y="521" font-size="24" font-weight="700" style="fill:#f3d8ed">저장과 혜택</text>
+  <text x="547" y="558" font-size="22" style="fill:#e0d6e9">저장 · 공유 · 국가 인증 · 추가 할인</text>
+  <rect x="952" y="483" width="390" height="102" rx="16" fill="#ffffff" fill-opacity=".08"/>
+  <text x="974" y="521" font-size="24" font-weight="700" style="fill:#f3d8ed">결제와 이용</text>
+  <text x="974" y="558" font-size="22" style="fill:#e0d6e9">결제 · 쿠폰 발급·사용 · 후기</text>
+  <path d="M210 631v28" class="connector"/>
 
-  <text x="548" y="246" class="number">02</text>
-  <g class="icon" transform="translate(861 234)">
-    <path d="m16 0 4.5 12 12 4.5-12 4.5L16 33l-4.5-12L0 16.5 11.5 12Z"/>
-    <path d="m33-5 2 5 5 2-5 2-2 5-2-5-5-2 5-2Z"/>
-  </g>
-  <text x="548" y="295" class="card-title">AI 에이전트</text>
-  <text x="548" y="338" class="body">취향·시간·예산을 바탕으로</text>
-  <text x="548" y="369" class="body">Buust API를 호출합니다.</text>
+  <rect x="64" y="674" width="292" height="224" rx="24" fill="#ffffff" stroke="#ffffff" stroke-width="2"/>
+  <text x="88" y="710" class="number">01</text>
+  <text x="88" y="758" class="step-title">결제 가능한 루트</text>
+  <text x="88" y="802" class="body">일정 + 이용권 + 최종 금액</text>
+  <rect x="88" y="831" width="242" height="38" rx="19" fill="#f9e7f3"/>
+  <text x="104" y="856" font-size="19" font-weight="650" style="fill:#ba3588">국가 인증 시 추가 할인</text>
 
-  <text x="1004" y="246" class="number">03</text>
-  <g class="icon" transform="translate(1316 231)">
-    <path d="M3 7h26M3 18h26M3 29h26"/>
-    <circle cx="9" cy="7" r="4" fill="#ffffff"/>
-    <circle cx="23" cy="18" r="4" fill="#ffffff"/>
-    <circle cx="13" cy="29" r="4" fill="#ffffff"/>
-  </g>
-  <text x="1004" y="295" class="card-title">결제 가능한 루트</text>
-  <text x="1004" y="338" class="body">방문 순서·이용권·결제 금액을</text>
-  <text x="1004" y="369" class="body">에이전트에 제공합니다.</text>
+  <rect x="404" y="674" width="292" height="224" rx="24" fill="#ffffff" stroke="#ffffff" stroke-width="2"/>
+  <text x="428" y="710" class="number">02</text>
+  <text x="428" y="758" class="step-title">SOL 결제 승인</text>
+  <text x="428" y="802" class="body">사용자가 금액을 확인하고</text>
+  <text x="428" y="834" class="body">선택한 이용권을 결제해요.</text>
 
-  <path d="M478 305h27" class="connector"/>
-  <path d="M934 305h27" class="connector"/>
-  <path d="M1176 413v29" class="connector"/>
+  <rect x="744" y="674" width="292" height="224" rx="24" fill="url(#dark)"/>
+  <text x="768" y="710" class="number" style="fill:#c2acd7">03</text>
+  <text x="768" y="758" class="step-title" style="fill:#ffffff">같은 지갑으로</text>
+  <text x="768" y="796" class="step-title" style="fill:#ffffff">NFT 쿠폰 발급</text>
+  <text x="768" y="846" class="body" style="fill:#d6c9e0">결제한 지갑에 바로 담아요.</text>
 
-  <!-- 06 ← 05 ← 04 -->
-  <g>
-    <rect x="976" y="454" width="400" height="190" rx="24" fill="#ffffff" fill-opacity=".88" stroke="#ffffff" stroke-width="2"/>
-    <rect x="520" y="454" width="400" height="190" rx="24" fill="url(#wallet)"/>
-    <rect x="64" y="454" width="400" height="190" rx="24" fill="#ffffff" fill-opacity=".88" stroke="#ffffff" stroke-width="2"/>
-  </g>
+  <rect x="1084" y="674" width="292" height="224" rx="24" fill="#ffffff" stroke="#ffffff" stroke-width="2"/>
+  <text x="1108" y="710" class="number">04</text>
+  <text x="1108" y="758" class="step-title">현지 사용 · 후기</text>
+  <text x="1108" y="802" class="body">매장에서 쿠폰을 사용하고</text>
+  <text x="1108" y="834" class="body">여행 경험을 남겨요.</text>
+  <path d="M369 786h21" class="connector"/>
+  <path d="M709 786h21" class="connector"/>
+  <path d="M1049 786h21" class="connector"/>
 
-  <text x="1004" y="490" class="number">04</text>
-  <g class="icon" transform="translate(1317 477)">
-    <circle cx="15" cy="16" r="16"/>
-    <path d="m7 16 6 6 11-12"/>
-  </g>
-  <text x="1004" y="539" class="card-title">사용자가 결제 승인</text>
-  <text x="1004" y="582" class="body">선택한 루트의 이용권을</text>
-  <text x="1004" y="613" class="body">SOL로 한 번에 결제합니다.</text>
-
-  <text x="548" y="490" class="number" style="fill:#c2acd7">05</text>
-  <g transform="translate(858 476)" fill="none" stroke="#e6c1ef" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M2 5h27a4 4 0 0 1 4 4v21H2a4 4 0 0 1-4-4V9a4 4 0 0 1 4-4Z"/>
-    <path d="M25 15h10v9H25a4.5 4.5 0 0 1 0-9Z"/>
-    <path d="M3 5V0h23v5"/>
-  </g>
-  <text x="548" y="539" class="card-title" style="fill:#ffffff">같은 지갑으로 NFT 쿠폰</text>
-  <text x="548" y="582" class="body" style="fill:#d6c9e0">결제 완료 후 이용권을 발급해</text>
-  <text x="548" y="613" class="body" style="fill:#d6c9e0">해당 지갑에 담아드립니다.</text>
-
-  <text x="92" y="490" class="number">06</text>
-  <g class="icon" transform="translate(404 476)">
-    <path d="m1 12 4-12h25l4 12M3 13v19h29V13M0 12c0 7 11 7 11 0 0 7 11 7 11 0 0 7 12 7 12 0M15 32V22h9v10"/>
-  </g>
-  <text x="92" y="539" class="card-title">현지 매장에서 사용</text>
-  <text x="92" y="582" class="body">식당·카페·숙소에서</text>
-  <text x="92" y="613" class="body">지갑의 NFT 쿠폰을 사용합니다.</text>
-
-  <path d="M962 549h-27" class="connector"/>
-  <path d="M506 549h-27" class="connector"/>
-
-  <circle cx="77" cy="704" r="5" fill="url(#accent)"/>
-  <text x="94" y="712" font-size="21" style="fill:#777080">상용화 구상 · 현재 데모는 추천·결제·이용권 발급 흐름을 시뮬레이션합니다.</text>
+  <circle cx="77" cy="952" r="5" fill="url(#accent)"/>
+  <text x="94" y="960" font-size="21" style="fill:#777080">상용화 구상 · 현재 데모는 추천·결제·이용권 발급 흐름을 시뮬레이션합니다.</text>
 </svg>
