@@ -15,6 +15,8 @@ export type WebOptions = {
   colorFor: (code: string) => string;
   mineColor: string;
   mineLine: string;
+  /** Round 12: the land alone by default; true (?dots=1) adds round 11's dots and lines. */
+  net?: boolean;
 };
 
 type Point = { x: number; y: number };
@@ -121,6 +123,8 @@ export function createPlaceWeb(places: WebPlace[], options: WebOptions): THREE.G
   fillGeometry.setAttribute('color', new THREE.Float32BufferAttribute(fillColors, 3));
   const fillMesh = new THREE.Mesh(fillGeometry, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: options.mode === 'mine' ? .72 : .4, depthTest: false, depthWrite: false, side: THREE.DoubleSide }));
   fillMesh.renderOrder = 4;
+  // Round 12: no dots or lines; the featured courses are the only lines on the map.
+  if (!options.net) { group.add(fillMesh); return group; }
 
   const boardGeometry = new THREE.BufferGeometry();
   boardGeometry.setAttribute('position', new THREE.Float32BufferAttribute(lines.slice(0, boardLines), 3));
@@ -162,6 +166,132 @@ function ring(fill: string) {
   context.fillStyle = fill;
   context.beginPath(); context.arc(32, 32, 21, 0, Math.PI * 2); context.fill();
   return new THREE.CanvasTexture(canvas);
+}
+
+/** Ground-hugging ribbon along stops (map units: half width, dash and gap; gap 0 = solid). */
+function ribbonGeometry(stops: Point[], half: number, lift: number, dash = 0, gap = 0) {
+  const positions: number[] = [];
+  const step = dash ? 1.5 : 8;
+  let walked = 0;
+  for (let i = 0; i < stops.length - 1; i++) {
+    const from = stops[i], to = stops[i + 1];
+    const length = Math.hypot(to.x - from.x, to.y - from.y) || 1;
+    const side = { x: -(to.y - from.y) / length * half, y: (to.x - from.x) / length * half };
+    const pieces = Math.max(2, Math.ceil(length / step));
+    for (let j = 0; j < pieces; j++) {
+      const a = j / pieces, b = (j + 1) / pieces;
+      // Dashes run on across stops, so the pattern never restarts at a corner.
+      if (dash && (walked + length * (a + b) / 2) % (dash + gap) > dash) continue;
+      const p = { x: from.x + (to.x - from.x) * a, y: from.y + (to.y - from.y) * a };
+      const q = { x: from.x + (to.x - from.x) * b, y: from.y + (to.y - from.y) * b };
+      const pl = world({ x: p.x + side.x, y: p.y + side.y }, lift), pr = world({ x: p.x - side.x, y: p.y - side.y }, lift);
+      const ql = world({ x: q.x + side.x, y: q.y + side.y }, lift), qr = world({ x: q.x - side.x, y: q.y - side.y }, lift);
+      positions.push(...pl, ...pr, ...ql, ...pr, ...qr, ...ql);
+    }
+    walked += length;
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  return geometry;
+}
+
+export type FeaturedLine = { letter: string; title: string; stops: Point[]; tag: Point };
+export type FeaturedLayer = {
+  object: THREE.Group;
+  /** Keeps the name tags a constant size on screen. */
+  update: (worldPerPixel: number) => void;
+  dispose: () => void;
+};
+const FEATURED_INK = '#6b4a86';
+const TAG_PX = 22;
+
+/**
+ * Round 12: the featured courses (추천 코스 A~D) as dashed lines, the only lines
+ * on the home map, each with a name tag (letter badge and title).
+ */
+export function createFeaturedLayer(lines: FeaturedLine[], onUpdate?: () => void): FeaturedLayer {
+  const object = new THREE.Group();
+  object.name = 'busan-featured-courses';
+  const materials: THREE.Material[] = [], geometries: THREE.BufferGeometry[] = [], textures: THREE.Texture[] = [];
+  const ringTexture = ring(FEATURED_INK);
+  textures.push(ringTexture);
+  const tags: { sprite: THREE.Sprite; canvas: HTMLCanvasElement; draw: () => void }[] = [];
+  for (const line of lines) {
+    if (line.stops.length < 2) continue;
+    const edgeMaterial = new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: .95, depthTest: false, depthWrite: false, side: THREE.DoubleSide });
+    const coreMaterial = new THREE.MeshBasicMaterial({ color: FEATURED_INK, transparent: true, opacity: .92, depthTest: false, depthWrite: false, side: THREE.DoubleSide });
+    const edgeGeometry = ribbonGeometry(line.stops, 5.6, .06, 14, 8), coreGeometry = ribbonGeometry(line.stops, 3.2, .07, 14, 8);
+    const edge = new THREE.Mesh(edgeGeometry, edgeMaterial), core = new THREE.Mesh(coreGeometry, coreMaterial);
+    edge.renderOrder = 9; core.renderOrder = 10;
+    const dotGeometry = new THREE.BufferGeometry();
+    dotGeometry.setAttribute('position', new THREE.Float32BufferAttribute(line.stops.flatMap(stop => world(stop, .08)), 3));
+    const dotMaterial = new THREE.PointsMaterial({ size: 13, sizeAttenuation: false, map: ringTexture, transparent: true, alphaTest: .2, depthTest: false, depthWrite: false });
+    const dots = new THREE.Points(dotGeometry, dotMaterial);
+    dots.renderOrder = 11;
+
+    // Name tag: a plum letter badge and the course title on a white pill.
+    const canvas = document.createElement('canvas');
+    const texture = new THREE.CanvasTexture(canvas);
+    texture.colorSpace = THREE.SRGBColorSpace; texture.minFilter = THREE.LinearFilter; texture.generateMipmaps = false;
+    const tagMaterial = new THREE.SpriteMaterial({ map: texture, transparent: true, depthTest: false, depthWrite: false });
+    const sprite = new THREE.Sprite(tagMaterial);
+    // Above the landmark art (20), so a letter is never hidden.
+    sprite.renderOrder = 21;
+    sprite.position.set(...(world(line.tag, .12) as [number, number, number]));
+    const scale = 3, height = TAG_PX * scale, badge = 16 * scale, pad = 3 * scale;
+    const font = `700 ${11.5 * scale}px Pretendard, -apple-system, "Apple SD Gothic Neo", sans-serif`;
+    const context = canvas.getContext('2d')!;
+    context.font = font;
+    // The canvas keeps one size (a resized texture cannot be re-uploaded); slack covers the font swap.
+    canvas.width = Math.ceil((pad + badge + 5 * scale + context.measureText(line.title).width + 8 * scale) * 1.12 + 4);
+    canvas.height = height + 4;
+    const draw = () => {
+      context.clearRect(0, 0, canvas.width, canvas.height);
+      context.font = font;
+      const pill = Math.min(canvas.width - 4, pad + badge + 5 * scale + context.measureText(line.title).width + 8 * scale);
+      const left = (canvas.width - pill) / 2;
+      const r = height / 2;
+      context.save();
+      context.shadowColor = 'rgba(87,65,100,.22)'; context.shadowBlur = 5; context.shadowOffsetY = 1;
+      context.fillStyle = 'rgba(255,255,255,.94)';
+      context.beginPath(); context.roundRect(left, 1, pill, height, r); context.fill();
+      context.restore();
+      context.fillStyle = FEATURED_INK;
+      context.beginPath(); context.arc(left + pad + badge / 2, 1 + r, badge / 2, 0, Math.PI * 2); context.fill();
+      context.textBaseline = 'middle';
+      context.font = `800 ${10.5 * scale}px Pretendard, -apple-system, sans-serif`;
+      context.textAlign = 'center'; context.fillStyle = '#ffffff';
+      context.fillText(line.letter, left + pad + badge / 2, 1 + r + scale * .5);
+      context.font = font; context.textAlign = 'left'; context.fillStyle = '#574164';
+      context.fillText(line.title, left + pad + badge + 5 * scale, 1 + r + scale * .5);
+      texture.needsUpdate = true;
+    };
+    draw();
+    tags.push({ sprite, canvas, draw });
+    materials.push(edgeMaterial, coreMaterial, dotMaterial, tagMaterial);
+    geometries.push(edgeGeometry, coreGeometry, dotGeometry);
+    textures.push(texture);
+    object.add(edge, core, dots, sprite);
+  }
+  let disposed = false;
+  // Redraw the tags once Pretendard has loaded.
+  void document.fonts?.load('700 34px Pretendard').then(() => { if (disposed) return; tags.forEach(tag => tag.draw()); onUpdate?.(); }).catch(() => undefined);
+  return {
+    object,
+    update(worldPerPixel) {
+      for (const { sprite, canvas } of tags) {
+        const tall = (canvas.height / canvas.width);
+        const wide = canvas.width / 3 * worldPerPixel;
+        sprite.scale.set(wide, wide * tall, 1);
+      }
+    },
+    dispose() {
+      disposed = true;
+      materials.forEach(material => material.dispose());
+      geometries.forEach(geometry => geometry.dispose());
+      textures.forEach(texture => texture.dispose());
+    },
+  };
 }
 
 /**

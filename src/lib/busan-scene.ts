@@ -3,7 +3,8 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { createBusanTerrain, FLOOR_STYLES, mapPosition, type FloorStyle } from './busan-terrain';
 import { createMarkerLayer, type MapSprite } from './busan-markers';
 import { createDistrictLayer } from './busan-districts';
-import { createPlaceWeb, createRoutePath } from './busan-web';
+import { createFeaturedLayer, createPlaceWeb, createRoutePath } from './busan-web';
+import { FEATURED_COURSES } from './featured-courses';
 import { districtLeader, getOccupation } from './occupation';
 import { isFeaturedMapPlace, mapAttractions } from './map-places';
 import { flagImage, nationByCode, teamColor } from './map-nations';
@@ -41,11 +42,13 @@ const overlaps = (a: Box,b: Box) => a.left<b.right&&a.right>b.left&&a.top<b.bott
 // Round 11: the place web is the board. Dots are places, lines join neighbours,
 // and the pink triangles between places your nation holds are your land; the
 // 우리 점령지 / 전체 switch shows every nation's web (?floor=web-all).
+// Round 12: only the land stays (?dots=1 adds the dots and lines back), and the
+// four featured courses (추천 코스 A~D) are drawn as dashed lines on top.
 // ?floor=mine keeps round 8's pink districts (switch: round 6 ?floor=soft),
 // ?floor=kyro round 5, ?floor=flag round 4, ?floor=none no territory; ?mesh=0 hides the wireframe.
 const DEFAULT_FLOOR: FloorStyle = 'web';
-/** The web board opens a step closer, so its dots and lines read (round 11 pick: 3). */
-const WEB_START_ZOOM = 1.45;
+/** Round 12: opens wide enough to show all four featured courses (A~D); ?zoom=1.45 is round 11's closer start. */
+const WEB_START_ZOOM = Number(new URLSearchParams(typeof window==='undefined'?'':window.location.search).get('zoom'))||1.1;
 /** Your own territory on the default floor: the app's soft pink. */
 const MINE_PINK='#f6b5d7';
 const DEFAULT_FLAG_OPACITY = .8;
@@ -71,6 +74,8 @@ export function createBusanScene(host: HTMLDivElement, compass: HTMLElement | nu
   const flagParam=Number(new URLSearchParams(window.location.search).get('flag'));
   const flagOpacity=flagParam>0&&flagParam<=1?flagParam:DEFAULT_FLAG_OPACITY;
   const mesh=new URLSearchParams(window.location.search).get('mesh')!=='0';
+  // Round 12: the web floor is land only; ?dots=1 brings back round 11's dots and lines.
+  const showDots=new URLSearchParams(window.location.search).get('dots')==='1';
   let mine=options.mine;
   // Floors that outline every nation's territory and flag each district name.
   const territories=()=>style==='soft'||style==='kyro';
@@ -82,7 +87,7 @@ export function createBusanScene(host: HTMLDivElement, compass: HTMLElement | nu
     if(!isWeb())return buildDistrictFloor();
     const group=createBusanTerrain(undefined,{style:'none',mesh:false,onUpdate:()=>requestRender()});
     group.add(createPlaceWeb(mapAttractions.map(place=>({x:place.x,y:place.y,owner:getOccupation(place).nation.code})),{
-      mine:mine??'',mode:style==='web'?'mine':'all',mineColor:MINE_PINK,mineLine:'#e26aba',
+      mine:mine??'',mode:style==='web'?'mine':'all',mineColor:MINE_PINK,mineLine:'#e26aba',net:showDots,
       // Every-nation view: each rival in its one saturated team colour, so no rival reads as your pink.
       colorFor:code=>nationByCode(code)?.team??'#ffffff',
     }));
@@ -97,6 +102,11 @@ export function createBusanScene(host: HTMLDivElement, compass: HTMLElement | nu
     return{color:leader.nation.soft,accent:leader.nation.softAccent,flag:flagImage(leader.nation)};
   },{style,glows,flagOpacity,mesh,onUpdate:()=>requestRender()});
   let terrain=buildTerrain();scene.add(terrain);
+  // Round 12: 추천 코스 A~D as dashed lines, the only lines on the home map (hidden while a place card draws its route).
+  const placeById=new Map(mapAttractions.map(place=>[place.id,place]));
+  const featured=isWeb()?createFeaturedLayer(FEATURED_COURSES.map(course=>({letter:course.letter,title:course.title,tag:course.tag,
+    stops:course.stops.flatMap(id=>{const place=placeById.get(id);return place?[{x:place.x,y:place.y}]:[];})})),()=>requestRender()):null;
+  if(featured)scene.add(featured.object);
   const disposeTerrain=(group:THREE.Group)=>group.traverse(object=>{
     if('geometry'in object)(object.geometry as THREE.BufferGeometry).dispose();
     if('material'in object){const material=object.material as THREE.Material|THREE.Material[];(Array.isArray(material)?material:[material]).forEach(item=>{(item as THREE.MeshLambertMaterial).map?.dispose();item.dispose();});}
@@ -320,7 +330,9 @@ export function createBusanScene(host: HTMLDivElement, compass: HTMLElement | nu
     if(disposed||!visible||document.hidden)return;
     rendering=true;const moved=controls.update();rendering=false;
     if(settled&&!interacting&&layoutDirty)rebuildMarkers();
-    districts.update({worldPerPixel:(camera.right-camera.left)/(Math.max(width,1)*camera.zoom),zoom:camera.zoom,azimuth:controls.getAzimuthalAngle(),polar:controls.getPolarAngle()});
+    const worldPerPixel=(camera.right-camera.left)/(Math.max(width,1)*camera.zoom);
+    districts.update({worldPerPixel,zoom:camera.zoom,azimuth:controls.getAzimuthalAngle(),polar:controls.getPolarAngle()});
+    featured?.update(worldPerPixel);
     renderer.render(scene,camera);rendered++;
     updateLabelPositions();
     if(compass) {
@@ -520,6 +532,7 @@ export function createBusanScene(host: HTMLDivElement, compass: HTMLElement | nu
     setRoute(stops,options={}) {
       if(disposed)return;
       if(route){scene.remove(route);disposeTerrain(route);route=null;}
+      if(featured)featured.object.visible=!(stops&&stops.length>1);
       if(stops&&stops.length>1){
         route=createRoutePath(stops);scene.add(route);
         // Frame the whole route in the visible band above the card, at the current angle.
@@ -549,7 +562,7 @@ export function createBusanScene(host: HTMLDivElement, compass: HTMLElement | nu
       host.removeEventListener('pointerdown',pointerDown,true);host.removeEventListener('pointermove',pointerMove,true);host.removeEventListener('pointerup',pointerUp,true);host.removeEventListener('pointercancel',pointerCancel,true);
       renderer.domElement.removeEventListener('webglcontextlost',lost);
       controls.removeEventListener('change',changed);controls.removeEventListener('start',startInteraction);controls.removeEventListener('end',endInteraction);controls.dispose();markerLayer.dispose();districts.dispose();
-      disposeTerrain(terrain);if(route)disposeTerrain(route);
+      disposeTerrain(terrain);if(route)disposeTerrain(route);featured?.dispose();
       renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();points=[];sprites=[];labelPlacements=[];labelElements.clear();labelStyles.clear();labelSizes.clear();
     },
   };

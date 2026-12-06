@@ -29,7 +29,12 @@
 .mpp-routes{margin-top:10px}
 .mpp-routes h3{font-size:11px;font-weight:750;color:#6d5279;margin:0 0 6px;display:flex;align-items:center;gap:5px}.mpp-routes h3 span{font-size:10px;color:#fff;background:#d58ac0;border-radius:999px;padding:0 6px;line-height:15px}
 .mpp-route-list{display:flex;gap:7px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -14px;padding:0 14px 2px;scrollbar-width:none}.mpp-route-list::-webkit-scrollbar{display:none}
-.mpp-route{flex:0 0 78%;scroll-snap-align:start;display:flex;flex-direction:column;gap:4px;padding:8px 10px;border-radius:13px;border:1px solid #ece2f1;background:#fff;text-align:left;color:#5d4569;min-width:0}
+.mpp-route{flex:0 0 82%;scroll-snap-align:start;display:flex;align-items:center;gap:9px;padding:7px 10px 7px 7px;border-radius:13px;border:1px solid #ece2f1;background:#fff;text-align:left;color:#5d4569;min-width:0}
+/* Round 12: square photo on the left of each route. */
+.mpp-route-thumb{position:relative;flex:0 0 50px;width:50px;height:50px;border-radius:10px;overflow:hidden;background:#f1eaf7}
+.mpp-route-thumb>img{display:block;width:100%;height:100%;object-fit:cover}
+.mpp-route-thumb>b{position:absolute;left:3px;top:3px;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:#6b4a86;color:#fff;font-size:10px;font-weight:800;line-height:16px;text-align:center;box-shadow:0 0 0 1.5px #fff}
+.mpp-route-body{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
 .mpp-route.is-active{border-color:#e26aba;box-shadow:0 0 0 2px #e26aba33;background:linear-gradient(100deg,#fff,#fff4fa)}
 .mpp-route strong{font-size:12px;line-height:16px;font-weight:750;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mpp-stops{display:flex;align-items:center;font-size:10px;line-height:14px;color:#7d6489;white-space:nowrap;overflow:hidden;min-width:0}
@@ -40,6 +45,6 @@
 .mpp-route small b{font-weight:750;color:#c2337f;background:#fbeef7;border-radius:999px;padding:0 6px}
 .mpp-route small em{margin-left:auto;display:inline-flex;align-items:center;gap:1px;font-style:normal;font-weight:750;color:#c2337f}
 
-@media(max-height:700px){.map-place-preview{bottom:12px;padding:11px 12px 10px;border-radius:19px}.map-preview-art{width:38px;height:38px}.map-preview-intro h2{font-size:14px}.mpp-hold{margin-top:8px;padding:7px 9px}.mpp-routes{margin-top:8px}.map-preview-actions{margin-top:8px}.map-preview-actions .btn{min-height:34px;font-size:11px}}
+@media(max-height:700px){.mpp-route-thumb{flex-basis:42px;width:42px;height:42px}.map-place-preview{bottom:12px;padding:11px 12px 10px;border-radius:19px}.map-preview-art{width:38px;height:38px}.map-preview-intro h2{font-size:14px}.mpp-hold{margin-top:8px;padding:7px 9px}.mpp-routes{margin-top:8px}.map-preview-actions{margin-top:8px}.map-preview-actions .btn{min-height:34px;font-size:11px}}
 /* With a place open the top row is just the switch (left) and zoom (right). */
 .has-place-preview .orbit-floor-toggle{left:12px;right:auto;top:14px}

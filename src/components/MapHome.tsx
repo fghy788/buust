@@ -134,9 +134,13 @@ function MapPlacePreview({ place, added, full, ready, notice, mine, checkedIn, r
         const gain = routeGain(item, mine.code);
         return <button key={item.id} className={`mpp-route${active ? ' is-active' : ''}`} aria-pressed={active} onClick={() => onRoute(item)}
           aria-label={`${item.title}. ${item.stops.map(stop => stop.name).join(', ')}. ${gain ? `우리 땅이 될 수 있는 곳 ${gain}곳.` : ''} ${active ? (item.href ? '눌러서 코스 보기' : '눌러서 일정으로 만들기') : '지도에 표시'}`}>
-          <strong>{item.title}</strong>
-          <span className="mpp-stops">{item.stops.map((stop, index) => <span key={`${stop.placeId}-${index}`}>{index > 0 && <i className="mpp-link" aria-hidden="true" />}<i className="mpp-dot" style={{ background: stop.nation.code === mine.code ? '#e26aba' : nationFill(stop.nation) }} aria-hidden="true" />{stop.name}</span>)}</span>
-          <small>{item.meta}{gain > 0 && <b>우리 땅 +{gain}</b>}{active && <em>{item.href ? '코스 보기' : '일정 만들기'}<Icon name="chevron-right" size={10} /></em>}</small>
+          {/* Round 12: a square photo so each route reads at a glance. */}
+          <span className="mpp-route-thumb" aria-hidden="true"><img src={item.image} alt="" width={50} height={50} loading="lazy" />{item.letter && <b>{item.letter}</b>}</span>
+          <span className="mpp-route-body">
+            <strong>{item.title}</strong>
+            <span className="mpp-stops">{item.stops.map((stop, index) => <span key={`${stop.placeId}-${index}`}>{index > 0 && <i className="mpp-link" aria-hidden="true" />}<i className="mpp-dot" style={{ background: stop.nation.code === mine.code ? '#e26aba' : nationFill(stop.nation) }} aria-hidden="true" />{stop.name}</span>)}</span>
+            <small>{item.meta}{gain > 0 && <b>우리 땅 +{gain}</b>}{active && <em>{item.href ? '코스 보기' : '일정 만들기'}<Icon name="chevron-right" size={10} /></em>}</small>
+          </span>
         </button>;
       })}</div>
     </section>}

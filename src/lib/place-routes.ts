@@ -1,4 +1,5 @@
 import { courses, findPlace, travelRoutes } from './data';
+import { FEATURED_COURSES } from './featured-courses';
 import { getMapNation, type MapNation } from './map-nations';
 import { isFeaturedMapPlace, mapAttractions } from './map-places';
 import type { Itinerary, Place } from './types';
@@ -20,11 +21,37 @@ export type PlaceRoute = {
   href?: string;
   /** The route as an itinerary, to start it from the map. */
   itinerary: Itinerary;
-  kind: 'course' | 'travel' | 'link';
+  kind: 'featured' | 'course' | 'travel' | 'link';
+  /** Round 12: square thumbnail on the route card. */
+  image: string;
+  /** Featured courses: their map letter (A~D). */
+  letter?: string;
 };
 
 const byId = new Map(mapAttractions.map(place => [place.id, place]));
 const located = (id: string) => byId.get(id) ?? findPlace(id);
+
+const isPhoto = (src?: string): src is string => Boolean(src && !src.includes('/placeholders/'));
+/** A real photo for the card: the route's own, else the first stop with a photo, else stop art. */
+function thumbnail(stops: RouteStop[], own?: string) {
+  if (isPhoto(own)) return own;
+  const places = stops.map(stop => located(stop.placeId));
+  return places.find(place => isPhoto(place?.photo))?.photo ?? places.find(place => isPhoto(place?.image))?.image ?? own ?? '/assets/placeholders/attraction.svg';
+}
+
+/** The featured course (추천 코스 A~D) through this place, if any. */
+function featured(place: Place): PlaceRoute[] {
+  return FEATURED_COURSES.filter(course => course.stops.includes(place.id)).flatMap(course => {
+    const itinerary: Itinerary = {
+      id: course.id, title: `추천 코스 ${course.letter} · ${course.title}`, subtitle: course.theme, author: 'Buust', avatar: 'B', nation: '🌏',
+      duration: `${course.hours}시간`, review: '', source: 'course', image: course.image, tags: ['추천 코스', course.theme],
+      stops: course.stops.flatMap((id, index) => { const stop = located(id); return stop ? [{ id: `${course.id}-${index + 1}`, placeId: stop.id, name: stop.name, minutes: Math.round(course.hours * 60 / course.stops.length), note: stop.description, productIds: [] }] : []; }),
+    };
+    const stops = stopsOf(itinerary);
+    if (stops.length < 2) return [];
+    return [{ id: course.id, title: itinerary.title, meta: `${stops.length}곳 · 약 ${course.hours}시간 · ${course.theme}`, stops, itinerary, kind: 'featured' as const, image: course.image, letter: course.letter }];
+  });
+}
 
 function stopsOf(route: Itinerary): RouteStop[] {
   return route.stops.flatMap(stop => {
@@ -47,7 +74,7 @@ function curated(place: Place): PlaceRoute[] {
     seen.add(key);
     const stops = stopsOf(route);
     if (stops.length < 2) return [];
-    return [{ id: route.id, title: route.title, meta: [route.duration, kind === 'travel' ? `${route.author}의 여행` : route.tags[0]].filter(Boolean).join(' · '), stops, href: `/${kind === 'travel' ? 'travel' : 'courses'}/${route.id}`, itinerary: route, kind }];
+    return [{ id: route.id, title: route.title, meta: [route.duration, kind === 'travel' ? `${route.author}의 여행` : route.tags[0]].filter(Boolean).join(' · '), stops, href: `/${kind === 'travel' ? 'travel' : 'courses'}/${route.id}`, itinerary: route, kind, image: thumbnail(stops, route.image) }];
   });
 }
 
@@ -75,16 +102,17 @@ function linked(place: Place, mine: string): PlaceRoute {
     duration: `${picked.length * 45}분`, review: '', source: 'saved', image: place.photo, tags: ['점 잇기', '구석구석'],
     stops: picked.map((item, index) => ({ id: `link-${place.id}-${index + 1}`, placeId: item.id, name: item.name, minutes: 45, note: item.description, productIds: [] })),
   };
-  return { id: itinerary.id, title: itinerary.title, meta: `가까운 ${picked.length}곳 잇기 · 약 ${Math.round(picked.length * 45 / 60)}시간`, stops: stopsOf(itinerary), itinerary, kind: 'link' };
+  const stops = stopsOf(itinerary);
+  return { id: itinerary.id, title: itinerary.title, meta: `가까운 ${picked.length}곳 잇기 · 약 ${Math.round(picked.length * 45 / 60)}시간`, stops, itinerary, kind: 'link', image: thumbnail(stops) };
 }
 
 const cache = new Map<string, PlaceRoute[]>();
-/** Routes through a place: curated ones first, then one nearby link. */
+/** Routes through a place: its featured course (A~D) first, then curated ones, then one nearby link. */
 export function routesThrough(place: Place, mine: string, limit = 4): PlaceRoute[] {
   const key = `${place.id}:${mine}`;
   const cached = cache.get(key);
   if (cached) return cached;
-  const list = curated(place).slice(0, limit - 1);
+  const list = [...featured(place), ...curated(place)].slice(0, limit - 1);
   list.push(linked(place, mine));
   cache.set(key, list);
   return list;
