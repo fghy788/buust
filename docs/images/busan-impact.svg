@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900" role="img" aria-labelledby="title desc">
-  <title id="title">When Live — 여행 데이터가 만드는 부산의 기회</title>
-  <desc id="desc">상용화 구상. 국가 인증으로 여행자에게 추가 할인을 제공하고, 별도로 동의한 여행 데이터만 국가별 관광지·장소·음식 선호와 수요로 집계합니다. 집계 정보는 부산 소상공인의 메뉴와 혜택 기획, 시민의 생활과 관광의 균형, 공공의 관광 정책과 기반 시설 계획에 활용하는 것을 목표로 합니다. 현재의 실제 국가별 통계나 운영 성과를 나타내지 않습니다.</desc>
+  <title id="title">App Now, Data Next — 여행 경험에서 부산을 위한 집계 정보로</title>
+  <desc id="desc">현재 앱은 국가 인증 추가 할인과 방문 인증·실방문 후기를 제공합니다. 다음 단계로 별도로 동의한 Buust 이용자 데이터를 국가·장소·음식 선호와 수요로 집계하여 부산 소상공인, 시민, 공공 정책에 제공할 계획입니다. 집계와 외부 제공은 향후 계획이며 현재의 실제 국가별 통계나 운영 성과를 표시한 자료가 아닙니다.</desc>
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#fbf9fd"/>
@@ -35,14 +35,14 @@
   <circle cx="1390" cy="20" r="170" fill="#e8ddf4" opacity=".4"/>
   <circle cx="15" cy="900" r="175" fill="#f1dfed" opacity=".5"/>
 
-  <rect x="64" y="38" width="292" height="36" rx="18" fill="#ede4f6"/>
-  <text x="84" y="62" class="kicker">WHEN LIVE · PLANNED</text>
+  <rect x="64" y="38" width="312" height="36" rx="18" fill="#ede4f6"/>
+  <text x="84" y="62" class="kicker">APP NOW · DATA NEXT</text>
   <text x="64" y="126" class="heading">여행자의 선택이 부산의 다음 기회로.</text>
-  <text x="64" y="166" class="subtitle">국가별 취향과 수요를 이해해, 여행자와 지역이 함께 얻는 가치를 넓힙니다.</text>
+  <text x="64" y="166" class="subtitle">앱의 인증·후기 경험을, 지역을 위한 집계 인사이트로 확장합니다.</text>
 
   <!-- Verification and travel signals remain distinct from consent. -->
   <rect x="64" y="214" width="628" height="154" rx="24" fill="#ffffff" fill-opacity=".9"/>
-  <text x="92" y="246" class="label">BENEFIT</text>
+  <text x="92" y="246" class="label">현재 앱 · 국가 인증 혜택</text>
   <text x="92" y="288" class="title">국가 인증으로 추가 할인</text>
   <text x="92" y="329" class="body">여행자는 국가 인증 후 추가 혜택을 받습니다.</text>
   <g class="icon" transform="translate(631 237)">
@@ -51,9 +51,9 @@
   </g>
 
   <rect x="748" y="214" width="628" height="154" rx="24" fill="#ffffff" fill-opacity=".9"/>
-  <text x="776" y="246" class="label">TRAVEL CHOICES</text>
-  <text x="776" y="288" class="title">관광지·장소·음식의 선택</text>
-  <text x="776" y="329" class="body">검색·저장·쿠폰 사용·후기에 담긴 여행 수요.</text>
+  <text x="776" y="246" class="label">현재 앱 · 방문 인증 / 실방문 후기</text>
+  <text x="776" y="288" class="title">인증된 방문, 실제 이용 후기</text>
+  <text x="776" y="329" class="body">관광지·장소·음식에서 남긴 여행자의 경험.</text>
   <g class="icon" transform="translate(1314 238)">
     <path d="M0 30V17h7v13M12 30V8h7v22M24 30V0h7v30"/>
   </g>
@@ -62,8 +62,8 @@
   <path d="M1062 380v20H830v15" class="connector"/>
 
   <rect x="318" y="428" width="804" height="118" rx="24" fill="url(#dark)"/>
-  <text x="720" y="476" class="title" text-anchor="middle" style="fill:#ffffff">동의한 데이터만 국가별로 집계</text>
-  <text x="720" y="515" class="body" text-anchor="middle" style="fill:#d6c9e0">개별 여행자가 아닌, 집계된 선호·수요 중심으로 활용합니다.</text>
+  <text x="720" y="476" class="title" text-anchor="middle" style="fill:#ffffff">국가별 선호·수요 집계 · 제공 예정</text>
+  <text x="720" y="515" class="body" text-anchor="middle" style="fill:#d6c9e0">동의한 Buust 이용자 데이터의 집계 · 국가·장소·음식별 정보</text>
 
   <path d="M720 556v18H264v18" class="connector"/>
   <path d="M720 556v36" class="connector"/>
@@ -73,22 +73,22 @@
   <rect x="520" y="604" width="400" height="182" rx="24" fill="#ffffff" fill-opacity=".9"/>
   <rect x="976" y="604" width="400" height="182" rx="24" fill="#ffffff" fill-opacity=".9"/>
 
-  <text x="92" y="640" class="label">LOCAL BUSINESS</text>
+  <text x="92" y="640" class="label">소상공인 활용 · 제공 예정</text>
   <text x="92" y="683" class="title">부산 소상공인</text>
   <text x="92" y="727" class="body">국가별 선호를 참고해</text>
   <text x="92" y="758" class="body">메뉴·쿠폰·프로모션을 기획.</text>
 
-  <text x="548" y="640" class="label">LOCAL LIFE</text>
+  <text x="548" y="640" class="label">지역 생활 활용 · 제공 예정</text>
   <text x="548" y="683" class="title">부산 시민</text>
   <text x="548" y="727" class="body">동네의 방문 수요를 이해하고</text>
   <text x="548" y="758" class="body">생활과 관광의 균형에 활용.</text>
 
-  <text x="1004" y="640" class="label">PUBLIC POLICY</text>
+  <text x="1004" y="640" class="label">정책 활용 · 제공 예정</text>
   <text x="1004" y="683" class="title">부산의 공공 정책</text>
   <text x="1004" y="727" class="body">지역별 여행 수요를 바탕으로</text>
   <text x="1004" y="758" class="body">안내·교통·관광 정책을 설계.</text>
 
   <circle cx="77" cy="833" r="5" fill="url(#accent)"/>
-  <text x="94" y="841" font-size="22" font-weight="600" style="fill:#80539e">더 나은 메뉴·혜택·여행 환경으로 다시 연결됩니다.</text>
-  <text x="64" y="875" font-size="19" style="fill:#8c8397">상용화 구상 · 국가 인증과 데이터 활용 동의는 별개이며, 실제 국가별 통계나 운영 성과를 표시한 자료가 아닙니다.</text>
+  <text x="94" y="841" font-size="22" font-weight="600" style="fill:#80539e">집계 정보를 더 나은 메뉴·혜택·여행 환경으로 연결할 계획입니다.</text>
+  <text x="64" y="875" font-size="19" style="fill:#8c8397">국가 인증과 데이터 활용 동의는 별개입니다. 국가별 집계·외부 제공은 향후 계획이며, 현재 통계를 표시한 자료가 아닙니다.</text>
 </svg>

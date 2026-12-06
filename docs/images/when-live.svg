@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1010" viewBox="0 0 1440 1010" role="img" aria-labelledby="title desc">
-  <title id="title">When Live — 앱과 AI 에이전트가 함께 사용하는 Buust API</title>
-  <desc id="desc">상용화 목표를 설명하는 개념도. Buust 앱과 외부 AI 에이전트는 같은 Buust API를 통해 검색, 추천, 일정 편집, 저장, 공유, 국가 인증과 추가 할인, 결제, 쿠폰 발급과 사용, 후기에 접근합니다. 결제 가능한 여행 루트를 확인하고 사용자가 SOL 결제를 승인하면 결제한 지갑으로 NFT 쿠폰을 발급받아 현지 매장에서 사용합니다. 현재 데모는 실제 결제와 NFT 발급을 수행하지 않습니다.</desc>
+  <title id="title">Buust — 앱의 현재 기능과 외부 AI 에이전트 API 공개 계획</title>
+  <desc id="desc">Buust 앱은 AI 여행 계획과 에이전틱 결제, NFT 쿠폰, 국가 인증 추가 할인, 방문 인증과 실방문 후기를 제공합니다. 사용자가 SOL 결제를 승인하면 결제한 지갑으로 NFT 쿠폰을 발급받아 현지 매장에서 사용합니다. 외부 AI 에이전트도 검색, 추천, 일정 편집, 저장, 공유, 혜택, 결제, 쿠폰과 방문 인증, 후기를 이용할 수 있도록 앱의 기능을 간단한 API로 공개할 계획입니다. 앱의 현재 기능과 앞으로 공개할 외부 연동 API를 구분한 개념도입니다.</desc>
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fbf9fd"/><stop offset=".55" stop-color="#f4effa"/><stop offset="1" stop-color="#ede9f7"/></linearGradient>
     <linearGradient id="dark" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#352842"/><stop offset="1" stop-color="#211b2e"/></linearGradient>
@@ -23,25 +23,25 @@
   <rect width="1440" height="1010" rx="32" fill="url(#bg)"/>
   <circle cx="1395" cy="45" r="180" fill="#e8ddf4" opacity=".4"/>
   <circle cx="60" cy="1000" r="175" fill="#f1dfed" opacity=".55"/>
-  <rect x="64" y="38" width="292" height="36" rx="18" fill="#ede4f6"/>
-  <text x="84" y="62" class="kicker">WHEN LIVE · PLANNED</text>
-  <text x="64" y="126" class="heading">앱에서도, 에이전트에서도. 하나의 Buust.</text>
-  <text x="64" y="166" class="sub">부산 여행을 세상에서 가장 간단하게 만드는 것이 목표입니다.</text>
+  <rect x="64" y="38" width="392" height="36" rx="18" fill="#ede4f6"/>
+  <text x="84" y="62" class="kicker">APP NOW · OPEN API NEXT</text>
+  <text x="64" y="126" class="heading">앱의 여행 경험을 외부 에이전트까지.</text>
+  <text x="64" y="166" class="sub">현재 앱의 기능을 API로 열어, 부산 여행을 더 간단하게 만드는 것이 목표입니다.</text>
 
   <rect x="104" y="208" width="520" height="120" rx="24" fill="#ffffff" stroke="#ffffff" stroke-width="2"/>
   <g class="icon" transform="translate(134 239)"><rect width="30" height="47" rx="6"/><path d="M10 6h10M12 40h6"/></g>
-  <text x="188" y="255" class="entry-title">Buust 앱</text>
-  <text x="188" y="292" class="body">화면에서 직접 고르고 여행을 준비해요.</text>
+  <text x="188" y="255" class="entry-title">Buust 앱 · 현재 기능</text>
+  <text x="188" y="292" class="body">AI 여행 계획·결제·쿠폰·실방문 후기.</text>
   <rect x="816" y="208" width="520" height="120" rx="24" fill="#ffffff" stroke="#ffffff" stroke-width="2"/>
   <g class="icon" transform="translate(846 244)"><path d="m17 0 5 13 13 5-13 5-5 13-5-13L-1 18l13-5Z"/><path d="m35-8 2.5 6 6 2.5-6 2.5-2.5 6-2.5-6-6-2.5 6-2.5Z"/></g>
-  <text x="900" y="255" class="entry-title">외부 AI 에이전트</text>
-  <text x="900" y="292" class="body">한 줄의 요청으로 여행을 준비해요.</text>
+  <text x="900" y="255" class="entry-title">외부 AI 에이전트 · 예정</text>
+  <text x="900" y="292" class="body">공개 API로 같은 여행 경험을 이용해요.</text>
 
   <path d="M364 342v20h712v-20" class="line"/>
   <path d="M720 362v25" class="connector"/>
   <rect x="64" y="401" width="1312" height="216" rx="26" fill="url(#dark)"/>
-  <text x="98" y="452" font-size="34" font-weight="750" style="fill:#ffffff">Buust API</text>
-  <text x="319" y="450" font-size="24" style="fill:#d7c7e3">같은 여행 데이터와 앱의 모든 기능을 API로 연결합니다.</text>
+  <text x="98" y="452" font-size="30" font-weight="750" style="fill:#ffffff">외부 연동 API · 공개 예정</text>
+  <text x="500" y="450" font-size="24" style="fill:#d7c7e3">같은 여행 데이터와 앱의 모든 기능을 연결합니다.</text>
   <rect x="98" y="483" width="390" height="102" rx="16" fill="#ffffff" fill-opacity=".08"/>
   <text x="120" y="521" font-size="24" font-weight="700" style="fill:#f3d8ed">탐색과 계획</text>
   <text x="120" y="558" font-size="22" style="fill:#e0d6e9">장소·맛집 검색 · 추천 · 일정 편집</text>
@@ -49,38 +49,38 @@
   <text x="547" y="521" font-size="24" font-weight="700" style="fill:#f3d8ed">저장과 혜택</text>
   <text x="547" y="558" font-size="22" style="fill:#e0d6e9">저장 · 공유 · 국가 인증 · 추가 할인</text>
   <rect x="952" y="483" width="390" height="102" rx="16" fill="#ffffff" fill-opacity=".08"/>
-  <text x="974" y="521" font-size="24" font-weight="700" style="fill:#f3d8ed">결제와 이용</text>
-  <text x="974" y="558" font-size="22" style="fill:#e0d6e9">결제 · 쿠폰 발급·사용 · 후기</text>
+  <text x="974" y="521" font-size="24" font-weight="700" style="fill:#f3d8ed">결제와 검증</text>
+  <text x="974" y="558" font-size="20" style="fill:#e0d6e9">결제 · NFT 쿠폰 · 방문 인증 · 후기</text>
   <path d="M210 631v28" class="connector"/>
 
   <rect x="64" y="674" width="292" height="224" rx="24" fill="#ffffff" stroke="#ffffff" stroke-width="2"/>
-  <text x="88" y="710" class="number">01</text>
+  <text x="88" y="710" class="number">APP NOW · 01</text>
   <text x="88" y="758" class="step-title">결제 가능한 루트</text>
   <text x="88" y="802" class="body">일정 + 이용권 + 최종 금액</text>
   <rect x="88" y="831" width="242" height="38" rx="19" fill="#f9e7f3"/>
   <text x="104" y="856" font-size="19" font-weight="650" style="fill:#ba3588">국가 인증 시 추가 할인</text>
 
   <rect x="404" y="674" width="292" height="224" rx="24" fill="#ffffff" stroke="#ffffff" stroke-width="2"/>
-  <text x="428" y="710" class="number">02</text>
-  <text x="428" y="758" class="step-title">SOL 결제 승인</text>
-  <text x="428" y="802" class="body">사용자가 금액을 확인하고</text>
-  <text x="428" y="834" class="body">선택한 이용권을 결제해요.</text>
+  <text x="428" y="710" class="number">APP NOW · 02</text>
+  <text x="428" y="758" class="step-title">AI 에이전틱 결제</text>
+  <text x="428" y="802" class="body">사용자가 금액을 승인하면</text>
+  <text x="428" y="834" class="body">AI가 SOL로 결제해요.</text>
 
   <rect x="744" y="674" width="292" height="224" rx="24" fill="url(#dark)"/>
-  <text x="768" y="710" class="number" style="fill:#c2acd7">03</text>
+  <text x="768" y="710" class="number" style="fill:#c2acd7">APP NOW · 03</text>
   <text x="768" y="758" class="step-title" style="fill:#ffffff">같은 지갑으로</text>
   <text x="768" y="796" class="step-title" style="fill:#ffffff">NFT 쿠폰 발급</text>
   <text x="768" y="846" class="body" style="fill:#d6c9e0">결제한 지갑에 바로 담아요.</text>
 
   <rect x="1084" y="674" width="292" height="224" rx="24" fill="#ffffff" stroke="#ffffff" stroke-width="2"/>
-  <text x="1108" y="710" class="number">04</text>
-  <text x="1108" y="758" class="step-title">현지 사용 · 후기</text>
-  <text x="1108" y="802" class="body">매장에서 쿠폰을 사용하고</text>
-  <text x="1108" y="834" class="body">여행 경험을 남겨요.</text>
+  <text x="1108" y="710" class="number">APP NOW · 04</text>
+  <text x="1108" y="758" class="step-title">방문 인증·실방문 후기</text>
+  <text x="1108" y="802" class="body">현지에서 쿠폰을 사용하고</text>
+  <text x="1108" y="834" class="body">방문을 인증해 후기를 남겨요.</text>
   <path d="M369 786h21" class="connector"/>
   <path d="M709 786h21" class="connector"/>
   <path d="M1049 786h21" class="connector"/>
 
   <circle cx="77" cy="952" r="5" fill="url(#accent)"/>
-  <text x="94" y="960" font-size="21" style="fill:#777080">상용화 구상 · 현재 데모는 추천·결제·이용권 발급 흐름을 시뮬레이션합니다.</text>
+  <text x="94" y="960" font-size="21" style="fill:#777080">하단은 앱의 현재 기능입니다. 외부 AI 에이전트용 API 공개는 다음 단계입니다.</text>
 </svg>
