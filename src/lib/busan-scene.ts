@@ -20,6 +20,8 @@ export type BusanScene = {
   activate: (id: string) => void;
   /** The traveller's nation code: its territory gets a pink rim (yellow on ?floor=kyro). */
   setMine: (code: string) => void;
+  /** Switch the floor live: 'mine' (only your land) or 'soft' (every nation). */
+  setFloor: (style: 'mine' | 'soft') => void;
   zoom: (direction: 1 | -1) => void;
   rotate: (direction: 1 | -1) => void;
   reset: () => void;
@@ -31,12 +33,12 @@ type LabelPlacement = { label: MapLabel; sprite: MapSprite; offsetX: number; off
 type LabelStyle = { element: HTMLButtonElement; transform: string; visibility: string };
 const overlaps = (a: Box,b: Box) => a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top;
 
-// Round 6: the app's pastel tone. One flat pastel per nation, a single white
-// line where two nations meet, your own nation rimmed with a pink line, and the
-// occupier's flag as a round badge beside every district name.
-// ?floor=kyro keeps round 5, ?floor=flag round 4; ?mesh=0 hides the wireframe.
-const DEFAULT_FLOOR: FloorStyle = 'soft';
-/** ?floor=mine: your own territory in the app's soft pink. */
+// Round 7: the original lavender diorama with only your own nation's land
+// painted, in soft pink. The map's 내 땅 / 전체 switch turns on round 6's
+// pastel floor (every nation, ?floor=soft). ?floor=kyro keeps round 5,
+// ?floor=flag round 4, ?floor=none no territory; ?mesh=0 hides the wireframe.
+const DEFAULT_FLOOR: FloorStyle = 'mine';
+/** Your own territory on the default floor: the app's soft pink. */
 const MINE_PINK='#f6b5d7';
 const DEFAULT_FLAG_OPACITY = .8;
 /** Landmark name tags sit on the art itself, this far up from its bottom (share
@@ -55,17 +57,17 @@ export function createBusanScene(host: HTMLDivElement, compass: HTMLElement | nu
   // Each district is tinted with the pastel colour of the nation with the most visitors.
   // ?floor=flag|solid|wash|edge|glow compares how the colours sit on the ground.
   const requested=new URLSearchParams(window.location.search).get('floor') as FloorStyle|null;
-  const style:FloorStyle=requested&&FLOOR_STYLES.includes(requested)?requested:DEFAULT_FLOOR;
+  let style:FloorStyle=requested&&FLOOR_STYLES.includes(requested)?requested:DEFAULT_FLOOR;
   const glows=style==='glow'?mapAttractions.filter(isFeaturedMapPlace).map(place=>{const nation=getOccupation(place).nation;return{x:place.x,y:place.y,color:nation.soft,accent:nation.softAccent};}):[];
   // ?flag=0.2..1 sets how strongly the flags cover the land (default .8).
   const flagParam=Number(new URLSearchParams(window.location.search).get('flag'));
   const flagOpacity=flagParam>0&&flagParam<=1?flagParam:DEFAULT_FLAG_OPACITY;
   const mesh=new URLSearchParams(window.location.search).get('mesh')!=='0';
   let mine=options.mine;
-  // Floors that outline whole territories and mark your own nation.
-  const territories=style==='soft'||style==='kyro';
+  // Floors that outline every nation's territory and flag each district name.
+  const territories=()=>style==='soft'||style==='kyro';
   // Floors repainted when your nation changes.
-  const marksMine=territories||style==='mine';
+  const marksMine=()=>territories()||style==='mine';
   const buildTerrain=()=>createBusanTerrain(style==='none'?undefined:district=>{
     const leader=districtLeader(district);
     if(!leader)return undefined;
@@ -79,10 +81,11 @@ export function createBusanScene(host: HTMLDivElement, compass: HTMLElement | nu
     if('geometry'in object)(object.geometry as THREE.BufferGeometry).dispose();
     if('material'in object){const material=object.material as THREE.Material|THREE.Material[];(Array.isArray(material)?material:[material]).forEach(item=>{(item as THREE.MeshLambertMaterial).map?.dispose();item.dispose();});}
   });
-  const districts=createDistrictLayer(territories?{
+  const buildDistricts=()=>createDistrictLayer(territories()?{
     flagFor:district=>{const leader=districtLeader(district);return leader?flagImage(leader.nation):undefined;},
     onUpdate:()=>{layoutDirty=true;requestRender();},
-  }:{});scene.add(districts.object);
+  }:{});
+  let districts=buildDistricts();scene.add(districts.object);
   scene.add(new THREE.HemisphereLight(0xffffff,0xc4b5e2,.9));
   const sunlight=new THREE.DirectionalLight(0xffffff,1.1);sunlight.position.set(-4,10,5);scene.add(sunlight);
   const camera=new THREE.OrthographicCamera(-5,5,7,-7,.1,70);camera.position.set(0,10.5,7.2);
@@ -131,8 +134,9 @@ export function createBusanScene(host: HTMLDivElement, compass: HTMLElement | nu
     const textWidth = textContext?.measureText(place.name).width ?? place.name.length * 10;
     // Compact one-line pill. Landmark labels carry the occupier's flag; pins
     // already show it on the map, so their labels are the name alone.
-    const extra = kind === 'landmark' ? 34 : 20;
-    const labelWidth = Math.min(124, Math.max(kind === 'landmark' ? 54 : 40, Math.ceil(textWidth) + extra));
+    // Landmark labels also carry the occupier's discount chip (round 7).
+    const extra = kind === 'landmark' ? 70 : 20;
+    const labelWidth = Math.min(160, Math.max(kind === 'landmark' ? 88 : 40, Math.ceil(textWidth) + extra));
     const size = { width: labelWidth, height: 22 };
     labelSizes.set(key, size);
     return size;
@@ -471,9 +475,22 @@ export function createBusanScene(host: HTMLDivElement, compass: HTMLElement | nu
       // Only the territory floors paint your own nation differently.
       if(code===mine||disposed)return;
       mine=code;
-      if(!marksMine)return;
+      if(!marksMine())return;
       scene.remove(terrain);disposeTerrain(terrain);
       terrain=buildTerrain();scene.add(terrain);requestRender();
+    },
+    setFloor(next) {
+      if(next===style||disposed)return;
+      const flags=territories();
+      style=next;
+      scene.remove(terrain);disposeTerrain(terrain);
+      terrain=buildTerrain();scene.add(terrain);
+      // District names carry flags only on the every-nation floors.
+      if(flags!==territories()){
+        scene.remove(districts.object);districts.dispose();
+        districts=buildDistricts();scene.add(districts.object);
+      }
+      layoutDirty=true;snapshotDirty=true;requestRender();
     },
     rotate(direction){controls.rotateLeft(direction*.25);requestRender();},
     reset,

@@ -59,8 +59,9 @@
 .map-preview-checkin>button:disabled{background:#efe6f4;color:#8a6b95}
 .map-preview-checkin>span{display:flex;align-items:center;gap:5px;min-width:0;font-size:10px;line-height:1.35;color:#6b5577;font-weight:650}
 .map-preview-checkin>span>span{overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-/* Round 5 podium; round 6: your nation marked in the app's pink, not yellow. */
-.orbit-mine-swatch{display:inline-block;width:9px;height:9px;border-radius:3px;background:#95dcd2;box-shadow:0 0 0 1.5px #fff,0 0 6px #e266bacc;flex-shrink:0}
+/* Round 5 podium; round 6: your nation marked in the app's pink, not yellow.
+ * Round 8: the swatch matches the pink land of the default 내 땅 floor. */
+.orbit-mine-swatch{display:inline-block;width:9px;height:9px;border-radius:3px;background:#f6b5d7;box-shadow:0 0 0 1.5px #fff,0 0 6px #e266bacc;flex-shrink:0}
 .occ-podium{display:grid;grid-template-columns:repeat(3,1fr);align-items:end;gap:6px;margin:2px 0 10px}
 .occ-podium-step{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0}
 .occ-podium-crown{font-size:15px;line-height:15px;margin-bottom:-1px}
@@ -76,3 +77,9 @@
 .occ-podium-step.is-2 .occ-podium-block{height:24px}
 .occ-podium-step.is-3 .occ-podium-block{height:17px}
 .occ-podium-step.is-mine .occ-podium-block{box-shadow:0 0 0 2px #fff,0 0 8px #e266ba99}
+
+/* Round 8: what first place is worth, and the next landmark to take. */
+.orbit-occupation-perk,.orbit-occupation-next{display:flex;align-items:center;gap:4px;font-size:10px;font-weight:650;color:#7d6489;white-space:nowrap}
+.orbit-occupation-perk>.icon,.orbit-occupation-next>.icon{color:#e26aba;flex-shrink:0}
+.orbit-occupation-perk>b{padding:1px 6px;border-radius:8px;background:#fbeef7;color:#c2337f;font-weight:800}
+.orbit-occupation-next>b{max-width:84px;overflow:hidden;text-overflow:ellipsis;color:#574164;font-weight:800}

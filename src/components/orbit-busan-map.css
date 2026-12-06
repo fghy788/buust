@@ -74,3 +74,18 @@
 /* Round 4: flag artwork in landmark name tags. */
 .orbit-label-flag{display:inline-flex;align-items:center;justify-content:center}.orbit-label-flag .flag-icon{width:15px;height:11px}
 .orbit-occupation-panel .flag{display:inline-flex;align-items:center}
+
+/* Round 8: 내 땅 / 전체 floor switch, left of the compass. */
+.orbit-floor-toggle{position:absolute;right:62px;top:39px;z-index:3;display:flex;gap:2px;padding:2px;border-radius:15px;box-shadow:none}
+.orbit-floor-toggle>button{display:inline-flex;align-items:center;gap:4px;min-height:25px;padding:3px 10px;border-radius:13px;font-size:10px;font-weight:700;color:#9d85a6}
+.orbit-floor-toggle>button>i{display:block;width:7px;height:7px;border-radius:50%;background:#f6b5d7;box-shadow:0 0 0 1.5px #fff}
+.orbit-floor-toggle>button[aria-pressed="true"]{background:#fff;color:#c2337f;box-shadow:0 1px 4px #67537b24}
+.orbit-floor-toggle>button[aria-pressed="true"]>i{background:#e26aba}
+.orbit-floor-toggle>button:focus-visible{outline:2px solid #b464a6;outline-offset:1px}
+@media(max-height:650px){.orbit-floor-toggle{top:35px}}
+/* The card grew two rows (perk, next target): open the standings below it. */
+.orbit-occupation-panel{top:168px;max-height:calc(100% - 176px);overflow-y:auto;overscroll-behavior:contain}
+@media(max-height:650px){.orbit-occupation-panel{top:162px}}
+/* The occupier's discount on each landmark tag; pink when it is yours to use. */
+.orbit-label-perk{flex-shrink:0;padding:0 4px;border-radius:7px;background:#f1eaf7;color:#8a6f9c;font-size:9px;line-height:13px;font-weight:800;font-variant-numeric:tabular-nums}
+.orbit-label-perk.is-mine{background:#e26aba;color:#fff}

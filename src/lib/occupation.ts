@@ -157,6 +157,17 @@ export function nationSummary(nation: MapNation) {
   return { rank: index + 1, visitors: item?.visitors ?? 0, share: Math.round((item?.share ?? 0) * 100), districts: item?.districts ?? 0, landmarks: item?.landmarks ?? 0 };
 }
 
+/** What first place earns a nation right now, and the landmark it is closest
+ * to taking next (demo): shown on the map's main card. */
+export function nationPerks(nation: MapNation) {
+  const featured = mapAttractions.filter(isFeaturedMapPlace).map(place => ({ place, occupation: getOccupation(place) }));
+  const held = featured.filter(item => item.occupation.nation.code === nation.code);
+  const next = featured.filter(item => item.occupation.nation.code !== nation.code)
+    .map(item => ({ ...item, standing: standingAt(item.occupation, nation) }))
+    .sort((a, b) => a.standing.margin - b.standing.margin)[0];
+  return { held: held.length, maxDiscount: held.reduce((max, item) => Math.max(max, item.occupation.discount), 0), next };
+}
+
 /** Battlegrounds: illustrated landmarks where second place is closest, relative to the crowd. */
 export const battlegrounds: { place: Place; occupation: Occupation }[] = mapAttractions.filter(isFeaturedMapPlace)
   .map(place => ({ place, occupation: getOccupation(place) }))
