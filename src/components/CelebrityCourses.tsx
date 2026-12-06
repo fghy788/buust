@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import { useBuust } from '@/lib/store';
 import { celebrityCourses, celebrityDetails } from '@/lib/celebrity-courses';
 import { courses } from '@/lib/data';
+import { coursePosts, posters as posterSet } from '@/lib/course-posts';
 import type { Itinerary } from '@/lib/types';
 import { Icon } from './Icon';
 import './celebrity-courses.css';
@@ -26,15 +27,8 @@ const featured = featuredPicks.flatMap(pick => {
 });
 const shortDuration = (route: Itinerary) => route.duration.replace(/^예상\s*/, '');
 
-// Demo travellers who "post" each course, so the list reads like a social feed.
-const posters = [
-  { name: '유나', handle: 'yuna.busan', avatar: '/assets/avatars/yuna.svg', flag: '🇰🇷' },
-  { name: 'Haru', handle: 'haru_trip', avatar: '/assets/avatars/haru.svg', flag: '🇯🇵' },
-  { name: '민지', handle: 'minji.walks', avatar: '/assets/avatars/minji.svg', flag: '🇰🇷' },
-  { name: 'Léo', handle: 'leo.in.korea', avatar: '/assets/avatars/leo.svg', flag: '🇫🇷' },
-  { name: '소연', handle: 'soyeon_sea', avatar: '/assets/avatars/soyeon.svg', flag: '🇰🇷' },
-  { name: 'Jun', handle: 'jun.surf', avatar: '/assets/avatars/jun.svg', flag: '🇺🇸' },
-];
+// Fallback poster rotation for any course without a written post.
+const posters = Object.values(posterSet);
 const postedAgo = ['2시간 전', '5시간 전', '어제', '2일 전', '3일 전', '5일 전', '1주 전', '2주 전'];
 const seed = (text: string) => [...text].reduce((total, char) => (total * 31 + char.charCodeAt(0)) >>> 0, 7);
 const count = (value: number) => value >= 1000 ? `${(value / 1000).toFixed(1).replace(/\.0$/, '')}천` : String(value);
@@ -57,7 +51,7 @@ export function CelebrityCoursesScreen({ onNavigate }: CelebrityCoursesScreenPro
     </div>
 
     <div className="course-picks" aria-label="추천 코스">
-      {featured.map(({ id, label, tag, route }, index) => <button key={id} className="course-pick glass" onClick={() => onNavigate(`/courses/${route.id}`)} aria-label={`${label}: ${route.title} 코스 상세 보기`}>
+      {featured.map(({ id, label, tag, route }, index) => { const post = coursePosts[id]; return <button key={id} className="course-pick glass" onClick={() => onNavigate(`/courses/${route.id}`)} aria-label={`${label}: ${route.title} 코스 상세 보기`}>
         <span className={`course-pick-image is-${route.id}`}>
           <img src={route.image} alt="" loading="eager" />
           <span className="course-pick-tag">{tag}</span>
@@ -65,10 +59,13 @@ export function CelebrityCoursesScreen({ onNavigate }: CelebrityCoursesScreenPro
         </span>
         <span className="course-pick-copy">
           <strong>{label}</strong>
-          <span className="course-pick-title">{route.title}</span>
+          {post ? <span className="course-pick-post">
+            <span className="course-pick-who"><img src={post.poster.avatar} alt="" />{post.poster.name} {post.poster.flag}</span>
+            <span className="course-pick-quote">{post.quote ?? post.text}</span>
+          </span> : <span className="course-pick-title">{route.title}</span>}
           <span className="course-pick-meta"><span><Icon name="pin" size={12} />{route.stops.length}곳</span><span><Icon name="clock" size={12} />{shortDuration(route)}</span></span>
         </span>
-      </button>)}
+      </button>; })}
     </div>
 
     <button className="catalog-banner courses-food-banner glass" onClick={() => onNavigate('/courses/food')}><span className="courses-food-icon"><Icon name="food" size={20}/></span><span className="courses-food-copy"><strong>밀면 투어부터 시장 먹방까지</strong><small>부산의 맛을 따라가는 미식 코스 전체 보기</small></span><Icon name="chevron-right" size={17}/></button>
@@ -82,7 +79,8 @@ export function CelebrityCoursesScreen({ onNavigate }: CelebrityCoursesScreenPro
         {shown.map((route, index) => {
           const detail = celebrityDetails[route.id];
           const order = celebrityCourses.indexOf(route);
-          const poster = posters[order % posters.length];
+          const post = coursePosts[route.id];
+          const poster = post?.poster ?? posters[order % posters.length];
           const liked = likedRouteIds.includes(route.id);
           const likes = 380 + seed(route.id) % 4200 + (liked ? 1 : 0);
           const comments = 12 + seed(`${route.id}:c`) % 190;
@@ -92,7 +90,7 @@ export function CelebrityCoursesScreen({ onNavigate }: CelebrityCoursesScreenPro
             <header className="course-post-head">
               <span className="course-post-avatar"><img src={poster.avatar} alt="" /></span>
               <span className="course-post-who"><strong>{poster.name} <span aria-label={`${poster.flag} 여행자`}>{poster.flag}</span></strong><small><Icon name="pin" size={10} />{route.subtitle.split('·')[0].trim()}</small></span>
-              <span className="course-post-time">{postedAgo[order % postedAgo.length]}</span>
+              <span className="course-post-time">{post?.ago ?? postedAgo[order % postedAgo.length]}</span>
             </header>
             <button className="course-post-media" onClick={open} aria-label={`${route.title} 코스 상세 보기`}>
               <img src={route.image} alt={`${detail.artist} · ${detail.kind} 코스 사진`} loading={index < 1 ? 'eager' : 'lazy'} />
@@ -105,7 +103,7 @@ export function CelebrityCoursesScreen({ onNavigate }: CelebrityCoursesScreenPro
               <button className="course-post-open" onClick={open}>코스 보기<Icon name="chevron-right" size={14} /></button>
             </div>
             <div className="course-post-caption">
-              <p><strong>@{poster.handle}</strong> {route.title} · {detail.description}</p>
+              <p><strong>@{poster.handle}</strong> {post?.text ?? `${route.title} · ${detail.description}`}</p>
               <div className="course-post-stops" aria-label="이동 경로">{route.stops.map((stop, stopIndex) => <span key={stop.id}>{stopIndex > 0 && <Icon name="chevron-right" size={10} />}{stop.name}</span>)}</div>
               <p className="course-post-tags">{tags.map(hashtag).join(' ')}</p>
             </div>

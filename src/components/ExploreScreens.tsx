@@ -1,7 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { findProduct, travelRoutes } from '@/lib/data';
+import { discountPercent, findProduct, travelRoutes } from '@/lib/data';
+import { celebrityDetails } from '@/lib/celebrity-courses';
 import { useBuust } from '@/lib/store';
 import type { Itinerary, Profile } from '@/lib/types';
 import { RouteMap } from './BusanMap';
@@ -32,6 +33,7 @@ function TravelCard({ route, onNavigate }: { route: Itinerary } & ScreenProps) {
       <div className="ex-author-row"><span><Avatar route={route} small />{route.author}</span><button className={`ex-like ${liked ? 'ex-liked' : ''}`} onClick={() => toggleLike(route.id)} aria-label={`${route.title} ${liked ? '좋아요 취소' : '좋아요'}`} aria-pressed={liked}><Icon name="heart" size={17} /></button></div>
       <button className="ex-travel-title" onClick={() => onNavigate(`/travel/${route.id}`)}><h3>{route.title}</h3></button>
       <p>{route.review}</p>
+      {route.followed && celebrityDetails[route.followed] && <button className="ex-followed" onClick={() => onNavigate(`/courses/${route.followed}`)}><Icon name="pin" size={11} />{celebrityDetails[route.followed].artist} 코스 따라가기</button>}
     </div>
   </article>;
 }
@@ -67,7 +69,7 @@ export function MyScreen({ onNavigate }: ScreenProps) {
     <div className="ex-profile-stats"><div><strong>{savedRoutes.length}</strong><span>저장한 일정</span></div><div><strong>{tickets.filter(ticket => ticket.status === 'available').length}</strong><span>보유 이용권</span></div><div><strong>{tickets.filter(ticket => ticket.status === 'used').length}</strong><span>사용한 이용권</span></div></div>
     <div className="ex-section-heading"><h2>나의 이용권</h2><Icon name="ticket" size={19} /></div>
     <div className="ex-ticket-tabs glass"><button className={ticketFilter === 'available' ? 'ex-tab-active' : ''} onClick={() => setTicketFilter('available')}>사용 가능 <span>{tickets.filter(t => t.status === 'available').length}</span></button><button className={ticketFilter === 'used' ? 'ex-tab-active' : ''} onClick={() => setTicketFilter('used')}>사용 완료 <span>{tickets.filter(t => t.status === 'used').length}</span></button></div>
-    <div className="ex-ticket-list">{shownTickets.map(ticket => { const product = findProduct(ticket.productId); if (!product) return null; return <button className="ex-ticket-card glass" key={ticket.id} onClick={() => onNavigate(`/my/tickets/${ticket.id}`)}><img src={product.image} alt="" /><div><span>{product.kind} · {product.district}</span><h3>{product.merchant}</h3><p>{product.title}</p>{ticket.booking && <small>{ticket.booking.date} · {ticket.booking.guests}명</small>}</div><Icon name="chevron-right" size={18} /></button>; })}</div>
+    <div className="ex-ticket-list">{shownTickets.map(ticket => { const product = findProduct(ticket.productId); if (!product) return null; return <button className="ex-ticket-card glass" key={ticket.id} onClick={() => onNavigate(`/my/tickets/${ticket.id}`)}><img src={product.image} alt="" /><div><span>{product.kind} · {product.district}</span><h3>{product.merchant}</h3><p>{product.title}</p>{ticket.booking && <small>{ticket.booking.date} · {ticket.booking.guests}명</small>}</div>{discountPercent(product) > 0 && <em className="ex-ticket-off" aria-label={`${discountPercent(product)}% 할인`}><b>{discountPercent(product)}%</b>할인</em>}<Icon name="chevron-right" size={18} /></button>; })}</div>
     {!shownTickets.length && <div className="ex-empty ex-ticket-empty"><Icon name="ticket" size={28} /><h3>{ticketFilter === 'available' ? '다음 여행을 준비해볼까요?' : '아직 사용한 이용권이 없어요'}</h3><p>{ticketFilter === 'available' ? '구매한 이용권이 이곳에 모여요.' : '매장에서 사용한 이용권과 후기를 확인해요.'}</p>{ticketFilter === 'available' && <button className="btn" onClick={() => onNavigate('/shop')}>혜택 둘러보기</button>}</div>}
     <div className="ex-section-heading"><h2>저장한 일정</h2><span>{savedRoutes.length}개</span></div>
     {savedRoutes.length ? <div className="ex-saved-list">{savedRoutes.map(route => <article className="ex-saved-route glass" key={route.id}><button className="ex-saved-preview" onClick={() => openSaved(route)}><RouteMap route={route} compact /></button><div><button onClick={() => openSaved(route)}><h3>{route.title}</h3></button><p>{route.stops.length}곳 · {route.duration}</p><div className="ex-saved-actions"><button className="ex-share-link" onClick={() => onNavigate(`/share/${route.id}`)}><Icon name="share" size={14} />루트 공유하기</button><RouteDeleteButton routeId={route.id} title={route.title} /></div></div></article>)}</div> : <button className="ex-save-prompt glass" onClick={() => onNavigate('/courses')}><span className="ex-prompt-icon"><Icon name="bookmark" size={22} /></span><span><strong>마음에 드는 코스를 담아보세요</strong><small>나만의 부산 여행이 시작되는 곳</small></span><Icon name="chevron-right" size={17} /></button>}

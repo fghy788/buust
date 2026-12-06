@@ -1,9 +1,10 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { createBusanTerrain, mapPosition } from './busan-terrain';
+import { createBusanTerrain, FLOOR_STYLES, mapPosition, type FloorStyle } from './busan-terrain';
 import { createMarkerLayer, type MapSprite } from './busan-markers';
 import { createDistrictLayer } from './busan-districts';
-import { districtLeader } from './occupation';
+import { districtLeader, getOccupation } from './occupation';
+import { isFeaturedMapPlace, mapAttractions } from './map-places';
 import { mapPriority, visibleMapSprites, type LocatedPlace } from './map-visibility';
 import type { Place } from './types';
 import { MAX_MAP_ZOOM } from './map-config';
@@ -25,6 +26,8 @@ type LabelPlacement = { label: MapLabel; sprite: MapSprite; offsetX: number; off
 type LabelStyle = { element: HTMLButtonElement; transform: string; visibility: string };
 const overlaps = (a: Box,b: Box) => a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top;
 
+const DEFAULT_FLOOR: FloorStyle = 'edge';
+
 /** Camera motion stays outside React; the marker batch has one draw call. */
 export function createBusanScene(host: HTMLDivElement, compass: HTMLElement | null, onLost: () => void, callbacks: Callbacks): BusanScene {
   const renderer = new THREE.WebGLRenderer({alpha:true,antialias:true,powerPreference:'low-power'});
@@ -33,10 +36,14 @@ export function createBusanScene(host: HTMLDivElement, compass: HTMLElement | nu
   renderer.domElement.setAttribute('aria-hidden','true');host.prepend(renderer.domElement);
   const scene=new THREE.Scene();
   // Each district is tinted with the pastel colour of the nation with the most visitors.
+  // ?floor=solid|wash|edge|glow compares how the colours sit on the ground.
+  const requested=new URLSearchParams(window.location.search).get('floor') as FloorStyle|null;
+  const style:FloorStyle=requested&&FLOOR_STYLES.includes(requested)?requested:DEFAULT_FLOOR;
+  const glows=style==='glow'?mapAttractions.filter(isFeaturedMapPlace).map(place=>{const nation=getOccupation(place).nation;return{x:place.x,y:place.y,color:nation.soft,accent:nation.softAccent};}):[];
   const terrain=createBusanTerrain(district=>{
     const leader=districtLeader(district);
     return leader?{color:leader.nation.soft,accent:leader.nation.softAccent}:undefined;
-  });scene.add(terrain);
+  },{style,glows});scene.add(terrain);
   const districts=createDistrictLayer();scene.add(districts.object);
   scene.add(new THREE.HemisphereLight(0xffffff,0xc4b5e2,.9));
   const sunlight=new THREE.DirectionalLight(0xffffff,1.1);sunlight.position.set(-4,10,5);scene.add(sunlight);

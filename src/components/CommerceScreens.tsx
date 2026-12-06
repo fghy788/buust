@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import { aiRoute, findProduct, formatSol } from '@/lib/data';
+import { aiRoute, discountPercent, findProduct, formatSol } from '@/lib/data';
 import { useBuust } from '@/lib/store';
 import type { CheckoutItem, Product } from '@/lib/types';
 import { Icon } from './Icon';
@@ -160,7 +160,7 @@ export function TicketDetail({ id, onNavigate }: Navigate & { id: string }) {
     <section className={`commerce-pass glass ${used ? 'is-used' : ''}`}>
       <div className="commerce-inline"><img src="/assets/brand/logo-lift.png" className="commerce-pass-logo" alt="Buust" /><span className="commerce-pass-status">{used ? '사용 완료' : '사용 가능'}</span></div>
       <div className="commerce-pass-art"><ProductThumb product={product} /></div>
-      <span className="eyebrow">YOUR BUSAN MOMENT</span><p className="commerce-merchant">{product.merchant}</p><h1>{product.title}</h1><p className="muted">{product.benefit}</p>
+      <span className="eyebrow">YOUR BUSAN MOMENT</span><p className="commerce-merchant">{product.merchant}</p><h1>{product.title}</h1>{discountPercent(product) > 0 && <p className="commerce-pass-off"><b>{discountPercent(product)}%</b> {product.kind === '할인권' ? '매장 할인권' : `할인 이용권 · 정가 ${formatSol(product.originalPrice)} → ${formatSol(product.price)} SOL`}</p>}<p className="muted">{product.benefit}</p>
       <div className="commerce-pass-divider"><i /><span /><i /></div>
       {ticket.booking && <div className="commerce-inline commerce-booking-summary"><span>{ticket.booking.date} · 1박</span><b>{ticket.booking.guests}명</b></div>}
       <div className="commerce-ornament" aria-hidden="true" />

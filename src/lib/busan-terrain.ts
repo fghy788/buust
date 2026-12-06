@@ -172,11 +172,21 @@ function geometry(positions: number[], colors?: number[], normals = true) {
 }
 
 export type DistrictTint = { color: string; accent?: string };
+/** How nation colours sit on the ground: solid sticker (round 2), a light wash,
+ * a wash that deepens toward each border, or soft glows under each landmark. */
+export type FloorStyle = 'solid' | 'wash' | 'edge' | 'glow';
+export const FLOOR_STYLES: readonly FloorStyle[] = ['solid', 'wash', 'edge', 'glow'];
+export type LandmarkGlow = { x: number; y: number; color: string; accent?: string };
+export type TerritoryOptions = { style?: FloorStyle; glows?: LandmarkGlow[] };
 const TEXTURE_SCALE = 2048 / 600;
+const rgba = (hex: string, alpha: number) => {
+  const value = Number.parseInt(hex.slice(1), 16);
+  return `rgba(${value >> 16 & 255},${value >> 8 & 255},${value & 255},${alpha})`;
+};
 
 /** Paints district territories once: pastel fills clipped to the coastline and
  * soft white seams. Returns null when 2D canvas is unavailable. */
-function territoryTexture(tint: (district: string) => DistrictTint | undefined) {
+function territoryTexture(tint: (district: string) => DistrictTint | undefined, { style = 'solid', glows = [] }: TerritoryOptions = {}) {
   const canvas = document.createElement('canvas');
   canvas.width = 2048; canvas.height = Math.round(530 * TEXTURE_SCALE);
   const fills = document.createElement('canvas');
@@ -227,8 +237,65 @@ function territoryTexture(tint: (district: string) => DistrictTint | undefined) 
     fill.fillStyle = paint(fill, colors!); fill.fill();
   }
   for (const { area, colors } of areas) { fill.beginPath(); ringPath(fill, area.ring); fill.fillStyle = paint(fill, colors!); fill.fill(); }
-  ctx.globalAlpha = .8;
-  ctx.drawImage(fills, 0, 0);
+  const strokeLines = (target: CanvasRenderingContext2D) => {
+    for (const line of DISTRICT_LINES) {
+      target.beginPath(); target.moveTo(line[0] * S, line[1] * S);
+      for (let i = 2; i < line.length; i += 2) target.lineTo(line[i] * S, line[i + 1] * S);
+      target.stroke();
+    }
+  };
+  // The bare land is lavender, so plain transparency turns pastels muddy. Lighter
+  // styles mix the colours toward white instead and let the land's light and
+  // wireframe show through.
+  const pale = (amount: number) => {
+    const copy = document.createElement('canvas');
+    copy.width = canvas.width; copy.height = canvas.height;
+    const target = copy.getContext('2d');
+    if (!target) return fills;
+    target.drawImage(fills, 0, 0);
+    target.globalCompositeOperation = 'source-atop';
+    target.fillStyle = `rgba(255,255,255,${amount})`; target.fillRect(0, 0, copy.width, copy.height);
+    return copy;
+  };
+  if (style === 'solid') {
+    ctx.globalAlpha = .8; ctx.drawImage(fills, 0, 0);
+  } else if (style === 'wash') {
+    ctx.globalAlpha = .74; ctx.drawImage(pale(.42), 0, 0);
+  } else if (style === 'edge') {
+    // Pale wash inside, deepening toward every border and the coast: stacked
+    // translucent strokes give the gradient without canvas filters.
+    ctx.globalAlpha = .72; ctx.drawImage(pale(.6), 0, 0); ctx.globalAlpha = 1;
+    const band = document.createElement('canvas');
+    band.width = canvas.width; band.height = canvas.height;
+    const edge = band.getContext('2d');
+    if (edge) {
+      edge.lineJoin = edge.lineCap = 'round';
+      for (const [width, alpha] of [[30, .16], [21, .2], [13, .26], [6, .32]] as const) {
+        edge.lineWidth = width * S; edge.strokeStyle = `rgba(0,0,0,${alpha})`;
+        strokeLines(edge);
+        for (const ring of RINGS) { edge.beginPath(); ringPath(edge, ring.flatMap(point => [point[0], point[1]])); edge.stroke(); }
+      }
+      edge.globalCompositeOperation = 'source-in';
+      edge.drawImage(fills, 0, 0);
+      ctx.drawImage(band, 0, 0);
+    }
+  } else {
+    // Very pale districts, then a pool of the occupying nation's colour under each landmark.
+    ctx.globalAlpha = .72; ctx.drawImage(pale(.72), 0, 0); ctx.globalAlpha = 1;
+    ctx.save();
+    ctx.beginPath();
+    for (const ring of RINGS) ringPath(ctx, ring.flatMap(point => [point[0], point[1]]));
+    ctx.clip();
+    for (const glow of glows) {
+      const x = glow.x * S, y = glow.y * S, radius = 44 * S;
+      const gradient = ctx.createRadialGradient(x, y, 0, x, y, radius);
+      gradient.addColorStop(0, rgba(glow.color, .85));
+      gradient.addColorStop(.5, rgba(glow.accent ?? glow.color, .45));
+      gradient.addColorStop(1, rgba(glow.accent ?? glow.color, 0));
+      ctx.fillStyle = gradient; ctx.fillRect(x - radius, y - radius, radius * 2, radius * 2);
+    }
+    ctx.restore();
+  }
   ctx.globalAlpha = 1;
   // Seams: a soft white glow with a crisp core, painted on the ground itself.
   ctx.lineJoin = ctx.lineCap = 'round';
@@ -236,13 +303,11 @@ function territoryTexture(tint: (district: string) => DistrictTint | undefined) 
   ctx.beginPath();
   for (const ring of RINGS) ringPath(ctx, ring.flatMap(point => [point[0], point[1]]));
   ctx.clip();
+  // Lighter styles get a quieter seam so the borders do not look cut out.
+  const seamStrength = style === 'solid' ? 1 : .7;
   for (const [width, alpha] of [[16, .16], [8, .34], [3.2, .95]] as const) {
-    ctx.lineWidth = width; ctx.strokeStyle = `rgba(255,255,255,${alpha})`;
-    for (const line of DISTRICT_LINES) {
-      ctx.beginPath(); ctx.moveTo(line[0] * S, line[1] * S);
-      for (let i = 2; i < line.length; i += 2) ctx.lineTo(line[i] * S, line[i + 1] * S);
-      ctx.stroke();
-    }
+    ctx.lineWidth = width; ctx.strokeStyle = `rgba(255,255,255,${alpha * seamStrength})`;
+    strokeLines(ctx);
   }
   ctx.restore();
   const texture = new THREE.CanvasTexture(canvas);
@@ -255,7 +320,7 @@ function territoryTexture(tint: (district: string) => DistrictTint | undefined) 
  * shadow maps. Each invocation owns fresh GPU resources. The caller can traverse
  * the returned group and dispose each geometry/material (and texture).
  */
-export function createBusanTerrain(tint?: (district: string) => DistrictTint | undefined): THREE.Group {
+export function createBusanTerrain(tint?: (district: string) => DistrictTint | undefined, options: TerritoryOptions = {}): THREE.Group {
   const group = new THREE.Group();
   group.name = 'busan-illustrative-terrain';
   const triangles = surfaceTriangles();
@@ -295,7 +360,7 @@ export function createBusanTerrain(tint?: (district: string) => DistrictTint | u
   bottom.name = 'busan-island-base';
 
   // Territory overlay shares the land surface; UVs map design x/y onto the texture.
-  const texture = tint ? territoryTexture(tint) : null;
+  const texture = tint ? territoryTexture(tint, options) : null;
   let territory: THREE.Mesh | null = null;
   if (texture) {
     const uvs: number[] = [];
@@ -307,7 +372,8 @@ export function createBusanTerrain(tint?: (district: string) => DistrictTint | u
     territory = new THREE.Mesh(territoryGeometry, new THREE.MeshLambertMaterial({
       map: texture, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1,
       // A little self-light keeps the pastel nation colours clear on shaded faces.
-      emissive: '#ffffff', emissiveMap: texture, emissiveIntensity: .32,
+      // Lighter styles keep less self-light so the land's own shading shows through.
+      emissive: '#ffffff', emissiveMap: texture, emissiveIntensity: (options.style ?? 'solid') === 'solid' ? .32 : .12,
     }));
     territory.name = 'busan-district-territory';
     territory.renderOrder = 1;
