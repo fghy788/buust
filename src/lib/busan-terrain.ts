@@ -182,8 +182,10 @@ export type DistrictTint = { color: string; accent?: string; flag?: string; mine
  * whole territory, your own nation in glowing yellow (round 5), or the app's
  * pastel tone: one flat pastel per nation, a single white line where two
  * nations meet, your own nation rimmed with a pink line (round 6). */
-export type FloorStyle = 'soft' | 'kyro' | 'flag' | 'solid' | 'wash' | 'edge' | 'glow';
-export const FLOOR_STYLES: readonly FloorStyle[] = ['soft', 'kyro', 'flag', 'solid', 'wash', 'edge', 'glow'];
+// Round 7 previews keep the original lavender diorama: 'none' paints no
+// territory, 'mine' paints only your own nation.
+export type FloorStyle = 'soft' | 'kyro' | 'flag' | 'solid' | 'wash' | 'edge' | 'glow' | 'none' | 'mine';
+export const FLOOR_STYLES: readonly FloorStyle[] = ['soft', 'kyro', 'flag', 'solid', 'wash', 'edge', 'glow', 'none', 'mine'];
 export type LandmarkGlow = { x: number; y: number; color: string; accent?: string };
 /** flagOpacity: how strongly the flags cover the land (0-1).
  * mesh: draw the white wireframe over the land (default true).
@@ -268,7 +270,11 @@ function territoryTexture(tint: (district: string) => DistrictTint | undefined, 
     target.fillStyle = `rgba(255,255,255,${amount})`; target.fillRect(0, 0, copy.width, copy.height);
     return copy;
   };
-  if (style === 'soft') {
+  if (style === 'mine') {
+    // Only your own nation's districts carry colour; the rest stays bare land.
+    ctx.globalAlpha = .45; ctx.drawImage(pale(1), 0, 0);
+    ctx.globalAlpha = .85; ctx.drawImage(fills, 0, 0);
+  } else if (style === 'soft') {
     // Round 6: one flat pastel per nation. A thin white base first so the
     // lavender land does not grey the pastels; the land's relief still shades them.
     ctx.globalAlpha = .4; ctx.drawImage(pale(1), 0, 0);
@@ -354,9 +360,10 @@ function territoryTexture(tint: (district: string) => DistrictTint | undefined, 
     }
     ctx.restore();
   };
-  seams();
+  // Bare-land previews keep the original look: no district lines across it.
+  if (style !== 'mine') seams();
   // The pastel floor's only strong line: white, where two nations meet.
-  if (style === 'soft') paintOutlines(ctx, canvas, areas, runs, ringPath, 'white');
+  if (style === 'soft' || style === 'mine') paintOutlines(ctx, canvas, areas, runs, ringPath, 'white');
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.anisotropy = 4;
@@ -580,7 +587,7 @@ export function createBusanTerrain(tint?: (district: string) => DistrictTint | u
       map: texture, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1,
       // A little self-light keeps the pastel nation colours clear on shaded faces.
       // Lighter styles keep less self-light so the land's own shading shows through.
-      emissive: '#ffffff', emissiveMap: texture, emissiveIntensity: (options.style ?? 'solid') === 'solid' ? .32 : options.style === 'kyro' || options.style === 'soft' ? .3 : options.style === 'flag' ? .22 : .12,
+      emissive: '#ffffff', emissiveMap: texture, emissiveIntensity: (options.style ?? 'solid') === 'solid' ? .32 : options.style === 'kyro' || options.style === 'soft' || options.style === 'mine' ? .3 : options.style === 'flag' ? .22 : .12,
     }));
     territory.name = 'busan-district-territory';
     territory.renderOrder = 1;
@@ -588,7 +595,7 @@ export function createBusanTerrain(tint?: (district: string) => DistrictTint | u
 
   // The white wireframe is the map's signature look; on the pastel floor it
   // stays as a faint facet texture under the one white border line.
-  const wireOpacity = !texture ? .48 : options.style === 'kyro' ? .06 : options.style === 'soft' ? .16 : .2;
+  const wireOpacity = !texture ? .48 : options.style === 'mine' ? .4 : options.style === 'kyro' ? .06 : options.style === 'soft' ? .16 : .2;
   const wire = new THREE.LineSegments(new THREE.WireframeGeometry(topGeometry), new THREE.LineBasicMaterial({ color: '#ffffff', transparent: true, opacity: wireOpacity, depthWrite: false }));
   wire.name = 'busan-white-wireframe';
   wire.position.y = .005;

@@ -36,6 +36,8 @@ const overlaps = (a: Box,b: Box) => a.left<b.right&&a.right>b.left&&a.top<b.bott
 // occupier's flag as a round badge beside every district name.
 // ?floor=kyro keeps round 5, ?floor=flag round 4; ?mesh=0 hides the wireframe.
 const DEFAULT_FLOOR: FloorStyle = 'soft';
+/** ?floor=mine: your own territory in the app's soft pink. */
+const MINE_PINK='#f6b5d7';
 const DEFAULT_FLAG_OPACITY = .8;
 /** Landmark name tags sit on the art itself, this far up from its bottom (share
  * of the art's height): on 광안대교 that is the band between sea and sand. */
@@ -62,9 +64,12 @@ export function createBusanScene(host: HTMLDivElement, compass: HTMLElement | nu
   let mine=options.mine;
   // Floors that outline whole territories and mark your own nation.
   const territories=style==='soft'||style==='kyro';
-  const buildTerrain=()=>createBusanTerrain(district=>{
+  // Floors repainted when your nation changes.
+  const marksMine=territories||style==='mine';
+  const buildTerrain=()=>createBusanTerrain(style==='none'?undefined:district=>{
     const leader=districtLeader(district);
     if(!leader)return undefined;
+    if(style==='mine')return leader.nation.code===mine?{color:MINE_PINK,mine:true}:undefined;
     if(style==='soft')return{color:leader.nation.pastel,mine:leader.nation.code===mine};
     if(style==='kyro')return{color:teamColor(leader.nation,mine),mine:leader.nation.code===mine};
     return{color:leader.nation.soft,accent:leader.nation.softAccent,flag:flagImage(leader.nation)};
@@ -466,7 +471,7 @@ export function createBusanScene(host: HTMLDivElement, compass: HTMLElement | nu
       // Only the territory floors paint your own nation differently.
       if(code===mine||disposed)return;
       mine=code;
-      if(!territories)return;
+      if(!marksMine)return;
       scene.remove(terrain);disposeTerrain(terrain);
       terrain=buildTerrain();scene.add(terrain);requestRender();
     },
