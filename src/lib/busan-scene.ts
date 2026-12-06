@@ -3,9 +3,10 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { createBusanTerrain, FLOOR_STYLES, mapPosition, type FloorStyle } from './busan-terrain';
 import { createMarkerLayer, type MapSprite } from './busan-markers';
 import { createDistrictLayer } from './busan-districts';
+import { createPlaceWeb } from './busan-web';
 import { districtLeader, getOccupation } from './occupation';
 import { isFeaturedMapPlace, mapAttractions } from './map-places';
-import { flagImage, teamColor } from './map-nations';
+import { flagImage, nationByCode, teamColor } from './map-nations';
 import { mapPriority, visibleMapSprites, type LocatedPlace } from './map-visibility';
 import type { Place } from './types';
 import { MAX_MAP_ZOOM } from './map-config';
@@ -34,7 +35,7 @@ type LabelStyle = { element: HTMLButtonElement; transform: string; visibility: s
 const overlaps = (a: Box,b: Box) => a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top;
 
 // Round 7: the original lavender diorama with only your own nation's land
-// painted, in soft pink. The map's 내 땅 / 전체 switch turns on round 6's
+// painted, in soft pink. The map's 우리 점령지 / 전체 switch turns on round 6's
 // pastel floor (every nation, ?floor=soft). ?floor=kyro keeps round 5,
 // ?floor=flag round 4, ?floor=none no territory; ?mesh=0 hides the wireframe.
 const DEFAULT_FLOOR: FloorStyle = 'mine';
@@ -67,8 +68,19 @@ export function createBusanScene(host: HTMLDivElement, compass: HTMLElement | nu
   // Floors that outline every nation's territory and flag each district name.
   const territories=()=>style==='soft'||style==='kyro';
   // Floors repainted when your nation changes.
-  const marksMine=()=>territories()||style==='mine';
-  const buildTerrain=()=>createBusanTerrain(style==='none'?undefined:district=>{
+  const marksMine=()=>territories()||style==='mine'||isWeb();
+  // Round 10 preview: ?floor=web joins places into a web; triangles your nation holds are your land.
+  const isWeb=()=>style==='web'||style==='web-all';
+  const buildTerrain=()=>{
+    if(!isWeb())return buildDistrictFloor();
+    const group=createBusanTerrain(undefined,{style:'none',mesh:false,onUpdate:()=>requestRender()});
+    group.add(createPlaceWeb(mapAttractions.map(place=>({x:place.x,y:place.y,owner:getOccupation(place).nation.code})),{
+      mine:mine??'',mode:style==='web'?'mine':'all',mineColor:MINE_PINK,mineLine:'#e26aba',
+      colorFor:code=>nationByCode(code)?.pastel??'#ffffff',
+    }));
+    return group;
+  };
+  const buildDistrictFloor=()=>createBusanTerrain(style==='none'?undefined:district=>{
     const leader=districtLeader(district);
     if(!leader)return undefined;
     if(style==='mine')return leader.nation.code===mine?{color:MINE_PINK,mine:true}:undefined;
@@ -481,7 +493,8 @@ export function createBusanScene(host: HTMLDivElement, compass: HTMLElement | nu
       scene.remove(terrain);disposeTerrain(terrain);
       terrain=buildTerrain();scene.add(terrain);requestRender();
     },
-    setFloor(next) {
+    setFloor(requestedFloor) {
+      const next:FloorStyle=isWeb()?(requestedFloor==='soft'?'web-all':'web'):requestedFloor;
       if(next===style||disposed)return;
       const flags=territories();
       style=next;

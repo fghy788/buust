@@ -32,8 +32,8 @@ export default function OrbitBusanMap({ selected, onSelect, filter = '추천', q
   const mine = nationForProfile(profile.nation);
   const myStanding = nationSummary(mine);
   const perks = useMemo(() => nationPerks(mine), [mine]);
-  // 내 땅: only your nation's land is painted (default). 전체: every nation's.
-  const [floor, setFloor] = useState<'mine' | 'all'>(() => new URLSearchParams(window.location.search).get('floor') === 'soft' ? 'all' : 'mine');
+  // 우리 점령지: only your nation's land is painted (default). 전체: every nation's.
+  const [floor, setFloor] = useState<'mine' | 'all'>(() => new URLSearchParams(window.location.search).get('floor')?.match(/^(soft|web-all)$/) ? 'all' : 'mine');
   const chooseFloor = (next: 'mine' | 'all') => { setFloor(next); scene.current?.setFloor(next === 'all' ? 'soft' : 'mine'); };
   const closeList = useCallback(() => setList(null), []);
   const shown = useMemo(() => selectMapPlaces(query, filter), [filter, query]);
@@ -113,7 +113,7 @@ export default function OrbitBusanMap({ selected, onSelect, filter = '추천', q
     </div>
     <div className="orbit-view-label"><span />BUSAN EXPLORE</div>
     {!small && <div className="orbit-floor-toggle glass" role="group" aria-label="지도에 칠할 땅">
-      <button aria-pressed={floor === 'mine'} onClick={() => chooseFloor('mine')}><i aria-hidden="true" />내 땅</button>
+      <button aria-pressed={floor === 'mine'} onClick={() => chooseFloor('mine')}><i aria-hidden="true" />우리 점령지</button>
       <button aria-pressed={floor === 'all'} onClick={() => chooseFloor('all')}>전체</button>
     </div>}
     <button className="orbit-place-list glass" aria-label={`관광지 ${shown.length}곳 목록 보기`} onClick={() => { setHelp(false); setStandings(false); setList(shown); }}><Icon name="pin" size={12} />{shown.length}곳 <span>목록</span></button>

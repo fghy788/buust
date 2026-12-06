@@ -184,8 +184,8 @@ export type DistrictTint = { color: string; accent?: string; flag?: string; mine
  * nations meet, your own nation rimmed with a pink line (round 6). */
 // Round 7 previews keep the original lavender diorama: 'none' paints no
 // territory, 'mine' paints only your own nation.
-export type FloorStyle = 'soft' | 'kyro' | 'flag' | 'solid' | 'wash' | 'edge' | 'glow' | 'none' | 'mine';
-export const FLOOR_STYLES: readonly FloorStyle[] = ['soft', 'kyro', 'flag', 'solid', 'wash', 'edge', 'glow', 'none', 'mine'];
+export type FloorStyle = 'soft' | 'kyro' | 'flag' | 'solid' | 'wash' | 'edge' | 'glow' | 'none' | 'mine' | 'web' | 'web-all';
+export const FLOOR_STYLES: readonly FloorStyle[] = ['soft', 'kyro', 'flag', 'solid', 'wash', 'edge', 'glow', 'none', 'mine', 'web', 'web-all'];
 export type LandmarkGlow = { x: number; y: number; color: string; accent?: string };
 /** flagOpacity: how strongly the flags cover the land (0-1).
  * mesh: draw the white wireframe over the land (default true).
