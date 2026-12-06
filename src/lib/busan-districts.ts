@@ -21,7 +21,12 @@ const NAME_PX = 11;
 /** The overview shows only landmarks and territory colours; names join when zooming in. */
 const NAME_MIN_ZOOM = 1.6;
 const ATLAS_WIDTH = 256, ATLAS_ROW = 48;
-const FLAG_W = 30, FLAG_H = 22, FLAG_GAP = 6;
+/** Round flag badge (round 6): a white-ringed coin, like a pin planted in the
+ * district, instead of a rectangle pasted on the ground. */
+const BADGE = 28, BADGE_RING = 3, FLAG_GAP = 6;
+/** Where each flag's circle crop is centred (share of width, height): the US
+ * canton must stay in view; the rest are centred. */
+const FLAG_FOCUS: Record<string, [number, number]> = { us: [.36, .42] };
 /** flagFor: the occupying nation's flag image per district. With flags, the
  * main district names show from the overview, so every territory says whose it
  * is (round 5). onUpdate: called when the flag images arrive. */
@@ -61,26 +66,33 @@ export function createDistrictLayer({ flagFor, onUpdate }: DistrictOptions = {})
       const text = ctx.measureText(label.name).width;
       const flag = flags[index] ? flagImages.get(flags[index]!) : undefined;
       // Flag first, then the name, centred together in the row.
-      const content = text + (flag ? FLAG_W + FLAG_GAP : 0);
+      const content = text + (flag ? BADGE + FLAG_GAP : 0);
       textWidths[index] = Math.min(ATLAS_WIDTH - 8, content + 12);
       const left = ATLAS_WIDTH / 2 - content / 2;
       if (flag) {
+        const cx = left + BADGE / 2, inner = BADGE / 2 - BADGE_RING;
         ctx.save();
-        ctx.beginPath(); ctx.roundRect(left - 2, y - FLAG_H / 2 - 2, FLAG_W + 4, FLAG_H + 4, 5);
+        ctx.shadowColor = 'rgba(87,65,100,.28)'; ctx.shadowBlur = 4; ctx.shadowOffsetY = 1;
+        ctx.beginPath(); ctx.arc(cx, y, BADGE / 2, 0, Math.PI * 2);
         ctx.fillStyle = '#ffffff'; ctx.fill();
-        ctx.beginPath(); ctx.roundRect(left, y - FLAG_H / 2, FLAG_W, FLAG_H, 3); ctx.clip();
-        // Cover-fit: flags are 4:3, the slot is a little wider.
+        ctx.restore();
+        ctx.save();
+        ctx.beginPath(); ctx.arc(cx, y, inner, 0, Math.PI * 2); ctx.clip();
+        // Cover-fit the 4:3 flag into the circle around its focus point.
         const naturalW = flag.naturalWidth || 640, naturalH = flag.naturalHeight || 480;
-        const scale = Math.max(FLAG_W / naturalW, FLAG_H / naturalH);
+        const scale = Math.max(inner * 2 / naturalW, inner * 2 / naturalH);
         const w = naturalW * scale, h = naturalH * scale;
-        ctx.drawImage(flag, left + (FLAG_W - w) / 2, y - h / 2, w, h);
+        const code = flags[index]!.split('/').pop()!.replace('.svg', '');
+        const [fx, fy] = FLAG_FOCUS[code] ?? [.5, .5];
+        const dx = Math.min(0, Math.max(inner * 2 - w, inner - fx * w)), dy = Math.min(0, Math.max(inner * 2 - h, inner - fy * h));
+        ctx.drawImage(flag, cx - inner + dx, y - inner + dy, w, h);
         ctx.restore();
       }
-      const x = left + (flag ? FLAG_W + FLAG_GAP : 0) + text / 2;
+      const x = left + (flag ? BADGE + FLAG_GAP : 0) + text / 2;
       ctx.lineWidth = 7;
       ctx.strokeStyle = 'rgba(255,255,255,.92)';
       ctx.strokeText(label.name, x, y);
-      ctx.fillStyle = flagFor ? '#3a2d48' : '#6f5a92';
+      ctx.fillStyle = flagFor ? '#574164' : '#6f5a92';
       ctx.fillText(label.name, x, y);
     });
     texture.needsUpdate = true;

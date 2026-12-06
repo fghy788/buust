@@ -18,7 +18,7 @@ export type BusanScene = {
   setPlaces: (places: Place[], options?: { searching?: boolean; selectedId?: string }) => void;
   setLabelElements: (elements: Map<string, HTMLButtonElement>) => void;
   activate: (id: string) => void;
-  /** The traveller's nation code: its territory glows yellow on the KYRO floor. */
+  /** The traveller's nation code: its territory gets a pink rim (yellow on ?floor=kyro). */
   setMine: (code: string) => void;
   zoom: (direction: 1 | -1) => void;
   rotate: (direction: 1 | -1) => void;
@@ -31,10 +31,11 @@ type LabelPlacement = { label: MapLabel; sprite: MapSprite; offsetX: number; off
 type LabelStyle = { element: HTMLButtonElement; transform: string; visibility: string };
 const overlaps = (a: Box,b: Box) => a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top;
 
-// Round 5: KYRO's look. One saturated team colour per nation, a bold outline
-// around each nation's territory, your own nation in glowing yellow, and the
-// occupier's flag beside every district name. ?floor=flag keeps round 4.
-const DEFAULT_FLOOR: FloorStyle = 'kyro';
+// Round 6: the app's pastel tone. One flat pastel per nation, a single white
+// line where two nations meet, your own nation rimmed with a pink line, and the
+// occupier's flag as a round badge beside every district name.
+// ?floor=kyro keeps round 5, ?floor=flag round 4; ?mesh=0 hides the wireframe.
+const DEFAULT_FLOOR: FloorStyle = 'soft';
 const DEFAULT_FLAG_OPACITY = .8;
 /** Landmark name tags sit on the art itself, this far up from its bottom (share
  * of the art's height): on 광안대교 that is the band between sea and sand. */
@@ -57,19 +58,23 @@ export function createBusanScene(host: HTMLDivElement, compass: HTMLElement | nu
   // ?flag=0.2..1 sets how strongly the flags cover the land (default .8).
   const flagParam=Number(new URLSearchParams(window.location.search).get('flag'));
   const flagOpacity=flagParam>0&&flagParam<=1?flagParam:DEFAULT_FLAG_OPACITY;
+  const mesh=new URLSearchParams(window.location.search).get('mesh')!=='0';
   let mine=options.mine;
+  // Floors that outline whole territories and mark your own nation.
+  const territories=style==='soft'||style==='kyro';
   const buildTerrain=()=>createBusanTerrain(district=>{
     const leader=districtLeader(district);
     if(!leader)return undefined;
+    if(style==='soft')return{color:leader.nation.pastel,mine:leader.nation.code===mine};
     if(style==='kyro')return{color:teamColor(leader.nation,mine),mine:leader.nation.code===mine};
     return{color:leader.nation.soft,accent:leader.nation.softAccent,flag:flagImage(leader.nation)};
-  },{style,glows,flagOpacity,onUpdate:()=>requestRender()});
+  },{style,glows,flagOpacity,mesh,onUpdate:()=>requestRender()});
   let terrain=buildTerrain();scene.add(terrain);
   const disposeTerrain=(group:THREE.Group)=>group.traverse(object=>{
     if('geometry'in object)(object.geometry as THREE.BufferGeometry).dispose();
     if('material'in object){const material=object.material as THREE.Material|THREE.Material[];(Array.isArray(material)?material:[material]).forEach(item=>{(item as THREE.MeshLambertMaterial).map?.dispose();item.dispose();});}
   });
-  const districts=createDistrictLayer(style==='kyro'?{
+  const districts=createDistrictLayer(territories?{
     flagFor:district=>{const leader=districtLeader(district);return leader?flagImage(leader.nation):undefined;},
     onUpdate:()=>{layoutDirty=true;requestRender();},
   }:{});scene.add(districts.object);
@@ -458,10 +463,10 @@ export function createBusanScene(host: HTMLDivElement, compass: HTMLElement | nu
     },
     activate,zoom,
     setMine(code) {
-      // Only the KYRO floor paints your own nation differently.
+      // Only the territory floors paint your own nation differently.
       if(code===mine||disposed)return;
       mine=code;
-      if(style!=='kyro')return;
+      if(!territories)return;
       scene.remove(terrain);disposeTerrain(terrain);
       terrain=buildTerrain();scene.add(terrain);requestRender();
     },

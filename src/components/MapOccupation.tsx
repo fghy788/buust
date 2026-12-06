@@ -38,7 +38,7 @@ export function OccupationWhy({ name, occupation, mine }: { name: string; occupa
       const share = sharePercent(item.visitors, total);
       return <li key={item.nation.code} className={item.nation.code === mine.code ? 'is-mine' : undefined}>
         <span className="rank">{index + 1}</span><FlagIcon nation={item.nation} size={14} /><span className="name">{item.nation.label}</span>
-        <span className="bar" aria-hidden="true"><i style={{ width: `${Math.max(4, share / leadShare * 100)}%`, background: nationFill(item.nation, mine.code) }} /></span>
+        <span className="bar" aria-hidden="true"><i style={{ width: `${Math.max(4, share / leadShare * 100)}%`, background: nationFill(item.nation) }} /></span>
         <span className="pct">{share}%</span>
       </li>;
     })}</ol>

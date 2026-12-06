@@ -96,7 +96,7 @@ function MapPlacePreview({ place, added, full, ready, notice, mine, checkedIn, o
       <span className="map-occupation-text">
         <span className="map-occupation-head"><strong><FlagIcon nation={nation} size={16} />{josa(nation.label, '이', '가')} 1위 · 방문 {sharePercent(occupation.lead, occupation.total)}%</strong>
           <span>누적 {formatVisitors(occupation.total)}명</span></span>
-        <span className="map-occupation-share" aria-hidden="true">{occupation.visitors.map(item => <i key={item.nation.code} style={{ flexGrow: item.visitors, background: nationFill(item.nation, mine.code) }} />)}</span>
+        <span className="map-occupation-share" aria-hidden="true">{occupation.visitors.map(item => <i key={item.nation.code} style={{ flexGrow: item.visitors, background: nationFill(item.nation) }} />)}</span>
         <span className="map-occupation-ranks">{occupation.visitors.slice(1, 3).map((item, index) => <span key={item.nation.code}>{index + 2}위 <FlagIcon nation={item.nation} size={12} /> {item.nation.label} {sharePercent(item.visitors, occupation.total)}%</span>)}</span>
         <small>{nation.label} 여행자는 {occupation.discount}% 추가 할인 NFT · 남은 {occupation.remaining}장</small>
       </span>
