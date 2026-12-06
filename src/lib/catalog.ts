@@ -4,6 +4,7 @@ import themeSnapshot from '../../data/catalog/themes.json';
 import metadataSnapshot from '../../data/catalog/metadata.json';
 import type { Itinerary, Place } from './types';
 import { geoToMap } from './busan-geo';
+import { catalogLandmarkArt } from './landmark-art';
 
 export type SourceReference = { name: string; url: string; type?: string; claim?: string; publishedAt?: string; accessStatus?: string };
 export type CatalogRecord = {
@@ -45,7 +46,7 @@ function schematicPosition(record: CatalogRecord) {
 }
 export const catalogPlaces: Place[] = attractions.filter(record => record.listingKind !== 'article').map(record => ({
   id: record.id, name: record.name, district: record.district, category: record.category,
-  description: record.description, image: record.photo || '/assets/placeholders/attraction.svg',
+  description: record.description, image: catalogLandmarkArt(record.id) || record.photo || '/assets/placeholders/attraction.svg',
   photo: record.photo || '/assets/placeholders/attraction.svg', ...schematicPosition(record),
   nation: '', tags: record.tags, address: record.address, latitude: record.latitude,
   longitude: record.longitude, catalogId: record.id, dataKind: 'public',

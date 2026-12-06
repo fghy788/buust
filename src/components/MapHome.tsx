@@ -3,8 +3,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { makeAiRoute } from '@/lib/data';
 import { addMapPlaceToItinerary } from '@/lib/map-itinerary';
-import { getMapNation } from '@/lib/map-nations';
-import { getOccupation } from '@/lib/occupation';
+import { nationFill } from '@/lib/map-nations';
+import { formatVisitors, getOccupation } from '@/lib/occupation';
 import { findShopLandmark } from '@/lib/shop-landmarks';
 import { useBuust } from '@/lib/store';
 import type { Place } from '@/lib/types';
@@ -72,21 +72,24 @@ function MapPlacePreview({ place, added, full, ready, notice, onClose, onAdd, on
   onClose: () => void; onAdd: () => void; onDetails: () => void; onItinerary: () => void; onShop: (shopId: string) => void;
 }) {
   const preview = useRef<HTMLElement>(null);
-  const nation = getMapNation(place);
   const occupation = getOccupation(place);
+  const { nation, challenger } = occupation;
   const shop = findShopLandmark(place.id);
   useEffect(() => { preview.current?.focus({ preventScroll: true }); }, [place.id]);
   return <article ref={preview} className="map-place-preview glass" data-place-id={place.id} tabIndex={-1} aria-label={`${place.name} 미리보기`} onKeyDown={event => { if (event.key === 'Escape') { event.stopPropagation(); onClose(); } }}>
     <button className="map-preview-close icon-button" aria-label="장소 미리보기 닫기" onClick={onClose}><Icon name="close" size={16} /></button>
     <div className="map-preview-intro">
-      <div className="map-preview-art"><img src={place.image} alt="" width={58} height={58} /><span className="map-preview-flag" role="img" aria-label={`${nation.label} 국기 · 데모`} data-country-flag={nation.flag}>{nation.flag}</span></div>
+      <div className="map-preview-art"><img src={place.image} alt="" width={58} height={58} /></div>
       <div><span>{place.district} · {place.category}</span><h2>{place.name}</h2><p>{place.description}</p></div>
     </div>
     <button className="map-preview-occupation" disabled={!shop} onClick={() => shop && onShop(shop.id)}
-      aria-label={`${occupation.nation.label} 점령 중, 한정 할인 NFT ${occupation.discount}% 발행 중, 남은 ${occupation.remaining}장. 샵에서 보기`}>
-      <span className="map-occupation-flag" aria-hidden="true">{occupation.nation.flag}</span>
-      <span className="map-occupation-text"><strong>{occupation.nation.label} 점령 중</strong><small>한정 할인 NFT {occupation.discount}% 발행 중 · 남은 {occupation.remaining}장</small></span>
-      <span className="map-occupation-gauge" aria-hidden="true"><i style={{ width: `${Math.round(occupation.minted / occupation.supply * 100)}%` }} /></span>
+      aria-label={`누적 방문 ${occupation.total.toLocaleString('ko-KR')}명. 1위 ${nation.label}, 2위 ${challenger.nation.label}, ${occupation.gap}명 차이. ${nation.label} 여행자에게 ${occupation.discount}% 할인 NFT, 남은 ${occupation.remaining}장.${shop ? ' 샵에서 보기' : ''}`}>
+      <span className="map-occupation-text">
+        <span className="map-occupation-head"><strong>누적 방문 {formatVisitors(occupation.total)}명</strong>
+          <span>{nation.flag} {nation.label} 1위 · {challenger.nation.flag} {occupation.gap.toLocaleString('ko-KR')}명 차</span></span>
+        <span className="map-occupation-share" aria-hidden="true">{occupation.visitors.map(item => <i key={item.nation.code} style={{ flexGrow: item.visitors, background: nationFill(item.nation) }} />)}</span>
+        <small>{nation.flag} {nation.label} 여행자에게 {occupation.discount}% 할인 NFT · 남은 {occupation.remaining}장</small>
+      </span>
       {shop && <Icon name="chevron-right" size={13} />}
     </button>
     <div className="map-preview-actions">

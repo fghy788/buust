@@ -1,11 +1,11 @@
 import * as THREE from 'three';
-import { DISTRICT_LABELS, DISTRICT_LINES } from './busan-geo';
+import { DISTRICT_LABELS } from './busan-geo';
 import { terrainHeight } from './busan-terrain';
 
 export type DistrictView = { worldPerPixel: number; zoom: number; azimuth: number; polar: number };
 export type DistrictLayer = {
   object: THREE.Group;
-  /** Keeps lines and names at a constant screen size and facing the camera. */
+  /** Keeps names at a constant screen size and facing the camera. */
   update: (view: DistrictView) => void;
   /** Redraw the name atlas once web fonts are ready. */
   redraw: () => void;
@@ -17,58 +17,19 @@ export type DistrictLayer = {
 };
 
 const toWorld = (x: number, y: number, lift: number) => new THREE.Vector3((x - 300) / 60, terrainHeight(x, y) + lift, (y - 285) / 60);
-const HALO_PX = 4.2, CORE_PX = 1.7, NAME_PX = 12;
-const HALO = new THREE.Color('#ffffff'), CORE = new THREE.Color('#8a68c9');
+const NAME_PX = 11;
+/** The overview shows only landmarks and territory colours; names join when zooming in. */
+const NAME_MIN_ZOOM = 1.6;
+const minZoomOf = (label: { minZoom: number }) => Math.max(label.minZoom, NAME_MIN_ZOOM);
 const ATLAS_WIDTH = 256, ATLAS_ROW = 48;
 
 /**
- * District borders as two draped ribbons (white halo + violet core) in one mesh,
- * and district names as ground-aligned quads sharing one small atlas.
- * Two draw calls in total. Widths are rewritten only when the zoom changes.
+ * District names as ground-aligned quads sharing one small atlas (one draw call).
+ * Borders and territory colours are painted into the terrain texture instead.
  */
 export function createDistrictLayer(): DistrictLayer {
   const object = new THREE.Group();
   object.name = 'busan-districts';
-
-  // Densify so each straight piece follows the triangulated surface closely.
-  const segments: [THREE.Vector3, THREE.Vector3][] = [];
-  for (const line of DISTRICT_LINES) {
-    for (let i = 0; i + 3 < line.length; i += 2) {
-      const ax = line[i], ay = line[i + 1], bx = line[i + 2], by = line[i + 3];
-      const steps = Math.max(1, Math.ceil(Math.hypot(bx - ax, by - ay) / 3));
-      for (let s = 0; s < steps; s++) {
-        const t0 = s / steps, t1 = (s + 1) / steps;
-        segments.push([
-          toWorld(ax + (bx - ax) * t0, ay + (by - ay) * t0, .016),
-          toWorld(ax + (bx - ax) * t1, ay + (by - ay) * t1, .016),
-        ]);
-      }
-    }
-  }
-  // Per segment and layer: 4 vertices; halo layer first so the core paints on top.
-  const vertexCount = segments.length * 8;
-  const linePositions = new Float32Array(vertexCount * 3);
-  const lineColors = new Float32Array(vertexCount * 3);
-  const lineIndex: number[] = [];
-  for (let layer = 0; layer < 2; layer++) {
-    const color = layer === 0 ? HALO : CORE;
-    for (let s = 0; s < segments.length; s++) {
-      const base = (layer * segments.length + s) * 4;
-      for (let v = 0; v < 4; v++) lineColors.set([color.r, color.g, color.b], (base + v) * 3);
-      lineIndex.push(base, base + 1, base + 2, base, base + 2, base + 3);
-    }
-  }
-  const lineGeometry = new THREE.BufferGeometry();
-  lineGeometry.setAttribute('position', new THREE.BufferAttribute(linePositions, 3).setUsage(THREE.DynamicDrawUsage));
-  lineGeometry.setAttribute('color', new THREE.BufferAttribute(lineColors, 3));
-  lineGeometry.setIndex(lineIndex);
-  const lines = new THREE.Mesh(lineGeometry, new THREE.MeshBasicMaterial({
-    vertexColors: true, transparent: true, opacity: .92, depthWrite: false, side: THREE.DoubleSide,
-    polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
-  }));
-  lines.name = 'busan-district-borders';
-  lines.renderOrder = 4;
-  lines.frustumCulled = false;
 
   // Name atlas: one row per district.
   const canvas = document.createElement('canvas');
@@ -127,33 +88,13 @@ export function createDistrictLayer(): DistrictLayer {
   names.renderOrder = 5;
   names.frustumCulled = false;
 
-  object.add(lines, names);
-  object.userData = { drawCalls: 2, districts: DISTRICT_LABELS.length };
+  object.add(names);
+  object.userData = { drawCalls: 1, districts: DISTRICT_LABELS.length };
 
-  let lastWidth = -1, lastNames = '';
+  let lastNames = '';
   let hidden = new Set<number>();
-  const right = new THREE.Vector3(), up = new THREE.Vector3(), side = new THREE.Vector3(), corner = new THREE.Vector3();
+  const right = new THREE.Vector3(), up = new THREE.Vector3();
   function update(view: DistrictView) {
-    // Ribbon width only depends on zoom; skip work when it barely changed.
-    if (Math.abs(view.worldPerPixel - lastWidth) > lastWidth * .01) {
-      lastWidth = view.worldPerPixel;
-      for (let layer = 0; layer < 2; layer++) {
-        const half = (layer === 0 ? HALO_PX : CORE_PX) * view.worldPerPixel / 2;
-        for (let s = 0; s < segments.length; s++) {
-          const [a, b] = segments[s];
-          side.set(-(b.z - a.z), 0, b.x - a.x).normalize().multiplyScalar(half);
-          // Extend each piece by half a width so neighbouring pieces overlap at joints.
-          const along = corner.subVectors(b, a).setY(0).normalize().multiplyScalar(half);
-          const o = (layer * segments.length + s) * 12;
-          linePositions[o] = a.x - along.x + side.x; linePositions[o + 1] = a.y; linePositions[o + 2] = a.z - along.z + side.z;
-          linePositions[o + 3] = a.x - along.x - side.x; linePositions[o + 4] = a.y; linePositions[o + 5] = a.z - along.z - side.z;
-          linePositions[o + 6] = b.x + along.x - side.x; linePositions[o + 7] = b.y; linePositions[o + 8] = b.z + along.z - side.z;
-          linePositions[o + 9] = b.x + along.x + side.x; linePositions[o + 10] = b.y; linePositions[o + 11] = b.z + along.z + side.z;
-        }
-      }
-      lineGeometry.getAttribute('position').needsUpdate = true;
-      lineGeometry.computeBoundingSphere();
-    }
     const key = `${view.worldPerPixel.toFixed(5)}:${view.zoom.toFixed(2)}:${view.azimuth.toFixed(3)}:${view.polar.toFixed(3)}`;
     if (key === lastNames) return;
     lastNames = key;
@@ -162,7 +103,7 @@ export function createDistrictLayer(): DistrictLayer {
     up.set(right.z, 0, -right.x);
     const stretch = 1 / Math.max(Math.cos(view.polar), .55);
     DISTRICT_LABELS.forEach((label, index) => {
-      const shown = view.zoom >= label.minZoom && !hidden.has(index);
+      const shown = view.zoom >= minZoomOf(label) && !hidden.has(index);
       // The atlas font is 30px inside a 48px row; scale so the glyphs render at NAME_PX.
       const height = shown ? NAME_PX * ATLAS_ROW / 30 * view.worldPerPixel : 0;
       const width = height * textWidths[index] / ATLAS_ROW;
@@ -184,7 +125,7 @@ export function createDistrictLayer(): DistrictLayer {
     update,
     redraw() { redraw(); writeUvs(); lastNames = ''; },
     names: () => DISTRICT_LABELS.map((label, index) => ({
-      anchor: anchors[index], minZoom: label.minZoom,
+      anchor: anchors[index], minZoom: minZoomOf(label),
       width: textWidths[index] * NAME_PX / 30, height: NAME_PX + 4,
     })),
     setHidden(next) {
@@ -192,7 +133,6 @@ export function createDistrictLayer(): DistrictLayer {
       hidden = next; lastNames = '';
     },
     dispose() {
-      lineGeometry.dispose(); (lines.material as THREE.Material).dispose();
       nameGeometry.dispose(); (names.material as THREE.Material).dispose(); texture.dispose();
     },
   };

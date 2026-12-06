@@ -1,19 +1,29 @@
 import type { Place } from './types';
 
-export type MapNation = { code: string; flag: string; label: string; demo: true };
+/** color: flag colour for maps and bars; accent: second flag colour (split
+ * fill); soft: the pastel tint used on the 3D map's territory layer. */
+export type MapNation = { code: string; flag: string; label: string; demo: true; color: string; accent?: string; soft: string; softAccent?: string };
 type NationPlace = Pick<Place, 'id' | 'nation'>;
 
 // Presentation fixtures only: these are not nationality or visitor statistics.
 const demoNations: MapNation[] = [
-  { code: 'JP', flag: '🇯🇵', label: '일본', demo: true },
-  { code: 'US', flag: '🇺🇸', label: '미국', demo: true },
-  { code: 'TW', flag: '🇹🇼', label: '대만', demo: true },
-  { code: 'KR', flag: '🇰🇷', label: '대한민국', demo: true },
-  { code: 'AU', flag: '🇦🇺', label: '호주', demo: true },
-  { code: 'SG', flag: '🇸🇬', label: '싱가포르', demo: true },
+  { code: 'JP', flag: '🇯🇵', label: '일본', demo: true, color: '#e0444f', soft: '#f6a9b6' },
+  { code: 'US', flag: '🇺🇸', label: '미국', demo: true, color: '#2f4fb5', soft: '#9fb3f2' },
+  { code: 'TW', flag: '🇹🇼', label: '대만', demo: true, color: '#b23a8e', soft: '#e3a6d6' },
+  // 태극: red and blue halves.
+  { code: 'KR', flag: '🇰🇷', label: '대한민국', demo: true, color: '#cd2e3a', accent: '#0047a0', soft: '#f3b1bd', softAccent: '#a5bdf0' },
+  { code: 'AU', flag: '🇦🇺', label: '호주', demo: true, color: '#0f8a55', accent: '#f2bf2a', soft: '#9fe0c2', softAccent: '#f6dc8f' },
+  { code: 'SG', flag: '🇸🇬', label: '싱가포르', demo: true, color: '#e8742c', soft: '#f7c39d' },
 ];
+const fallbackColors = { color: '#8c7aa8', soft: '#d8cdea' };
 export const mapDemoNations: readonly MapNation[] = demoNations;
 const byCode = new Map(demoNations.map(nation => [nation.code, nation]));
+export const nationByCode = (code: string): MapNation | undefined => byCode.get(code);
+/** Flag colours as a CSS background; two-colour flags split in half. */
+export const nationFill = (nation: MapNation, soft = false) => {
+  const color = soft ? nation.soft : nation.color, accent = soft ? nation.softAccent : nation.accent;
+  return accent ? `linear-gradient(90deg,${color} 0 50%,${accent} 50% 100%)` : color;
+};
 // Demo occupiers for landmarks whose source data only carries a placeholder flag,
 // so the occupation board reads as a contest. Map flags and the shop share this.
 const demoOccupiers: Record<string, string> = {
@@ -21,6 +31,8 @@ const demoOccupiers: Record<string, string> = {
   station: 'US', dalmaji: 'US', citizens: 'US', ananti: 'US',
   oldsongjeong: 'AU', gijangmarket: 'SG', minrak: 'SG',
   sujeonghouse: 'KR', asiad: 'KR', breakwater: 'KR', hwamyeong: 'KR',
+  // Overview landmarks match their district's leader so flag and map colour agree.
+  'vb-place-1674': 'KR', 'vb-place-1673': 'KR', 'vb-place-457': 'KR',
 };
 const known = new Map(demoNations.map(nation => [nation.flag, nation]));
 const countryNames = new Intl.DisplayNames(['ko'], { type: 'region' });
@@ -33,7 +45,7 @@ export function getMapNation(place: NationPlace): MapNation {
   if (existing) return existing;
   if (/^[\u{1F1E6}-\u{1F1FF}]{2}$/u.test(flag)) {
     const code = [...flag].map(character => String.fromCharCode(character.codePointAt(0)! - 0x1f1a5)).join('');
-    return { code, flag, label: countryNames.of(code) || code, demo: true };
+    return { code, flag, label: countryNames.of(code) || code, demo: true, ...fallbackColors };
   }
   let hash = 2166136261;
   for (const character of place.id) hash = Math.imul(hash ^ character.codePointAt(0)!, 16777619);

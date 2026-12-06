@@ -10,13 +10,14 @@
 .has-place-preview .orbit-caption{visibility:hidden}.has-place-preview .orbit-zoom{bottom:auto;top:12px;right:12px;flex-direction:row}.has-place-preview .orbit-compass,.has-place-preview .orbit-rotate{visibility:hidden}
 @media(max-height:650px){.map-place-preview{bottom:18px;padding:12px;border-radius:19px}.map-preview-art{width:42px;height:42px}.map-preview-intro p{display:none}.map-preview-intro h2{font-size:14px}.map-preview-actions{margin-top:9px}.map-preview-actions .btn{min-height:34px;font-size:11px}}
 /* Occupation strip: which nation holds the landmark and its limited discount NFT. */
-.map-preview-occupation{display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;gap:8px;width:100%;margin-top:11px;padding:8px 10px;border-radius:14px;border:1px solid #f0d9ea;background:linear-gradient(100deg,#fff6fb,#f6f0ff);text-align:left;color:#5d4569}
+.map-preview-occupation{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;width:100%;margin-top:11px;padding:8px 10px;border-radius:14px;border:1px solid #f0d9ea;background:linear-gradient(100deg,#fff6fb,#f6f0ff);text-align:left;color:#5d4569}
 .map-preview-occupation:disabled{cursor:default}
-.map-occupation-flag{font-size:20px;line-height:24px}
 .map-occupation-text{display:flex;flex-direction:column;min-width:0}
-.map-occupation-text strong{font-size:11.5px;line-height:15px;font-weight:750;color:#5b3f69}
+.map-occupation-head{display:flex;align-items:baseline;justify-content:space-between;gap:6px;min-width:0}
+.map-occupation-head>span{font-size:10px;line-height:14px;font-weight:650;color:#8a6b95;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.map-occupation-share{display:flex;gap:1px;height:5px;margin:5px 0 4px;border-radius:3px;overflow:hidden;background:#fff}
+.map-occupation-share>i{display:block;min-width:3px;height:100%}
+.map-occupation-text strong{font-size:11.5px;line-height:15px;font-weight:750;color:#5b3f69;white-space:nowrap;font-variant-numeric:tabular-nums}
 .map-occupation-text small{font-size:10px;line-height:14px;color:#a0679a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.map-occupation-gauge{width:34px;height:5px;border-radius:3px;background:#eadff0;overflow:hidden}
-.map-occupation-gauge>i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#e48fc8,#a98be0)}
 .map-preview-occupation>.icon{color:#a183ad}
-@media(max-height:650px){.map-preview-occupation{margin-top:8px;padding:6px 9px}.map-occupation-flag{font-size:17px}}
+@media(max-height:650px){.map-preview-occupation{margin-top:8px;padding:6px 9px}}

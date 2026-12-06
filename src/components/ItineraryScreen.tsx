@@ -112,7 +112,8 @@ export function ItineraryScreen({route,editable=false,onNavigate}:{route:Itinera
    const scene=celebrity?.stopDetails.find(detail=>detail.id===stop.id);
    const foodStop=foodTheme?.stops.find((_,stopIndex)=>`${foodTheme.id}-${stopIndex+1}`===stop.id);
    return <article className="timeline-stop" key={stop.id}>
-    <div className="stop-number">{route.source==='travel'?<img src={place?.image} alt=""/>:index+1}</div>
+    {/* Stops with landmark art show the art; other stops (restaurants, photos only) keep their number. */}
+    <div className="stop-number">{place?.image.startsWith('/assets/landmarks/')?<><img src={place.image} alt=""/><span className="stop-index" aria-hidden="true">{index+1}</span></>:index+1}</div>
     <div className="stop-content">
      <div className="stop-heading"><button onClick={()=>onNavigate(`/places/${stop.placeId}`)}>{stop.name}</button>{editable?<select aria-label={`${stop.name} 체류 시간`} value={stop.minutes} onChange={e=>changeMinutes(stop.id,Number(e.target.value))}>{[...new Set([15,30,45,60,90,120,stop.minutes])].sort((a,b)=>a-b).map(v=><option value={v} key={v}>{v}분</option>)}</select>:<span>{stop.minutes}분</span>}</div>
      {scene&&<figure className="celebrity-stop-photo">

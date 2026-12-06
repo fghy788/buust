@@ -23,21 +23,31 @@
 .ls-occupation-board-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px}
 .ls-occupation-board-head h2{font-size:14px;letter-spacing:-.4px;margin:0;color:#4f3a5c}
 .ls-occupation-board-head span{font-size:9px;color:#a99ab2;border:1px solid #e9def0;border-radius:9px;padding:1px 6px}
-.ls-occupation-board ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-.ls-occupation-board li{display:flex;align-items:center;gap:4px;min-width:0;padding:7px 8px;border-radius:14px;background:#ffffffc7;border:1px solid #f1e6f4;font-size:11px;color:#5e4a69}
-.ls-occupation-board li:first-child{border-color:#efc6e2;background:#fff4fa}
-.ls-occupation-board .rank{font-size:9px;font-weight:800;color:#c07fb2}
-.ls-occupation-board .flag{font-size:15px;line-height:17px}
-.ls-occupation-board .name{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:650}
-.ls-occupation-board strong{font-size:11px;color:#8a4f86;font-variant-numeric:tabular-nums}
 .ls-occupation-board p{margin:9px 2px 0;font-size:10.5px;line-height:1.6;color:#86768f}
 .ls-occupation-chip{position:absolute;top:8px;right:7px;z-index:1;display:inline-flex;align-items:center;gap:2px;padding:1px 5px 1px 3px;border-radius:10px;background:#fffffff0;border:1px solid #f0d6e9;font-size:11px;line-height:15px}
-.ls-occupation-chip b{font-size:9px;font-weight:800;color:#c0569f}
+.ls-occupation-chip b{font-size:9px;font-weight:800;color:#7b5288}
+.ls-occupation-benefit{display:block;margin:2px 0 1px;font-size:9.5px;line-height:1.35;font-weight:750;letter-spacing:-.2px;overflow-wrap:anywhere;word-break:keep-all}
+.ls-territory-map{display:block;width:100%;max-height:250px;margin:0 auto}
+.ls-territory-names text{font-size:17px;font-weight:750;fill:#4b3a58;paint-order:stroke;stroke:#ffffffd9;stroke-width:4px;stroke-linejoin:round;letter-spacing:-.5px}
+.ls-territory-legend{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.ls-territory-legend li{display:flex;align-items:center;gap:4px;min-width:0;padding:5px 7px;border-radius:12px;background:#ffffffc7;border:1px solid #f1e6f4;font-size:10.5px;color:#5e4a69}
+.ls-territory-legend i{width:9px;height:9px;border-radius:3px;flex-shrink:0;box-shadow:inset 0 0 0 1px #5e4a6914}
+.ls-territory-legend .flag{font-size:13px;line-height:15px}
+.ls-territory-legend .name{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:650}
+.ls-territory-legend strong{font-size:10px;color:#8a4f86;font-variant-numeric:tabular-nums;white-space:nowrap}
 .ls-landmark .ls-district{padding-right:44px}
-.ls-occupation{display:flex;align-items:center;gap:11px;margin:12px 0 0;padding:11px 13px;border-radius:19px!important;background:linear-gradient(100deg,#fff6fbf2,#f4efffe0)!important}
-.ls-occupation-flag{font-size:25px;line-height:28px}
-.ls-occupation>div{display:flex;flex-direction:column;gap:5px;min-width:0;flex:1}
-.ls-occupation strong{font-size:12px;line-height:1.4;color:#5b3f69}
-.ls-occupation small{font-size:10px;line-height:1.4;color:#9a7aa2}
-.ls-occupation-gauge{height:5px;border-radius:3px;background:#eadff0;overflow:hidden}
-.ls-occupation-gauge>i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#e48fc8,#a98be0)}
+.ls-occupation{display:block;margin:12px 0 0;padding:12px 14px 12px;border-radius:19px!important;background:linear-gradient(100deg,#fff6fbf2,#f4efffe0)!important}
+.ls-occupation-top{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:7px}
+.ls-occupation-top strong{font-size:12.5px;color:#574164}.ls-occupation-top span{font-size:11px;font-weight:700;color:#a0699a;font-variant-numeric:tabular-nums}
+.ls-occupation ol{list-style:none;margin:0;padding:0;display:grid;gap:5px}
+.ls-occupation li{display:grid;grid-template-columns:10px 18px 52px 1fr 52px;align-items:center;gap:5px;font-size:10.5px;color:#5c4767}
+.ls-occupation .rank{font-size:9px;font-weight:800;color:#c07fb2;text-align:center}
+.ls-occupation .flag{font-size:14px;line-height:16px}
+.ls-occupation .name{font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ls-occupation .bar{height:6px;border-radius:3px;background:#efe6f4;overflow:hidden}.ls-occupation .bar>i{display:block;height:100%;border-radius:3px}
+.ls-occupation .count{text-align:right;font-weight:700;color:#7b5288;font-variant-numeric:tabular-nums}
+.ls-occupation-reward{display:flex;gap:8px;align-items:flex-start;margin:10px 0 0;padding:9px 10px;border-radius:14px;background:#ffffffc9;border:1px solid #f0dcea}
+.ls-occupation-reward>span:first-child{font-size:20px;line-height:22px}
+.ls-occupation-reward>span:last-child{display:flex;flex-direction:column;gap:3px;min-width:0}
+.ls-occupation-reward b{font-size:11.5px;line-height:1.45;font-weight:750;color:#5b3f69}
+.ls-occupation-reward small{font-size:10px;line-height:1.45;color:#9a7aa2}

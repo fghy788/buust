@@ -3,11 +3,12 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { createBusanTerrain, mapPosition } from './busan-terrain';
 import { createMarkerLayer, type MapSprite } from './busan-markers';
 import { createDistrictLayer } from './busan-districts';
+import { districtLeader } from './occupation';
 import { mapPriority, visibleMapSprites, type LocatedPlace } from './map-visibility';
 import type { Place } from './types';
 import { MAX_MAP_ZOOM } from './map-config';
 
-export type MapLabel = { id: string; place?: Place; count?: number; x: number; y: number; width: number; height: number };
+export type MapLabel = { id: string; kind: MapSprite['kind']; place?: Place; count?: number; x: number; y: number; width: number; height: number };
 type Callbacks = { onLabels: (labels: MapLabel[]) => void; onSelect: (place: Place) => void; onCluster?: (places: Place[]) => void };
 export type BusanScene = {
   setPlaces: (places: Place[], options?: { searching?: boolean; selectedId?: string }) => void;
@@ -31,7 +32,11 @@ export function createBusanScene(host: HTMLDivElement, compass: HTMLElement | nu
   renderer.setClearColor(0xffffff,0);renderer.outputColorSpace=THREE.SRGBColorSpace;
   renderer.domElement.setAttribute('aria-hidden','true');host.prepend(renderer.domElement);
   const scene=new THREE.Scene();
-  const terrain=createBusanTerrain();scene.add(terrain);
+  // Each district is tinted with the pastel colour of the nation with the most visitors.
+  const terrain=createBusanTerrain(district=>{
+    const leader=districtLeader(district);
+    return leader?{color:leader.nation.soft,accent:leader.nation.softAccent}:undefined;
+  });scene.add(terrain);
   const districts=createDistrictLayer();scene.add(districts.object);
   scene.add(new THREE.HemisphereLight(0xffffff,0xc4b5e2,.9));
   const sunlight=new THREE.DirectionalLight(0xffffff,1.1);sunlight.position.set(-4,10,5);scene.add(sunlight);
@@ -57,7 +62,7 @@ export function createBusanScene(host: HTMLDivElement, compass: HTMLElement | nu
   if (textContext) textContext.font = '600 10px Pretendard, -apple-system, sans-serif';
   let domLabelUpdates = 0;
   const projected=new THREE.Vector3(),north=new THREE.Vector3(),center=new THREE.Vector3();
-  const markerLayer=createMarkerLayer(()=>{snapshotDirty=true;requestRender();});scene.add(markerLayer.mesh);
+  const markerLayer=createMarkerLayer(relayout=>{if(relayout)layoutDirty=true;snapshotDirty=true;requestRender();});scene.add(markerLayer.mesh);
 
   function moving(value:boolean) {
     const next=String(value);
@@ -74,14 +79,17 @@ export function createBusanScene(host: HTMLDivElement, compass: HTMLElement | nu
       && item.y >= 0 && item.y - item.sprite.height <= height;
   }
   function screenSprites() { return sprites.map(screen).filter(inFrame); }
-  function sizeFor(place: Place) {
-    const cached = labelSizes.get(place.name);
+  function sizeFor(place: Place, kind: MapSprite['kind']) {
+    const key = `${kind}:${place.name}`;
+    const cached = labelSizes.get(key);
     if (cached) return cached;
     const textWidth = textContext?.measureText(place.name).width ?? place.name.length * 10;
-    // Compact one-line pill: flag, gap, padding and border with a small rounding margin.
-    const labelWidth = Math.min(124, Math.max(54, Math.ceil(textWidth) + 34));
+    // Compact one-line pill. Landmark labels carry the occupier's flag; pins
+    // already show it on the map, so their labels are the name alone.
+    const extra = kind === 'landmark' ? 34 : 20;
+    const labelWidth = Math.min(124, Math.max(kind === 'landmark' ? 54 : 40, Math.ceil(textWidth) + extra));
     const size = { width: labelWidth, height: 22 };
-    labelSizes.set(place.name, size);
+    labelSizes.set(key, size);
     return size;
   }
   function updateLabelPositions() {
@@ -112,7 +120,7 @@ export function createBusanScene(host: HTMLDivElement, compass: HTMLElement | nu
     sprites = visibleMapSprites(points, camera.zoom, selectedId, searching);
     markerLayer.setMarkers(sprites);
     const reserved: Box[] = [
-      { left: 0, top: 0, right: 196, bottom: 106 },
+      { left: 0, top: 0, right: 200, bottom: 116 },
       { left: width - 65, top: 0, right: width, bottom: 70 },
       { left: width - 62, top: height - 174, right: width, bottom: height },
       { left: 0, top: height - 100, right: 94, bottom: height },
@@ -121,17 +129,23 @@ export function createBusanScene(host: HTMLDivElement, compass: HTMLElement | nu
     const occupied = [...reserved];
     const visibleSprites = screenSprites().sort((a, b) =>
       (a.sprite.place ? mapPriority(a.sprite.place, selectedId) : 30) - (b.sprite.place ? mapPriority(b.sprite.place, selectedId) : 30));
+    const artTop = (item: ScreenSprite) => item.y - item.sprite.height * markerLayer.artHeight(item.sprite);
     const artwork = visibleSprites.map(item => ({ id: item.sprite.id, box: {
       left: item.x - item.sprite.width / 2 + 3, right: item.x + item.sprite.width / 2 - 3,
-      top: item.y - item.sprite.height + 3, bottom: item.y - 3,
+      top: artTop(item) + 3, bottom: item.y - 3,
     } }));
     const placements: LabelPlacement[] = [];
     let placeLabels = 0, clusterLabels = 0;
     for (const item of visibleSprites) {
       const { sprite, x, y } = item;
       if (sprite.kind === 'cluster' ? clusterLabels >= 6 : placeLabels >= 18) continue;
-      const size = sprite.kind === 'cluster' ? { width: 44, height: 44 } : sizeFor(sprite.place!);
-      const candidates = sprite.kind === 'cluster' ? [{ x, y: y - 39 }] : [
+      const size = sprite.kind === 'cluster' ? { width: 44, height: 44 } : sizeFor(sprite.place!, sprite.kind);
+      // Landmark names sit on top of their art (a name tag), or just below it when
+      // that spot is taken. Pins keep the four-way search.
+      const candidates = sprite.kind === 'cluster' ? [{ x, y: y - 39 }] : sprite.kind === 'landmark' ? [
+        { x, y: artTop(item) - size.height + 6 },
+        { x, y: y + 4 },
+      ] : [
         { x, y: y + 4 },
         { x, y: y - sprite.height - size.height - 4 },
         { x: x + sprite.width / 2 + size.width / 2 + 4, y: y - sprite.height / 2 - size.height / 2 },
@@ -151,7 +165,7 @@ export function createBusanScene(host: HTMLDivElement, compass: HTMLElement | nu
       }
       if (!choice) continue;
       occupied.push(choice.box);
-      const label: MapLabel = { id: sprite.id, x: choice.x, y: choice.y, ...size,
+      const label: MapLabel = { id: sprite.id, kind: sprite.kind, x: choice.x, y: choice.y, ...size,
         ...(sprite.kind === 'cluster' ? { count: sprite.members.length } : { place: sprite.place }) };
       placements.push({ label, sprite, offsetX: choice.x - x, offsetY: choice.y - y });
       if (sprite.kind === 'cluster') clusterLabels++; else placeLabels++;
@@ -356,7 +370,7 @@ export function createBusanScene(host: HTMLDivElement, compass: HTMLElement | nu
       controls.removeEventListener('change',changed);controls.removeEventListener('start',startInteraction);controls.removeEventListener('end',endInteraction);controls.dispose();markerLayer.dispose();districts.dispose();
       terrain.traverse(object=>{
         if('geometry'in object)(object.geometry as THREE.BufferGeometry).dispose();
-        if('material'in object){const material=object.material as THREE.Material|THREE.Material[];(Array.isArray(material)?material:[material]).forEach(item=>item.dispose());}
+        if('material'in object){const material=object.material as THREE.Material|THREE.Material[];(Array.isArray(material)?material:[material]).forEach(item=>{(item as THREE.MeshLambertMaterial).map?.dispose();item.dispose();});}
       });
       renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();points=[];sprites=[];labelPlacements=[];labelElements.clear();labelStyles.clear();labelSizes.clear();
     },

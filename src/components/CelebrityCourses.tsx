@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import { useBuust } from '@/lib/store';
 import { celebrityCourses, celebrityDetails } from '@/lib/celebrity-courses';
 import { courses } from '@/lib/data';
 import type { Itinerary } from '@/lib/types';
@@ -25,8 +26,23 @@ const featured = featuredPicks.flatMap(pick => {
 });
 const shortDuration = (route: Itinerary) => route.duration.replace(/^예상\s*/, '');
 
+// Demo travellers who "post" each course, so the list reads like a social feed.
+const posters = [
+  { name: '유나', handle: 'yuna.busan', avatar: '/assets/avatars/yuna.svg', flag: '🇰🇷' },
+  { name: 'Haru', handle: 'haru_trip', avatar: '/assets/avatars/haru.svg', flag: '🇯🇵' },
+  { name: '민지', handle: 'minji.walks', avatar: '/assets/avatars/minji.svg', flag: '🇰🇷' },
+  { name: 'Léo', handle: 'leo.in.korea', avatar: '/assets/avatars/leo.svg', flag: '🇫🇷' },
+  { name: '소연', handle: 'soyeon_sea', avatar: '/assets/avatars/soyeon.svg', flag: '🇰🇷' },
+  { name: 'Jun', handle: 'jun.surf', avatar: '/assets/avatars/jun.svg', flag: '🇺🇸' },
+];
+const postedAgo = ['2시간 전', '5시간 전', '어제', '2일 전', '3일 전', '5일 전', '1주 전', '2주 전'];
+const seed = (text: string) => [...text].reduce((total, char) => (total * 31 + char.charCodeAt(0)) >>> 0, 7);
+const count = (value: number) => value >= 1000 ? `${(value / 1000).toFixed(1).replace(/\.0$/, '')}천` : String(value);
+const hashtag = (text: string) => `#${text.replace(/[\s·,()]/g, '')}`;
+
 export function CelebrityCoursesScreen({ onNavigate }: CelebrityCoursesScreenProps) {
   const [artist, setArtist] = useState('전체');
+  const { likedRouteIds, toggleLike } = useBuust();
   const shown = useMemo(() => celebrityCourses.filter(route => {
     const name = celebrityDetails[route.id].artist;
     // '전체'에서는 위 추천 코스와 겹치지 않는 코스만, 아티스트를 고르면 그 아티스트의 모든 코스를 보여 준다.
@@ -62,26 +78,41 @@ export function CelebrityCoursesScreen({ onNavigate }: CelebrityCoursesScreenPro
       <div className="celebrity-filters" aria-label="아티스트별 코스">
         {artistFilters.map(name => <button key={name} className={`pill ${artist === name ? 'is-selected' : ''}`} aria-pressed={artist === name} onClick={() => setArtist(name)}>{name}</button>)}
       </div>
-      <div className="celebrity-course-list">
+      <div className="celebrity-course-list course-feed">
         {shown.map((route, index) => {
           const detail = celebrityDetails[route.id];
-          return <article className="celebrity-course-card glass" key={route.id}>
-            <button className="celebrity-course-open" onClick={() => onNavigate(`/courses/${route.id}`)} aria-label={`${route.title} 코스 상세 보기`}>
-              <div className={`celebrity-course-image celebrity-image-${route.id}`}>
-                <img src={route.image} alt={`${detail.artist} · ${detail.kind} 코스 대표 이미지`} loading={index < 1 ? 'eager' : 'lazy'} />
-              </div>
-              <div className="celebrity-course-copy">
-                <div className="celebrity-card-labels"><span className="celebrity-artist-name">{detail.artist}</span><span className={`celebrity-kind ${detail.kind.includes('팬 테마') ? 'is-fan-theme' : ''}`}>{detail.kind}</span></div>
-                <h3>{route.title}</h3>
-                <p className="celebrity-course-area">{route.subtitle}</p>
-                <div className="celebrity-course-stops" aria-label="대표 이동 경로">{route.stops.map((stop, stopIndex) => <span className="celebrity-stop" key={stop.id}>{stopIndex > 0 && <Icon name="chevron-right" size={11} />}<span>{stop.name}</span></span>)}</div>
-                <div className="celebrity-card-footer"><div><span><Icon name="pin" size={14} />{route.stops.length}곳</span><span><Icon name="clock" size={14} />{route.duration}</span></div><span className="celebrity-open-label">코스 보기<Icon name="chevron-right" size={16} /></span></div>
-              </div>
+          const order = celebrityCourses.indexOf(route);
+          const poster = posters[order % posters.length];
+          const liked = likedRouteIds.includes(route.id);
+          const likes = 380 + seed(route.id) % 4200 + (liked ? 1 : 0);
+          const comments = 12 + seed(`${route.id}:c`) % 190;
+          const open = () => onNavigate(`/courses/${route.id}`);
+          const tags = [...new Set([detail.artist, ...route.stops.map(stop => stop.name)])].slice(0, 4);
+          return <article className="course-post glass" key={route.id} aria-label={`${poster.name}님의 게시물: ${route.title}`}>
+            <header className="course-post-head">
+              <span className="course-post-avatar"><img src={poster.avatar} alt="" /></span>
+              <span className="course-post-who"><strong>{poster.name} <span aria-label={`${poster.flag} 여행자`}>{poster.flag}</span></strong><small><Icon name="pin" size={10} />{route.subtitle.split('·')[0].trim()}</small></span>
+              <span className="course-post-time">{postedAgo[order % postedAgo.length]}</span>
+            </header>
+            <button className="course-post-media" onClick={open} aria-label={`${route.title} 코스 상세 보기`}>
+              <img src={route.image} alt={`${detail.artist} · ${detail.kind} 코스 사진`} loading={index < 1 ? 'eager' : 'lazy'} />
+              <span className={`course-post-kind ${detail.kind.includes('팬 테마') ? 'is-fan-theme' : ''}`}>{detail.artist} · {detail.kind}</span>
+              <span className="course-post-route"><Icon name="pin" size={11} />{route.stops.length}곳 · {shortDuration(route)}</span>
             </button>
+            <div className="course-post-actions">
+              <button className={liked ? 'is-liked' : ''} aria-pressed={liked} aria-label={`좋아요 ${likes}개`} onClick={() => toggleLike(route.id)}><Icon name="heart" size={19} /><span>{count(likes)}</span></button>
+              <button aria-label={`댓글 ${comments}개, 코스 보기`} onClick={open}><Icon name="comment" size={19} /><span>{comments}</span></button>
+              <button className="course-post-open" onClick={open}>코스 보기<Icon name="chevron-right" size={14} /></button>
+            </div>
+            <div className="course-post-caption">
+              <p><strong>@{poster.handle}</strong> {route.title} · {detail.description}</p>
+              <div className="course-post-stops" aria-label="이동 경로">{route.stops.map((stop, stopIndex) => <span key={stop.id}>{stopIndex > 0 && <Icon name="chevron-right" size={10} />}{stop.name}</span>)}</div>
+              <p className="course-post-tags">{tags.map(hashtag).join(' ')}</p>
+            </div>
           </article>;
         })}
       </div>
     </section>
-    <div className="celebrity-editorial-note"><Icon name="info" size={16} /><p>촬영·공연 기록과 팬 테마를 구분해 소개해요.<br />장소를 잇는 동선과 예상 시간은 Buust의 제안입니다.</p></div>
+    <div className="celebrity-editorial-note"><Icon name="info" size={16} /><p>촬영·공연 기록과 팬 테마를 구분해 소개해요.<br />게시물과 반응 수는 데모 예시이고, 장소를 잇는 동선과 예상 시간은 Buust의 제안입니다.</p></div>
   </div>;
 }

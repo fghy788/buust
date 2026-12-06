@@ -1,5 +1,7 @@
 import * as THREE from 'three';
-import { ISLAND, MAINLAND } from './busan-geo';
+import { DISTRICT_LINES, ISLAND, MAINLAND } from './busan-geo';
+import { DISTRICT_AREAS } from './busan-district-areas';
+import { territoryRuns } from './busan-territory';
 
 type Point = readonly [number, number];
 type Face = [number, number, number];
@@ -169,11 +171,91 @@ function geometry(positions: number[], colors?: number[], normals = true) {
   return result;
 }
 
-/** Seven draw calls, no textures, shaders, listeners, animation, or shadow maps.
- * Each invocation owns fresh GPU resources. The caller can traverse the returned
- * group and dispose each geometry/material; the module retains only CPU points.
+export type DistrictTint = { color: string; accent?: string };
+const TEXTURE_SCALE = 2048 / 600;
+
+/** Paints district territories once: pastel fills clipped to the coastline and
+ * soft white seams. Returns null when 2D canvas is unavailable. */
+function territoryTexture(tint: (district: string) => DistrictTint | undefined) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 2048; canvas.height = Math.round(530 * TEXTURE_SCALE);
+  const fills = document.createElement('canvas');
+  fills.width = canvas.width; fills.height = canvas.height;
+  const ctx = canvas.getContext('2d'), fill = fills.getContext('2d');
+  if (!ctx || !fill) return null;
+  const S = TEXTURE_SCALE;
+  const ringPath = (target: CanvasRenderingContext2D, flat: number[]) => {
+    target.moveTo(flat[0] * S, flat[1] * S);
+    for (let i = 2; i < flat.length; i += 2) target.lineTo(flat[i] * S, flat[i + 1] * S);
+    target.closePath();
+  };
+  // Two-colour flags (태극, green-gold) as fine diagonal stripes, so one district
+  // never reads as two and KR stays distinct from all-red JP.
+  const stripes = new Map<string, CanvasPattern | string>();
+  const paint = (target: CanvasRenderingContext2D, colors: DistrictTint) => {
+    if (!colors.accent) return colors.color;
+    const key = `${colors.color}${colors.accent}`;
+    if (!stripes.has(key)) {
+      const tile = document.createElement('canvas'), period = Math.round(10 * S);
+      tile.width = period; tile.height = 1;
+      const tileContext = tile.getContext('2d');
+      let pattern: CanvasPattern | null = null;
+      if (tileContext) {
+        tileContext.fillStyle = colors.color; tileContext.fillRect(0, 0, period, 1);
+        tileContext.fillStyle = colors.accent; tileContext.fillRect(0, 0, period / 2, 1);
+        pattern = target.createPattern(tile, 'repeat');
+        pattern?.setTransform(new DOMMatrix().rotate(45));
+      }
+      stripes.set(key, pattern ?? colors.color);
+    }
+    return stripes.get(key)!;
+  };
+  // Land clip: the warped districts do not follow the stylised coast exactly.
+  fill.beginPath();
+  for (const ring of RINGS) ringPath(fill, ring.flatMap(point => [point[0], point[1]]));
+  fill.clip();
+  const areas = DISTRICT_AREAS.map(area => ({ area, colors: tint(area.name) })).filter(item => item.colors);
+  // Nearest-district cells cover land the warped districts miss (edges snapped to
+  // whole pixels so neighbours meet without hairlines); exact polygons go on top.
+  const runs = territoryRuns();
+  for (const { area, colors } of areas) {
+    fill.beginPath();
+    for (const [y, x0, x1] of runs.get(area.name) ?? []) {
+      const left = Math.round(x0 * S), top = Math.round(y * S);
+      fill.rect(left, top, Math.round(x1 * S) - left, Math.round((y + 1) * S) - top);
+    }
+    fill.fillStyle = paint(fill, colors!); fill.fill();
+  }
+  for (const { area, colors } of areas) { fill.beginPath(); ringPath(fill, area.ring); fill.fillStyle = paint(fill, colors!); fill.fill(); }
+  ctx.globalAlpha = .8;
+  ctx.drawImage(fills, 0, 0);
+  ctx.globalAlpha = 1;
+  // Seams: a soft white glow with a crisp core, painted on the ground itself.
+  ctx.lineJoin = ctx.lineCap = 'round';
+  ctx.save();
+  ctx.beginPath();
+  for (const ring of RINGS) ringPath(ctx, ring.flatMap(point => [point[0], point[1]]));
+  ctx.clip();
+  for (const [width, alpha] of [[16, .16], [8, .34], [3.2, .95]] as const) {
+    ctx.lineWidth = width; ctx.strokeStyle = `rgba(255,255,255,${alpha})`;
+    for (const line of DISTRICT_LINES) {
+      ctx.beginPath(); ctx.moveTo(line[0] * S, line[1] * S);
+      for (let i = 2; i < line.length; i += 2) ctx.lineTo(line[i] * S, line[i + 1] * S);
+      ctx.stroke();
+    }
+  }
+  ctx.restore();
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.anisotropy = 4;
+  return texture;
+}
+
+/** Eight draw calls, one canvas texture, no shaders, listeners, animation, or
+ * shadow maps. Each invocation owns fresh GPU resources. The caller can traverse
+ * the returned group and dispose each geometry/material (and texture).
  */
-export function createBusanTerrain(): THREE.Group {
+export function createBusanTerrain(tint?: (district: string) => DistrictTint | undefined): THREE.Group {
   const group = new THREE.Group();
   group.name = 'busan-illustrative-terrain';
   const triangles = surfaceTriangles();
@@ -212,7 +294,26 @@ export function createBusanTerrain(): THREE.Group {
   const bottom = new THREE.Mesh(geometry(bottomPositions), new THREE.MeshBasicMaterial({ color: '#b7bddc' }));
   bottom.name = 'busan-island-base';
 
-  const wire = new THREE.LineSegments(new THREE.WireframeGeometry(topGeometry), new THREE.LineBasicMaterial({ color: '#ffffff', transparent: true, opacity: .48, depthWrite: false }));
+  // Territory overlay shares the land surface; UVs map design x/y onto the texture.
+  const texture = tint ? territoryTexture(tint) : null;
+  let territory: THREE.Mesh | null = null;
+  if (texture) {
+    const uvs: number[] = [];
+    for (let i = 0; i < topPositions.length; i += 3) {
+      uvs.push((topPositions[i] * 60 + 300) / 600, 1 - (topPositions[i + 2] * 60 + 285) / 530);
+    }
+    const territoryGeometry = topGeometry.clone();
+    territoryGeometry.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+    territory = new THREE.Mesh(territoryGeometry, new THREE.MeshLambertMaterial({
+      map: texture, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1,
+      // A little self-light keeps the pastel nation colours clear on shaded faces.
+      emissive: '#ffffff', emissiveMap: texture, emissiveIntensity: .32,
+    }));
+    territory.name = 'busan-district-territory';
+    territory.renderOrder = 1;
+  }
+
+  const wire = new THREE.LineSegments(new THREE.WireframeGeometry(topGeometry), new THREE.LineBasicMaterial({ color: '#ffffff', transparent: true, opacity: texture ? .2 : .48, depthWrite: false }));
   wire.name = 'busan-white-wireframe';
   wire.position.y = .005;
   wire.renderOrder = 2;
@@ -239,9 +340,10 @@ export function createBusanTerrain(): THREE.Group {
   grid.renderOrder = 1;
 
   group.add(sea, grid, bottom, walls, top, wire, shoreline);
+  if (territory) group.add(territory);
   group.userData = {
     illustrative: true,
-    drawCalls: 7,
+    drawCalls: territory ? 8 : 7,
     terrainTriangles: triangles.length,
     totalTriangles: triangles.length + wallPositions.length / 9 + bottomPositions.length / 9 + 2,
   };

@@ -18,6 +18,8 @@ type DemoState = {
   currentRoute: Itinerary | null;
   checkoutItems: CheckoutItem[];
   checkoutRouteId: string | null;
+  /** Sample vouchers are added once, so a used or emptied wallet stays as the user left it. */
+  demoTicketsSeeded: boolean;
 };
 type PurchaseResult = { ok: boolean; error?: string; ticketIds?: string[] };
 type BuustContextValue = DemoState & {
@@ -36,16 +38,23 @@ type BuustContextValue = DemoState & {
   resetDemo: () => void;
 };
 
+// Three sample vouchers so "나의 이용권" is not empty on first visit (demo only).
+const demoTickets = (): Ticket[] => [
+  { id: 'demo-ticket-cafe', productId: 'cafe-sunset', purchasedAt: '2026-12-05T10:20:00.000Z', status: 'available' },
+  { id: 'demo-ticket-dinner', productId: 'seafood-table', purchasedAt: '2026-12-04T09:05:00.000Z', status: 'available', booking: { date: '2026-12-15', guests: 2 } },
+  { id: 'demo-ticket-stay', productId: 'ananti-stay', purchasedAt: '2026-12-03T14:40:00.000Z', status: 'available', booking: { date: '2026-12-16', guests: 2 } },
+];
 const initialState = (): DemoState => ({
   profile: { name: '여행자', nation: '대한민국', language: '한국어' },
   balance: 1.5,
   walletConnected: false,
-  tickets: [],
+  tickets: demoTickets(),
   savedRoutes: [],
   likedRouteIds: [],
   currentRoute: null,
   checkoutItems: [],
   checkoutRouteId: null,
+  demoTicketsSeeded: true,
 });
 const record = (value: unknown): value is Record<string, unknown> => Boolean(value && typeof value === 'object' && !Array.isArray(value));
 const cleanText = (value: unknown, fallback: string, max = 160) => typeof value === 'string' ? value.trim().slice(0, max) || fallback : fallback;
@@ -121,7 +130,8 @@ function hydrateState(value: unknown): DemoState {
   const base = initialState();
   if (!record(value) || value.version !== 1 || !record(value.state)) return base;
   const data = value.state;
-  const tickets = Array.isArray(data.tickets) ? data.tickets.slice(0, 300).map(sanitizeTicket).filter((ticket): ticket is Ticket => ticket !== null) : [];
+  const stored = Array.isArray(data.tickets) ? data.tickets.slice(0, 300).map(sanitizeTicket).filter((ticket): ticket is Ticket => ticket !== null) : [];
+  const tickets = data.demoTicketsSeeded === true ? stored : [...stored, ...demoTickets().filter(sample => findProduct(sample.productId) && !stored.some(ticket => ticket.id === sample.id))];
   const savedRoutes = Array.isArray(data.savedRoutes) ? data.savedRoutes.slice(0, 100).map(sanitizeRoute).filter((route): route is Itinerary => route !== null) : [];
   const currentRoute = sanitizeRoute(data.currentRoute);
   const checkoutRouteId = safeId(data.checkoutRouteId) || null;
@@ -137,6 +147,7 @@ function hydrateState(value: unknown): DemoState {
     currentRoute,
     checkoutItems: checkoutRouteId ? (checkoutSource ? checkoutForRoute(checkoutSource, checkoutItems) : []) : checkoutItems,
     checkoutRouteId: checkoutSource ? checkoutRouteId : null,
+    demoTicketsSeeded: true,
   };
 }
 function todayLocal(): string {

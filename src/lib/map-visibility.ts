@@ -5,24 +5,28 @@ import type { MapSprite } from './busan-markers';
 
 export type LocatedPlace = { place: Place; position: THREE.Vector3 };
 const primary = ['gwangalli','yongdusan','gamcheon','haeundae','gijang'];
+// West Busan also shows from the start: one landmark each for 사상구 (삼락), 강서구 (대저)
+// and 북구 (화명수목원), spaced so their art and labels do not pile up.
+const overviewExtras = ['vb-place-325','vb-place-1673','vb-place-457'];
+const overviewIds = [...primary, ...overviewExtras];
 
 export function mapPriority(place:Place,selectedId?:string) {
   if (place.id===selectedId) return -10;
-  const index=primary.indexOf(place.id);
+  const index=overviewIds.indexOf(place.id);
   return index<0 ? isFeaturedMapPlace(place)?10:20 : index;
 }
 
 /** Zoom tiers: the overview shows only the core landmarks, larger; zooming in adds more. */
 export const OVERVIEW_ZOOM = 1.6;
 export const DETAIL_ZOOM = 3.2;
-const MID_LANDMARKS = 12;
+const MID_LANDMARKS = 16;
 
 /** Grid cells are fixed in world space, so the locations never slide to fill gaps. */
 export function visibleMapSprites(points:LocatedPlace[],zoom:number,selectedId?:string,searching=false):MapSprite[] {
   const ordered=[...points].sort((a,b)=>mapPriority(a.place,selectedId)-mapPriority(b.place,selectedId));
   const featured=ordered.filter(point=>isFeaturedMapPlace(point.place));
   const overview=zoom<OVERVIEW_ZOOM&&!searching;
-  const landmarkLimit=overview?primary.length:zoom<DETAIL_ZOOM&&!searching?MID_LANDMARKS:featured.length;
+  const landmarkLimit=overview?overviewIds.length:zoom<DETAIL_ZOOM&&!searching?MID_LANDMARKS:featured.length;
   const featuredIds=new Set(featured.slice(0,landmarkLimit).map(point=>point.place.id));
   const result:MapSprite[]=[];
   const cells=new Map<string,LocatedPlace[]>();
@@ -32,7 +36,7 @@ export function visibleMapSprites(points:LocatedPlace[],zoom:number,selectedId?:
     const selected=point.place.id===selectedId;
     if (featuredIds.has(point.place.id)||selected||(searching&&points.length<=10)) {
       const art=isFeaturedMapPlace(point.place);
-      const size=art?(overview?80:zoom<DETAIL_ZOOM?66:62):(selected?36:32);
+      const size=art?(overview?72:zoom<DETAIL_ZOOM?64:60):(selected?36:32);
       result.push({id:point.place.id,place:point.place,members:[point.place],position:point.position,width:size,height:size,kind:art?'landmark':'pin'});
     } else if (!overview) {
       // The overview stays clean; other places appear as pins and clusters on zoom.
