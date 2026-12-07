@@ -89,3 +89,9 @@
 /* The occupier's discount on each landmark tag; pink when it is yours to use. */
 .orbit-label-perk{flex-shrink:0;padding:0 4px;border-radius:7px;background:#f1eaf7;color:#8a6f9c;font-size:9px;line-height:13px;font-weight:800;font-variant-numeric:tabular-nums}
 .orbit-label-perk.is-mine{background:#e26aba;color:#fff}
+/* Round 17: thinner one-line name tags (16px) so they cover only the bottom edge of the art. */
+.orbit-label-button:not(.is-cluster){padding:1px 6px 1px 4px;border-radius:8px;line-height:12px}
+.orbit-label-button:not(.is-cluster) .orbit-label-name{line-height:12px}
+.orbit-label-button:not(.is-cluster) .orbit-label-flag{line-height:12px;width:13px}
+.orbit-label-button:not(.is-cluster) .orbit-label-flag .flag-icon{width:13px;height:9px}
+.orbit-label-button:not(.is-cluster) .orbit-label-perk{padding:0 3px;border-radius:6px;font-size:8.5px;line-height:11px}

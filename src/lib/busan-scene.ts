@@ -56,18 +56,18 @@ const overlaps = (a: Box,b: Box) => a.left<b.right&&a.right>b.left&&a.top<b.bott
 // ?floor=none is the first design (the wireframe) with the courses on it.
 // ?floor=mine keeps round 8's pink districts (switch: round 6 ?floor=soft),
 // ?floor=kyro round 5, ?floor=flag round 4, ?floor=none no territory; ?mesh=0 hides the wireframe.
-/** Round 15: the shop's "구마다 방문 1위 나라" map is the default: every district in
- * its first nation's pastel over the wireframe, with a flag name tag per district.
- * (Round 14's wireframe-first default stays at ?floor=none, its toggles at ?floor=wire-mine|wire-all.) */
-const DEFAULT_FLOOR: FloorStyle = 'soft';
+/** Round 17: back to round 14: 참김's original wireframe map is the default, and the
+ * toggle lays your land ('wire-mine') or every nation's ('wire-all') over it.
+ * (Round 15's district pastel map with district name tags stays at ?floor=soft.) */
+const DEFAULT_FLOOR: FloorStyle = 'none';
 /** Round 12: opens wide enough to show all four featured courses (A~D); ?zoom=1.45 is round 11's closer start. */
 const WEB_START_ZOOM = Number(new URLSearchParams(typeof window==='undefined'?'':window.location.search).get('zoom'))||1.1;
 /** Your own territory on the default floor: the app's soft pink. */
 const MINE_PINK='#f6b5d7';
 const DEFAULT_FLAG_OPACITY = .8;
-/** Landmark name tags sit on the art itself, this far up from its bottom (share
- * of the art's height): on 광안대교 that is the band between sea and sand. */
-const TAG_ON_ART = .2;
+/** Landmark name tags sit on the bottom edge of their art and cover only this share
+ * of its height (round 17: thinner tags, about 15% instead of 30~40%). */
+const TAG_COVER = .15;
 /** Crowded art shrinks to this size (share) before its tag is dropped. */
 const CROWDED_ART = .78;
 
@@ -99,7 +99,7 @@ export function createBusanScene(host: HTMLDivElement, compass: HTMLElement | nu
   // Round 14: the land web laid over the wireframe (the default floor's toggle).
   const isWire=()=>style==='wire-mine'||style==='wire-all';
   // Round 15: the floor family the page opened with; the toggle stays inside it.
-  const family=isWire()?'wire':isWeb()?'web':'district';
+  const family=style==='none'||isWire()?'wire':isWeb()?'web':'district';
   const buildTerrain=()=>{
     if(!isWeb())return buildDistrictFloor();
     const group=createBusanTerrain(undefined,{style:'none',mesh:isWire()&&mesh,onUpdate:()=>requestRender()});
@@ -199,7 +199,7 @@ export function createBusanScene(host: HTMLDivElement, compass: HTMLElement | nu
     // Landmark labels also carry the occupier's discount chip (round 7).
     const extra = detail ? 70 : 20;
     const labelWidth = Math.min(160, Math.max(detail ? 88 : 40, Math.ceil(textWidth) + extra));
-    const size = { width: labelWidth, height: 22 };
+    const size = { width: labelWidth, height: 16 };
     labelSizes.set(key, size);
     return size;
   }
@@ -257,7 +257,7 @@ export function createBusanScene(host: HTMLDivElement, compass: HTMLElement | nu
     const tagOnArt = (item: ScreenSprite, size: { width: number; height: number }) => {
       const cx = THREE.MathUtils.clamp(item.x, size.width / 2 + 5, width - size.width / 2 - 5);
       const bottom = markerLayer.artBottom(item.sprite), top = markerLayer.artHeight(item.sprite);
-      const cy = item.y - item.sprite.height * (bottom + (top - bottom) * TAG_ON_ART) - size.height / 2;
+      const cy = item.y - item.sprite.height * (bottom + (top - bottom) * TAG_COVER);
       return { x: cx, y: cy, box: { left: cx - size.width / 2 - 2, top: cy - 2, right: cx + size.width / 2 + 2, bottom: cy + size.height + 2 } };
     };
     const tagFits = (tag: { x: number; box: Box }, item: ScreenSprite) => Math.abs(tag.x - item.x) <= 42

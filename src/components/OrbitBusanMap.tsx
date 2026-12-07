@@ -41,11 +41,11 @@ export default function OrbitBusanMap({ selected, onSelect, filter = '추천', q
   // Round 14: the courses your nation is winning (their discount), and the next one to take.
   const won = useMemo(() => coursesWonBy(mine.code), [mine.code]);
   const nextCourse = useMemo(() => nextCourseFor(mine.code), [mine.code]);
-  // Round 15: 전체 (every district in its first nation's colour, like the shop map) by default;
-  // 우리 점령지 paints only yours, and pressing the chosen one again leaves the bare wireframe.
+  // Round 17 (as round 14): the bare wireframe by default; 우리 점령지 lays your land over it,
+  // 전체 every nation's, and pressing the same one again clears it. ?floor=soft is round 15.
   const [floor, setFloor] = useState<'none' | 'mine' | 'all'>(() => {
     const value = new URLSearchParams(window.location.search).get('floor') ?? '';
-    return !value || /^(soft|kyro|web-all|wire-all)$/.test(value) ? 'all' : /^(mine|web|wire-mine)$/.test(value) ? 'mine' : 'none';
+    return /^(soft|kyro|web-all|wire-all)$/.test(value) ? 'all' : /^(mine|web|wire-mine)$/.test(value) ? 'mine' : 'none';
   });
   const chooseFloor = (pick: 'mine' | 'all') => {
     const next = floor === pick ? 'none' : pick;
