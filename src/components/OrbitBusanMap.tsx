@@ -5,6 +5,7 @@ import { selectMapPlaces } from '@/lib/map-places';
 import { getMapNation, nationFill, nationForProfile } from '@/lib/map-nations';
 import { battlegrounds, formatVisitors, getOccupation, josa, nationPerks, occupationStandings, totalVisitors, withCheckin } from '@/lib/occupation';
 import { useNationDepth } from '@/lib/use-nation-depth';
+import { mapLabelName } from '@/lib/map-label';
 import { createBusanScene, type BusanScene, type MapHover, type MapLabel } from '@/lib/busan-scene';
 import { coursesWonBy, nextCourseFor } from '@/lib/course-standing';
 import { useBuust } from '@/lib/store';
@@ -134,7 +135,7 @@ export default function OrbitBusanMap({ selected, onSelect, filter = '추천', q
           data-cluster-id={label.place ? undefined : label.id}
           aria-label={label.place ? `${label.place.name} 정보 보기${nation ? `, ${nation.label} 여행자 ${perk}% 할인` : ''}` : `모여 있는 관광지 ${label.count}곳 확대`}
           onClick={event => { if (event.detail === 0) scene.current?.activate(label.id); }}
-        >{label.place ? <>{nation && <span className="orbit-label-flag" role="img" aria-label={`${nation.label} 방문자 1위 · 데모`} data-country-flag={nation.flag}><FlagIcon nation={nation} size={16} /></span>}<span className="orbit-label-name">{label.place.name}</span>{nation && <span className={`orbit-label-perk${nation.code === mine.code ? ' is-mine' : ''}`} aria-hidden="true">{perk}%</span>}</> : <>{label.count}곳 <Icon name="plus" size={11} /></>}</button>;
+        >{label.place ? <>{nation && <span className="orbit-label-flag" role="img" aria-label={`${nation.label} 방문자 1위 · 데모`} data-country-flag={nation.flag}><FlagIcon nation={nation} size={16} /></span>}<span className="orbit-label-name">{mapLabelName(label.place.name)}</span>{nation && <span className={`orbit-label-perk${nation.code === mine.code ? ' is-mine' : ''}`} aria-hidden="true">{perk}%</span>}</> : <>{label.count}곳 <Icon name="plus" size={11} /></>}</button>;
         })}
       </div>
     </div>

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { mapLabelName } from './map-label';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { createBusanTerrain, FLOOR_STYLES, mapPosition, type FloorStyle } from './busan-terrain';
 import { createMarkerLayer, type MapSprite } from './busan-markers';
@@ -12,6 +13,7 @@ import { flagImage, nationByCode, teamColor } from './map-nations';
 import { mapPriority, OVERVIEW_ZOOM, visibleMapSprites, type LocatedPlace } from './map-visibility';
 import type { Place } from './types';
 import { MAX_MAP_ZOOM } from './map-config';
+
 
 export type MapLabel = { id: string; kind: MapSprite['kind']; place?: Place; count?: number; x: number; y: number; width: number; height: number;
   /** Round 14: zoomed in past the overview: landmark tags carry the occupier's flag and discount.
@@ -190,7 +192,8 @@ export function createBusanScene(host: HTMLDivElement, compass: HTMLElement | nu
     const key = `${kind}:${detail}:${place.name}`;
     const cached = labelSizes.get(key);
     if (cached) return cached;
-    const textWidth = textContext?.measureText(place.name).width ?? place.name.length * 10;
+    const name = mapLabelName(place.name);
+    const textWidth = textContext?.measureText(name).width ?? name.length * 10;
     // Compact one-line pill. Landmark labels carry the occupier's flag; pins
     // already show it on the map, so their labels are the name alone.
     // Landmark labels also carry the occupier's discount chip (round 7).

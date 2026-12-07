@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { makeAiRoute } from '@/lib/data';
+import { nationTopRoute } from '@/lib/nation-picks';
 import { useBuust } from '@/lib/store';
 import { travelDemoRoute } from '@/lib/travel-demo';
 import { nationByCode } from '@/lib/map-nations';
@@ -20,7 +21,7 @@ export function TravelCurrentRoute({ onNavigate }: { onNavigate: (path: string) 
   function ask(value: string) {
     const clean = value.trim().slice(0, 160);
     if (!ready || !clean) return;
-    setCurrentRoute(makeAiRoute(clean));
+    setCurrentRoute(nationTopRoute(clean) ?? makeAiRoute(clean));
     onNavigate('/itinerary/current');
   }
 

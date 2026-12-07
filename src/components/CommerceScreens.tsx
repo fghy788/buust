@@ -149,10 +149,10 @@ export function ProductDetail({ id, landmarkId, onNavigate }: Navigate & { id: s
   </div>;
 }
 
-type Issued = { id: string; receipt?: ChainReceipt };
+type Issued = { id: string; receipt?: ChainReceipt; withFee?: boolean };
 
 /** Round 16: one minted voucher on the "NFT 이용권 발급 완료" receipt. */
-function MintReceipt({ id, receipt, onNavigate }: Navigate & Issued) {
+function MintReceipt({ id, receipt, withFee = false, onNavigate }: Navigate & Issued) {
   const store = useBuust();
   const ticket = store.tickets.find(value => value.id === id);
   const product = ticket && findProduct(ticket.productId);
@@ -172,6 +172,7 @@ function MintReceipt({ id, receipt, onNavigate }: Navigate & Issued) {
       <div><dt>네트워크</dt><dd>{DEMO_NETWORK}</dd></div>
       <div><dt>확정</dt><dd><b className="sp-fast">{confirmSeconds(id)}초</b> · 슬롯 {slotNumber(id).toLocaleString('en-US')}</dd></div>
       <div><dt>할인</dt><dd className="sp-discounts">{base > 0 && <span>{voucherOff ? `가게에서 쓰는 ${base}% 할인권` : `기본 혜택 −${base}%`}</span>}{nation && <NationDiscountLine nation={nation} discount={receipt!.discount} landmarkName={landmark?.name} more={base > 0 && !voucherOff} />}{base <= 0 && !nation && <span>일반 가격</span>}</dd></div>
+      {withFee && <div><dt>네트워크 수수료</dt><dd>{feeText}</dd></div>}
       <div><dt>낸 금액</dt><dd><b>{formatSol(paid)} SOL</b>{listPrice > paid && <del>{formatSol(listPrice)}</del>}</dd></div>
     </dl>
     <button className="sp-receipt-open" onClick={() => onNavigate(`/my/tickets/${id}`)}>이용권 QR 보기<Icon name="chevron-right" size={16} /></button>
@@ -233,8 +234,8 @@ export function CheckoutScreen({ onNavigate }: Navigate) {
     }, 0));
     return <div className="page-content commerce-page commerce-success sp-success">
       <div className="commerce-success-orb"><Icon name="check" size={35} strokeWidth={2} /></div><span className="eyebrow">MINTED WITH SOLANA PAY · DEMO</span><h1>NFT 이용권 발급 완료</h1><p className="muted">이용권 {issued.length}장이 내 지갑에 들어왔어요.<br />가게에서는 QR만 보여주면 돼요.</p>
-      <div className="commerce-issued-list">{issued.map(value => <MintReceipt key={value.id} {...value} onNavigate={onNavigate} />)}</div>
-      <section className="commerce-total glass sp-paid"><div className="commerce-inline"><span className="muted">네트워크 수수료</span><span>{feeText}</span></div><div className="commerce-total-rule" /><div className="commerce-inline"><b>결제한 금액</b><strong>{formatSol(paid)} <small>SOL</small></strong></div></section>
+      <div className="commerce-issued-list">{issued.map(value => <MintReceipt key={value.id} {...value} withFee={issued.length === 1} onNavigate={onNavigate} />)}</div>
+      {issued.length > 1 && <section className="commerce-total glass sp-paid"><div className="commerce-inline"><span className="muted">네트워크 수수료</span><span>{feeText}</span></div><div className="commerce-total-rule" /><div className="commerce-inline"><b>결제한 금액</b><strong>{formatSol(paid)} <small>SOL</small></strong></div></section>}
       <button className="btn btn-primary commerce-full" onClick={() => onNavigate('/my')}>내 이용권으로</button><button className="btn commerce-full" onClick={() => onNavigate('/')}>다른 장소 둘러보기</button><p className="commerce-demo-line"><SolanaMark />데모 거래, 실제 체인에 기록되지 않음</p>
     </div>;
   }

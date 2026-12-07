@@ -27,7 +27,7 @@ export function ShareScreen({ id, onNavigate }: { id: string; onNavigate: (path:
 
   const activeRoute = { ...route, title, subtitle: description, review };
   const details = shareDetails(activeRoute);
-  const standing = shareStanding(store.profile, activeRoute.stops.length);
+  const standing = shareStanding(store.profile, activeRoute.stops.length, store.checkins);
 
   async function download() {
     setSaving(true);
