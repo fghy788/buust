@@ -9,6 +9,8 @@ import { getOccupation, josa, sharePercent, standingAt, withCheckin } from '@/li
 import { featuredRoute, routeGain, routesThrough, type PlaceRoute } from '@/lib/place-routes';
 import { featuredCourse } from '@/lib/featured-courses';
 import { findShopLandmark } from '@/lib/shop-landmarks';
+import { useMapDeepLink } from '@/lib/map-deep-link';
+import { isHiddenPlace } from '@/lib/nation-depth';
 import { useBuust } from '@/lib/store';
 import type { Place } from '@/lib/types';
 import { BusanMap } from './BusanMap';
@@ -29,6 +31,13 @@ export function MapHome({ onNavigate }: { onNavigate: (path: string) => void }) 
   // Round 13: the featured course whose card is open (from its name tag on the map).
   const [courseId, setCourseId] = useState<string | null>(null);
   const [notice, setNotice] = useState('');
+  // Round 16: /?course=featured-e or /?place=<id> starts with that card open (once per address).
+  const link = useMapDeepLink();
+  const [linked, setLinked] = useState('');
+  if (link.key !== linked) {
+    setLinked(link.key);
+    if (link.course) { setCourseId(link.course.id); setSelected(null); } else if (link.place) { setSelected(link.place); setCourseId(null); }
+  }
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
   const mine = nationForProfile(store.profile.nation);
@@ -66,7 +75,9 @@ export function MapHome({ onNavigate }: { onNavigate: (path: string) => void }) 
   function checkIn() {
     if (!selected || !store.ready || !store.checkIn(selected.id)) return;
     const after = standingAt(withCheckin(getOccupation(selected), mine, 1), mine);
-    setNotice(after.leading && after.margin <= 1 ? `${josa(mine.label, '이', '가')} 이곳을 차지했어요!` : `${mine.label}에 방문 1명을 더했어요.`);
+    // Round 16: a hidden landmark counts 1.5 places toward your nation's depth.
+    const depth = isHiddenPlace(selected) ? ' 숨은 명소라 1.5곳으로 쳐요.' : '';
+    setNotice((after.leading && after.margin <= 1 ? `${josa(mine.label, '이', '가')} 이곳을 차지했어요!` : `${mine.label}에 방문 1명을 더했어요.`) + depth);
   }
   function openRoute(item: PlaceRoute) {
     // Round 13: a featured course opens its course card.

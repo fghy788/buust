@@ -201,7 +201,7 @@ export type FeaturedLine = { id: string; letter: string; title: string; color: s
 export type FeaturedLayer = {
   object: THREE.Group;
   /** Keeps the name tags a constant size on screen (and, round 14, inside the screen's width). */
-  update: (worldPerPixel: number, toScreen?: (position: THREE.Vector3) => { x: number; y: number }, width?: number) => void;
+  update: (worldPerPixel: number, toScreen?: (position: THREE.Vector3) => { x: number; y: number }, width?: number, avoid?: ScreenBox[], keepOff?: ScreenBox[]) => void;
   /** Round 13: the course whose name tag is under a tap (screen px), if any. */
   tagAt: (x: number, y: number, toScreen: (position: THREE.Vector3) => { x: number; y: number }) => string | undefined;
   /** Round 14: your nation; the courses it wins get a pink "N% 할인 중" chip. */
@@ -211,6 +211,7 @@ export type FeaturedLayer = {
   dispose: () => void;
 };
 const TAG_PX = 22;
+type ScreenBox = { left: number; top: number; right: number; bottom: number };
 const TAG_SCALE = 3;
 
 /**
@@ -222,7 +223,7 @@ export function createFeaturedLayer(lines: FeaturedLine[], onUpdate?: () => void
   const object = new THREE.Group();
   object.name = 'busan-featured-courses';
   const materials: THREE.Material[] = [], geometries: THREE.BufferGeometry[] = [], textures: THREE.Texture[] = [];
-  const tags: { id: string; sprite: THREE.Sprite; canvas: HTMLCanvasElement; draw: () => void; pill: () => number; shift: number }[] = [];
+  const tags: { id: string; sprite: THREE.Sprite; canvas: HTMLCanvasElement; draw: () => void; pill: () => number; shift: number; lift: number }[] = [];
   // Round 15: points along every line (about every 5 map units), for blockers().
   const trail: { point: THREE.Vector3; half: number }[] = [];
   let mine = initialMine, disposed = false;
@@ -330,7 +331,7 @@ export function createFeaturedLayer(lines: FeaturedLine[], onUpdate?: () => void
       texture.needsUpdate = true;
     };
     draw();
-    tags.push({ id: line.id, sprite, canvas, draw, pill: () => drawn, shift: 0 });
+    tags.push({ id: line.id, sprite, canvas, draw, pill: () => drawn, shift: 0, lift: 0 });
     materials.push(shadowMaterial, edgeMaterial, coreMaterial, dotMaterial, tagMaterial);
     geometries.push(shadowGeometry, edgeGeometry, coreGeometry, dotGeometry);
     textures.push(ringTexture, texture);
@@ -340,29 +341,50 @@ export function createFeaturedLayer(lines: FeaturedLine[], onUpdate?: () => void
   void document.fonts?.load('700 34px Pretendard').then(() => { if (disposed) return; tags.forEach(tag => tag.draw()); onUpdate?.(); }).catch(() => undefined);
   return {
     object,
-    update(worldPerPixel, toScreen, width) {
+    update(worldPerPixel, toScreen, width, avoid = [], keepOff = []) {
+      const placed: ScreenBox[] = [];
+      const hits = (a: ScreenBox, b: ScreenBox, pad: number) => !(a.right < b.left - pad || a.left > b.right + pad || a.bottom < b.top - pad || a.top > b.bottom + pad);
       for (const tag of tags) {
         const { sprite, canvas } = tag;
         const tall = (canvas.height / canvas.width);
         const wide = canvas.width / TAG_SCALE * worldPerPixel;
         sprite.scale.set(wide, wide * tall, 1);
         // Round 14: a tag near the edge slides sideways (its anchor moves) so the whole pill shows.
-        let shift = 0;
+        let shift = 0, lift = 0;
         if (toScreen && width) {
           const at = toScreen(sprite.position), half = tag.pill() / TAG_SCALE / 2, margin = 6;
           if (at.x - half < margin) shift = margin - (at.x - half);
           else if (at.x + half > width - margin) shift = width - margin - (at.x + half);
+          // Round 16: a tag under a corner button (rotate, zoom) moves to the first spot clear of
+          // the buttons, the tags placed before it and keepOff (the ticker).
+          const halfTall = canvas.height / TAG_SCALE / 2;
+          const boxAt = (dx: number, dy: number) => ({ left: at.x + dx - half, right: at.x + dx + half, top: at.y + dy - halfTall, bottom: at.y + dy + halfTall });
+          const corner = avoid.find(box => hits(boxAt(shift, 0), box, 4));
+          if (corner) {
+            const side = corner.left + corner.right < width ? corner.right + margin + half - at.x : corner.left - margin - half - at.x;
+            // Beside it; if another tag is there, just under or over that tag; else above or below the button.
+            const neighbour = placed.find(other => hits(boxAt(side, 0), other, 2));
+            const spots = [[side, 0], ...neighbour ? [[side, neighbour.bottom + 4 + halfTall - at.y], [side, neighbour.top - 4 - halfTall - at.y]] : [],
+              [shift, corner.top - margin - halfTall - at.y], [shift, corner.bottom + margin + halfTall - at.y]];
+            const free = spots.find(([dx, dy]) => {
+              const box = boxAt(dx, dy);
+              return box.left >= 0 && box.right <= width && box.top >= 0 && ![...avoid, ...keepOff, ...placed].some(other => hits(box, other, 2));
+            });
+            [shift, lift] = free ?? spots[0];
+          }
+          placed.push(boxAt(shift, lift));
         }
         tag.shift = shift;
-        sprite.center.set(.5 - shift / (canvas.width / TAG_SCALE), .5);
+        tag.lift = lift;
+        sprite.center.set(.5 - shift / (canvas.width / TAG_SCALE), .5 + lift / (canvas.height / TAG_SCALE));
       }
     },
     tagAt(x, y, toScreen) {
       if (!object.visible) return undefined;
       // Last drawn is on top: check from the end.
-      for (const { id, sprite, canvas, pill, shift } of [...tags].reverse()) {
+      for (const { id, sprite, canvas, pill, shift, lift } of [...tags].reverse()) {
         const at = toScreen(sprite.position);
-        if (Math.abs(x - at.x - shift) <= pill() / TAG_SCALE / 2 + 4 && Math.abs(y - at.y) <= canvas.height / TAG_SCALE / 2 + 6) return id;
+        if (Math.abs(x - at.x - shift) <= pill() / TAG_SCALE / 2 + 4 && Math.abs(y - at.y - lift) <= canvas.height / TAG_SCALE / 2 + 6) return id;
       }
       return undefined;
     },
@@ -370,9 +392,9 @@ export function createFeaturedLayer(lines: FeaturedLine[], onUpdate?: () => void
       if (!object.visible) return { tags: [], lines: [] };
       return {
         lines: trail.map(({ point, half }) => { const at = toScreen(point); return { left: at.x - half, right: at.x + half, top: at.y - half, bottom: at.y + half }; }),
-        tags: tags.map(({ sprite, canvas, pill, shift }) => {
+        tags: tags.map(({ sprite, canvas, pill, shift, lift }) => {
           const at = toScreen(sprite.position), half = pill() / TAG_SCALE / 2, tall = canvas.height / TAG_SCALE / 2;
-          return { left: at.x + shift - half - 3, right: at.x + shift + half + 3, top: at.y - tall - 2, bottom: at.y + tall + 2 };
+          return { left: at.x + shift - half - 3, right: at.x + shift + half + 3, top: at.y + lift - tall - 2, bottom: at.y + lift + tall + 2 };
         }),
       };
     },

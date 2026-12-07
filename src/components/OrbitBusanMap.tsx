@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { selectMapPlaces } from '@/lib/map-places';
 import { getMapNation, nationFill, nationForProfile } from '@/lib/map-nations';
-import { battlegrounds, formatVisitors, getOccupation, josa, nationPerks, nationSummary, occupationStandings, totalVisitors, withCheckin } from '@/lib/occupation';
+import { battlegrounds, formatVisitors, getOccupation, josa, nationPerks, occupationStandings, totalVisitors, withCheckin } from '@/lib/occupation';
+import { useNationDepth } from '@/lib/use-nation-depth';
 import { createBusanScene, type BusanScene, type MapHover, type MapLabel } from '@/lib/busan-scene';
 import { coursesWonBy, nextCourseFor } from '@/lib/course-standing';
 import { useBuust } from '@/lib/store';
@@ -12,6 +13,7 @@ import { FlatBusanMap, type BusanMapProps } from './BusanMap';
 import { MapPlacesList } from './MapPlacesList';
 import { Icon } from './Icon';
 import { FlagIcon, OccupationWhy, TerritoryTicker } from './MapOccupation';
+import { DepthMineLine, DepthRule, DepthStandings } from './MapDepthRanking';
 import './orbit-busan-map.css';
 
 export default function OrbitBusanMap({ selected, onSelect, filter = '추천', query = '', small = false, route = null, routeColor, onCourse }: BusanMapProps) {
@@ -32,7 +34,8 @@ export default function OrbitBusanMap({ selected, onSelect, filter = '추천', q
   const hoverCard = useRef<HTMLDivElement>(null);
   const { profile, checkins } = useBuust();
   const mine = nationForProfile(profile.nation);
-  const myStanding = nationSummary(mine);
+  // Round 16: the nation ranking is by depth (places per traveller), not by crowd.
+  const { standing: myStanding, ranking: depthRanking } = useNationDepth();
   const perks = useMemo(() => nationPerks(mine), [mine]);
   // Round 14: the courses your nation is winning (their discount), and the next one to take.
   const won = useMemo(() => coursesWonBy(mine.code), [mine.code]);
@@ -142,11 +145,11 @@ export default function OrbitBusanMap({ selected, onSelect, filter = '추천', q
     </div>}
     <button className="orbit-place-list glass" aria-label={`관광지 ${shown.length}곳 목록 보기`} onClick={() => { setHelp(false); setStandings(false); setList(shown); }}><Icon name="pin" size={12} />{shown.length}곳 <span>목록</span></button>
     <button className="orbit-occupation glass" aria-expanded={standings}
-      aria-label={small ? `부산 누적 방문 ${formatVisitors(totalVisitors)}명. 1위부터 ${occupationStandings.slice(0, 3).map(item => `${item.nation.label} ${formatVisitors(item.visitors)}명`).join(', ')}. 나라별 현황 보기` : `내 나라 ${mine.label} ${myStanding.rank}위, ${won[0] ? `${won[0].course.title} ${won[0].leader.discount}% 할인 중` : `1위 명소 ${perks.held}곳에서 최대 ${perks.maxDiscount}% 할인`}. 나라별 현황 보기`}
+      aria-label={small ? `부산 누적 방문 ${formatVisitors(totalVisitors)}명. 1위부터 ${occupationStandings.slice(0, 3).map(item => `${item.nation.label} ${formatVisitors(item.visitors)}명`).join(', ')}. 나라별 현황 보기` : `내 나라 ${mine.label} 깊이 ${myStanding.rank}위, 1인당 ${myStanding.label}곳, ${won[0] ? `${won[0].course.title} ${won[0].leader.discount}% 할인 중` : `1위 명소 ${perks.held}곳에서 최대 ${perks.maxDiscount}% 할인`}. 나라별 현황 보기`}
       onClick={() => { setHelp(false); setStandings(!standings); }}>
       {/* Round 14: your nation (from your profile) and its rank, then where it is on sale right now:
           its best course, or (no course won, e.g. Korea) its best landmark discount. */}
-      {!small && <span className="orbit-occupation-row is-mine"><FlagIcon nation={mine} size={15} /><span className="orbit-occupation-me"><small>내 나라</small> {mine.label} <b>{myStanding.rank}위</b></span></span>}
+      {!small && <span className="orbit-occupation-row is-mine"><FlagIcon nation={mine} size={15} /><span className="orbit-occupation-me"><small>내 나라</small> {mine.label} <b>{myStanding.rank}위</b> · 1인당 {myStanding.label}곳</span></span>}
       {!small && <span className="orbit-occupation-perk is-chip"><Icon name="ticket" size={11} />{won[0]
         ? <><b>{won[0].course.title}</b> {won[0].leader.discount}% 할인 중{won.length > 1 && <i>+{won.length - 1}</i>}</>
         : <>명소 {perks.held}곳 최대 <b>{perks.maxDiscount}%</b> 할인 중</>}</span>}
@@ -158,11 +161,13 @@ export default function OrbitBusanMap({ selected, onSelect, filter = '추천', q
       </span>}
       {small && <span className="orbit-occupation-share" aria-hidden="true">{occupationStandings.map(item => <i key={item.nation.code} style={{ flexGrow: item.visitors, background: nationFill(item.nation) }} />)}</span>}
     </button>
-    {standings && <div className="orbit-occupation-panel glass" role="dialog" aria-label="나라별 누적 방문 현황">
-      <div className="orbit-occupation-head"><strong>나라별 누적 방문 <span>{formatVisitors(totalVisitors)}명</span></strong><button aria-label="방문 현황 닫기" onClick={() => setStandings(false)}><Icon name="close" size={13} /></button></div>
+    {standings && <div className="orbit-occupation-panel glass" role="dialog" aria-label="나라별 깊이 순위">
+      <div className="orbit-occupation-head"><strong>나라별 깊이 순위 <span>방문 {formatVisitors(totalVisitors)}명</span></strong><button aria-label="방문 현황 닫기" onClick={() => setStandings(false)}><Icon name="close" size={13} /></button></div>
+      <DepthRule />
       {/* Round 14: your nation first: the courses it has won (tap to open), and the next one. */}
       <section className="occ-mine" aria-label={`내 나라 ${mine.label}`}>
         <p className="occ-mine-head"><FlagIcon nation={mine} size={18} /><span>내 나라 <b>{mine.label}</b></span><em>{myStanding.rank}위</em></p>
+        <DepthMineLine standing={myStanding} />
         {won.length > 0 && <ul className="occ-mine-courses">{won.map(item => <li key={item.course.id}>
           <button onClick={() => { setStandings(false); onCourse?.(item.course.id); }} aria-label={`${item.course.title} ${item.leader.discount}% 할인 중. 코스 보기`}>
             <span className="occ-course-badge" style={{ background: item.course.color }}>{item.course.letter}</span>{item.course.title}<b>{item.leader.discount}% 할인 중</b>
@@ -176,24 +181,8 @@ export default function OrbitBusanMap({ selected, onSelect, filter = '추천', q
       {/* What first place is worth, and the closest landmark to take next. */}
       <p className="orbit-occupation-perk is-panel"><Icon name="ticket" size={11} />명소 1위 혜택<b>{perks.held}곳에서 최대 {perks.maxDiscount}% 할인</b></p>
       {perks.next && <p className="orbit-occupation-next is-panel"><Icon name="bolt" size={11} />다음 목표<b>{perks.next.place.name}</b>{perks.next.standing.margin.toLocaleString('ko-KR')}명 차 · 뺏으면 {perks.next.occupation.discount}%</p>}
-      {/* KYRO's battle podium: 2nd, 1st (crowned), 3rd, each with its territory. */}
-      <div className="occ-podium" aria-hidden="true">{[1, 0, 2].map(rank => {
-        const item = occupationStandings[rank];
-        if (!item) return null;
-        return <div key={item.nation.code} className={`occ-podium-step is-${rank + 1}${item.nation.code === mine.code ? ' is-mine' : ''}`}>
-          {rank === 0 && <span className="occ-podium-crown">👑</span>}
-          <span className="occ-podium-flag" style={{ borderColor: nationFill(item.nation) }}><FlagIcon nation={item.nation} size={28} /></span>
-          <span className="occ-podium-name">{item.nation.label}</span>
-          <span className="occ-podium-held">{item.districts}개 구</span>
-          <span className="occ-podium-block" style={{ background: nationFill(item.nation) }}>{rank + 1}</span>
-        </div>;
-      })}</div>
-      <ol>{occupationStandings.map((item, index) => <li key={item.nation.code} className={item.nation.code === mine.code ? 'is-mine' : undefined}>
-        <span className="rank">{index + 1}</span><span className="flag" aria-hidden="true"><FlagIcon nation={item.nation} size={16} /></span><span className="name">{item.nation.label}{item.nation.code === mine.code && <i className="occ-me">나</i>}</span>
-        <span className="bar" aria-hidden="true"><i style={{ width: `${Math.max(6, Math.round(item.visitors / occupationStandings[0].visitors * 100))}%`, background: nationFill(item.nation) }} /></span>
-        <span className="count">{formatVisitors(item.visitors)}</span>
-        <span className="held" title="1위인 구">{item.districts ? `${item.districts}개 구` : '-'}</span>
-      </li>)}</ol>
+      {/* KYRO's battle podium, now by depth (Round 16): 2nd, 1st (crowned), 3rd, then the full list. */}
+      <DepthStandings ranking={depthRanking} mine={mine} />
       <h3><Icon name="bolt" size={12} />격전지</h3>
       <ul className="occ-battles">{battlegrounds.slice(0, 3).map(({ place, occupation }) => <li key={place.id}>
         <span className="place">{place.name}</span>
