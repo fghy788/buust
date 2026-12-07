@@ -10,6 +10,7 @@ import { RouteMap } from './BusanMap';
 import { Icon } from './Icon';
 import { MyBusanConquest } from './MyBusanConquest';
 import { RouteDeleteButton } from './RouteDeleteButton';
+import { RouteSnapshot } from './RouteSnapshot';
 import { TravelUgc } from './SocialUgc';
 import { TravelCurrentRoute } from './TravelCurrentRoute';
 import './explore.css';
@@ -29,8 +30,8 @@ function TravelCard({ route, onNavigate }: { route: Itinerary } & ScreenProps) {
   const { likedRouteIds, toggleLike } = useBuust();
   const liked = likedRouteIds.includes(route.id);
   return <article className="ex-travel-card">
-    <button className="ex-travel-map" onClick={() => onNavigate(`/travel/${route.id}`)} aria-label={`${route.author}의 ${route.title} 상세 보기`}>
-      <RouteMap route={route} compact /><span className="ex-map-tag">{route.stops.length}곳 · {route.duration}</span>
+    <button className="ex-travel-map has-snapshot" onClick={() => onNavigate(`/travel/${route.id}`)} aria-label={`${route.author}의 ${route.title} 상세 보기, ${route.stops.length}곳 · ${route.duration}`}>
+      <RouteSnapshot route={route} />
     </button>
     <div className="ex-travel-card-info">
       <div className="ex-author-row"><span><Avatar route={route} small />{route.author}</span><button className={`ex-like ${liked ? 'ex-liked' : ''}`} onClick={() => toggleLike(route.id)} aria-label={`${route.title} ${liked ? '좋아요 취소' : '좋아요'}`} aria-pressed={liked}><Icon name="heart" size={17} /></button></div>

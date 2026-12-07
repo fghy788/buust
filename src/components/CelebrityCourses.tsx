@@ -35,6 +35,8 @@ const postedAgo = ['2시간 전', '5시간 전', '어제', '2일 전', '3일 전
 const seed = (text: string) => [...text].reduce((total, char) => (total * 31 + char.charCodeAt(0)) >>> 0, 7);
 const count = (value: number) => value >= 1000 ? `${(value / 1000).toFixed(1).replace(/\.0$/, '')}천` : String(value);
 const hashtag = (text: string) => `#${text.replace(/[\s·,()]/g, '')}`;
+/** Travellers who walked a course (demo, stable per course). */
+const courseVisitors = (id: string) => 640 + seed(`${id}:visits`) % 2900;
 
 export function CelebrityCoursesScreen({ onNavigate }: CelebrityCoursesScreenProps) {
   const [artist, setArtist] = useState('전체');
@@ -53,7 +55,13 @@ export function CelebrityCoursesScreen({ onNavigate }: CelebrityCoursesScreenPro
     </div>
 
     <div className="course-picks" aria-label="추천 코스">
-      {featured.map(({ id, label, tag, route }, index) => { const post = courseUgc[id]; return <article key={id} className="course-pick glass">
+      {featured.map(({ id, label, tag, route }, index) => {
+        const post = courseUgc[id];
+        // Round 18: likes and visitors on each pick (demo numbers, stable per course).
+        const liked = likedRouteIds.includes(route.id);
+        const likes = (post?.likes ?? 380 + seed(route.id) % 4200) + (liked ? 1 : 0);
+        const visitors = courseVisitors(route.id);
+        return <article key={id} className="course-pick glass">
         <button type="button" className="course-pick-open" onClick={() => onNavigate(`/courses/${route.id}`)} aria-label={`${label}: ${route.title} 코스 상세 보기`}>
           <span className="course-pick-image">
             <img src={route.image} alt="" loading="eager" />
@@ -67,6 +75,10 @@ export function CelebrityCoursesScreen({ onNavigate }: CelebrityCoursesScreenPro
           <UgcByline post={post} compact />
           <UgcText post={post} lines={3} />
         </div> : <span className="course-pick-title">{route.title}</span>}
+        <div className="course-pick-social">
+          <button type="button" className={`course-pick-like ${liked ? 'is-liked' : ''}`} aria-pressed={liked} aria-label={`${label} 좋아요 ${likes}개${liked ? ', 좋아요 취소' : ''}`} onClick={() => toggleLike(route.id)}><Icon name="heart" size={15} /><b>{likes.toLocaleString('ko-KR')}</b></button>
+          <span className="course-pick-visits"><Icon name="user" size={12} /><span><b>{visitors.toLocaleString('ko-KR')}명</b>이 다녀갔어요</span></span>
+        </div>
         <span className="course-pick-meta"><span><Icon name="pin" size={12} />{route.stops.length}곳</span><span><Icon name="clock" size={12} />{shortDuration(route)}</span></span>
       </article>; })}
     </div>

@@ -1,5 +1,5 @@
 import { findRestaurant, distanceFrom } from './catalog';
-import { findProduct, productsForRestaurant } from './data';
+import { discountPercent, findProduct, productsForRestaurant } from './data';
 import type { MapNation } from './map-nations';
 import { getOccupationById, standingAt, type Occupation } from './occupation';
 import { landmarkHotelIds, localMerchants, merchantsNear } from './shop-catalog';
@@ -90,6 +90,15 @@ export const maxLandmarkDiscount = landmarks.reduce((max, item) => Math.max(max,
 
 export type NationDeal = { landmark: ShopAttraction; occupation: Occupation; product: Product; price: number };
 const isPhoto = (src: string) => src.startsWith('/assets/photos/');
+/** One meal or drink voucher near a landmark, a real photo first. */
+function landmarkVoucher(landmark: ShopAttraction): Product | undefined {
+  const nearby = hasShopCoordinates(landmark) ? merchantsNear(landmark).flatMap(merchant => merchant.productIds) : [];
+  const candidates = [
+    ...nearby.flatMap(id => findProduct(id) ?? []),
+    ...restaurantsForShopLandmark(landmark, 12).flatMap(restaurant => productsForRestaurant(restaurant.id)),
+  ].filter(product => product.kind === '식사권' || product.kind === '음료권');
+  return candidates.find(item => isPhoto(item.image)) ?? candidates[0];
+}
 const dealCache = new Map<string, NationDeal[]>();
 /** Vouchers you can get cheaper right now because your nation leads the landmark: one per landmark, biggest discount first. */
 export function dealsForNation(mine: MapNation, limit = 8): NationDeal[] {
@@ -98,16 +107,37 @@ export function dealsForNation(mine: MapNation, limit = 8): NationDeal[] {
   const held = featured.filter(item => item.occupation.nation.code === mine.code)
     .sort((a, b) => b.occupation.discount - a.occupation.discount || b.occupation.total - a.occupation.total);
   const deals = held.flatMap(({ landmark, occupation }) => {
-    const nearby = hasShopCoordinates(landmark) ? merchantsNear(landmark).flatMap(merchant => merchant.productIds) : [];
-    const candidates = [
-      ...nearby.flatMap(id => findProduct(id) ?? []),
-      ...restaurantsForShopLandmark(landmark, 12).flatMap(restaurant => productsForRestaurant(restaurant.id)),
-    ].filter(product => product.kind === '식사권' || product.kind === '음료권');
-    const product = candidates.find(item => isPhoto(item.image)) ?? candidates[0];
+    const product = landmarkVoucher(landmark);
     return product ? [{ landmark, occupation, product, price: roundSol(product.price * (1 - occupation.discount / 100)) }] : [];
   });
   dealCache.set(mine.code, deals);
   return deals.slice(0, limit);
+}
+
+/** Round 18: a landmark another nation leads, where the shop's own voucher discount still applies to you. */
+export type OpenDeal = { landmark: ShopAttraction; occupation: Occupation; product: Product; base: number; rank: number; behind: number };
+const openCache = new Map<string, OpenDeal[]>();
+/** Landmarks your nation does not lead but whose vouchers are still discounted for everyone:
+ *  closest to your nation taking first place come first, so the list doubles as "where to go next". */
+export function openDealsForNation(mine: MapNation, limit = 8): OpenDeal[] {
+  const cached = openCache.get(mine.code);
+  if (cached) return cached.slice(0, limit);
+  const deals = featured.filter(item => item.occupation.nation.code !== mine.code).flatMap(({ landmark, occupation }) => {
+    const product = landmarkVoucher(landmark);
+    const base = product ? discountPercent(product) : 0;
+    if (!product || base <= 0) return [];
+    const standing = standingAt(occupation, mine);
+    return [{ landmark, occupation, product, base, rank: standing.rank, behind: standing.margin }];
+  }).sort((a, b) => a.behind / a.occupation.total - b.behind / b.occupation.total);
+  openCache.set(mine.code, deals);
+  return deals.slice(0, limit);
+}
+
+/** Round 18: your nation's landmarks first (keeping the catalogue order inside each group). */
+export function heldFirst<T extends { placeId: string }>(items: readonly T[], mine: MapNation | null): T[] {
+  if (!mine) return [...items];
+  const held = (item: T) => getOccupationById(item.placeId)?.nation.code === mine.code ? 0 : 1;
+  return items.map((item, index) => ({ item, index, key: held(item) })).sort((a, b) => a.key - b.key || a.index - b.index).map(entry => entry.item);
 }
 
 /** Sessionstorage hint: the landmark a voucher was opened from, so checkout prices it the same way. */

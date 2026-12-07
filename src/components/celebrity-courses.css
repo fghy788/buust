@@ -46,3 +46,15 @@
 .course-post-stops svg{color:#b9a5c4}
 .course-post-tags{margin:6px 0 0;font-size:12px;line-height:1.5;color:#8b5fb0;word-break:keep-all}
 @media(prefers-reduced-motion:reduce){.course-post-media img{transition:none}}
+
+/* Round 18: likes and visitor count on the four picks. */
+.course-pick-social{display:flex;flex-direction:column;align-items:flex-start;gap:4px;margin:8px 11px 0}
+.course-pick-like{display:inline-flex;align-items:center;gap:4px;padding:3px 9px 3px 7px;border-radius:14px;border:1px solid #f3dcea;background:#fff6fb;color:#8c4d78;font-size:12px;cursor:pointer;font-variant-numeric:tabular-nums}
+.course-pick-like b{font-weight:750}
+.course-pick-like.is-liked{color:#e0569f;border-color:#f6bfdc;background:#ffeef7}
+.course-pick-like.is-liked svg{fill:#e0569f}
+.course-pick-like:focus-visible{outline:2px solid #b464a6;outline-offset:2px}
+.course-pick-visits{display:inline-flex;align-items:center;gap:3px;font-size:11px;color:#7a6a84;letter-spacing:-.2px;white-space:nowrap}
+.course-pick-visits b{color:#4f3d5a;font-weight:750;font-variant-numeric:tabular-nums}
+.course-pick-visits svg{color:#a07fb0}
+.course-pick-social+.course-pick-meta{margin-top:8px}
