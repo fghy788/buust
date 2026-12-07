@@ -204,7 +204,7 @@ export type FeaturedLayer = {
   update: (worldPerPixel: number, toScreen?: (position: THREE.Vector3) => { x: number; y: number }, width?: number, avoid?: ScreenBox[], keepOff?: ScreenBox[]) => void;
   /** Round 13: the course whose name tag is under a tap (screen px), if any. */
   tagAt: (x: number, y: number, toScreen: (position: THREE.Vector3) => { x: number; y: number }) => string | undefined;
-  /** Round 14: your nation; the courses it wins get a pink "N% 할인 중" chip. */
+  /** Round 14: your nation; round 17: the courses it wins glow pink (same length as the others). */
   setMine: (code: string) => void;
   /** Round 15: screen boxes of the tags and lines, so district name tags can keep clear of them. */
   blockers: (toScreen: (position: THREE.Vector3) => { x: number; y: number }) => Record<'tags' | 'lines', { left: number; top: number; right: number; bottom: number }[]>;
@@ -223,7 +223,7 @@ export function createFeaturedLayer(lines: FeaturedLine[], onUpdate?: () => void
   const object = new THREE.Group();
   object.name = 'busan-featured-courses';
   const materials: THREE.Material[] = [], geometries: THREE.BufferGeometry[] = [], textures: THREE.Texture[] = [];
-  const tags: { id: string; sprite: THREE.Sprite; canvas: HTMLCanvasElement; draw: () => void; pill: () => number; shift: number; lift: number }[] = [];
+  const tags: { id: string; sprite: THREE.Sprite; canvas: HTMLCanvasElement; draw: () => void; pill: () => number; tall: number; shift: number; lift: number }[] = [];
   // Round 15: points along every line (about every 5 map units), for blockers().
   const trail: { point: THREE.Vector3; half: number }[] = [];
   let mine = initialMine, disposed = false;
@@ -276,27 +276,39 @@ export function createFeaturedLayer(lines: FeaturedLine[], onUpdate?: () => void
     const font = `750 ${11.5 * scale}px Pretendard, -apple-system, "Apple SD Gothic Neo", sans-serif`;
     const chipFont = `800 ${9.5 * scale}px Pretendard, -apple-system, "Apple SD Gothic Neo", sans-serif`;
     const context = canvas.getContext('2d')!;
-    // Round 14: a chip after the name: the winning nation's flag and its course
-    // discount; on your own nation's course it turns pink and reads "N% 할인 중".
+    // Round 14: a chip after the name: the winning nation's flag and its course discount.
+    // Round 17: on your own nation's course the tag keeps the same length (no "할인 중"
+    // text pushing it over the art); the chip turns pink and the pill glows like a neon tube.
     const leader = line.leader;
-    const chipText = (isMine: boolean) => leader ? (isMine ? `${leader.discount}% 할인 중` : `${leader.discount}%`) : '';
+    const chipText = leader ? `${leader.discount}%` : '';
+    // Room around the pill for that glow (canvas px).
+    const glow = 7 * scale;
     const flagW = 13 * scale, flagH = 9.75 * scale, chipH = height - pad * 2;
     const chipWidth = (text: string) => { context.font = chipFont; return text ? 5 * scale + flagW + 3.5 * scale + context.measureText(text).width + 6 * scale : 0; };
     const pillWidth = (text: string) => { const chip = chipWidth(text); context.font = font; return pad + badge + 5 * scale + context.measureText(line.title).width + (chip ? 6 * scale + chip + pad : 8 * scale); };
     // The canvas keeps one size (a resized texture cannot be re-uploaded): sized
     // for the longest chip, with slack for the font swap.
-    canvas.width = Math.ceil(pillWidth(chipText(true)) * 1.12 + rim * 2 + 4);
-    canvas.height = height + rim * 2 + 4;
+    canvas.width = Math.ceil(pillWidth(chipText) * 1.12 + rim * 2 + 4 + glow * 2);
+    canvas.height = height + rim * 2 + 4 + glow * 2;
     let drawn = 0;
     const draw = () => {
       context.clearRect(0, 0, canvas.width, canvas.height);
       const isMine = !!leader && leader.code === mine;
-      const text = chipText(isMine);
-      const pill = Math.min(canvas.width - 4 - rim * 2, pillWidth(text));
+      const text = chipText;
+      const pill = Math.min(canvas.width - 4 - rim * 2 - glow * 2, pillWidth(text));
       drawn = pill;
       context.font = font;
-      const left = (canvas.width - pill) / 2, top = 1 + rim;
+      const left = (canvas.width - pill) / 2, top = 1 + rim + glow;
       const r = height / 2;
+      if (isMine) {
+        // Neon halo: a soft pink glow outside the rim, then a thin bright ring.
+        context.save();
+        context.shadowColor = 'rgba(255,61,170,.9)'; context.shadowBlur = 6 * scale;
+        context.lineWidth = 2.2 * scale; context.strokeStyle = '#ff7cc8';
+        context.beginPath(); context.roundRect(left - rim, top - rim, pill + rim * 2, height + rim * 2, r + rim); context.stroke();
+        context.stroke();
+        context.restore();
+      }
       context.save();
       context.shadowColor = 'rgba(45,31,61,.28)'; context.shadowBlur = 6; context.shadowOffsetY = 1.5;
       context.fillStyle = '#ffffff';
@@ -331,7 +343,7 @@ export function createFeaturedLayer(lines: FeaturedLine[], onUpdate?: () => void
       texture.needsUpdate = true;
     };
     draw();
-    tags.push({ id: line.id, sprite, canvas, draw, pill: () => drawn, shift: 0, lift: 0 });
+    tags.push({ id: line.id, sprite, canvas, draw, pill: () => drawn, tall: (height + rim * 2 + 4) / scale / 2, shift: 0, lift: 0 });
     materials.push(shadowMaterial, edgeMaterial, coreMaterial, dotMaterial, tagMaterial);
     geometries.push(shadowGeometry, edgeGeometry, coreGeometry, dotGeometry);
     textures.push(ringTexture, texture);
@@ -357,7 +369,7 @@ export function createFeaturedLayer(lines: FeaturedLine[], onUpdate?: () => void
           else if (at.x + half > width - margin) shift = width - margin - (at.x + half);
           // Round 16: a tag under a corner button (rotate, zoom) moves to the first spot clear of
           // the buttons, the tags placed before it and keepOff (the ticker).
-          const halfTall = canvas.height / TAG_SCALE / 2;
+          const halfTall = tag.tall;
           const boxAt = (dx: number, dy: number) => ({ left: at.x + dx - half, right: at.x + dx + half, top: at.y + dy - halfTall, bottom: at.y + dy + halfTall });
           const corner = avoid.find(box => hits(boxAt(shift, 0), box, 4));
           if (corner) {
@@ -382,9 +394,9 @@ export function createFeaturedLayer(lines: FeaturedLine[], onUpdate?: () => void
     tagAt(x, y, toScreen) {
       if (!object.visible) return undefined;
       // Last drawn is on top: check from the end.
-      for (const { id, sprite, canvas, pill, shift, lift } of [...tags].reverse()) {
+      for (const { id, sprite, pill, tall, shift, lift } of [...tags].reverse()) {
         const at = toScreen(sprite.position);
-        if (Math.abs(x - at.x - shift) <= pill() / TAG_SCALE / 2 + 4 && Math.abs(y - at.y - lift) <= canvas.height / TAG_SCALE / 2 + 6) return id;
+        if (Math.abs(x - at.x - shift) <= pill() / TAG_SCALE / 2 + 4 && Math.abs(y - at.y - lift) <= tall + 6) return id;
       }
       return undefined;
     },
@@ -392,8 +404,8 @@ export function createFeaturedLayer(lines: FeaturedLine[], onUpdate?: () => void
       if (!object.visible) return { tags: [], lines: [] };
       return {
         lines: trail.map(({ point, half }) => { const at = toScreen(point); return { left: at.x - half, right: at.x + half, top: at.y - half, bottom: at.y + half }; }),
-        tags: tags.map(({ sprite, canvas, pill, shift, lift }) => {
-          const at = toScreen(sprite.position), half = pill() / TAG_SCALE / 2, tall = canvas.height / TAG_SCALE / 2;
+        tags: tags.map(({ sprite, pill, tall, shift, lift }) => {
+          const at = toScreen(sprite.position), half = pill() / TAG_SCALE / 2;
           return { left: at.x + shift - half - 3, right: at.x + shift + half + 3, top: at.y + lift - tall - 2, bottom: at.y + lift + tall + 2 };
         }),
       };
