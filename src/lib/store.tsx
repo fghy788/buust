@@ -22,6 +22,8 @@ type DemoState = {
   demoTicketsSeeded: boolean;
   /** Places the traveller checked in at (demo): each adds one visit for their nation. */
   checkins: string[];
+  /** Round 16: Yuki's sample check-ins are added once, like the sample vouchers. */
+  demoCheckinsSeeded: boolean;
 };
 type PurchaseResult = { ok: boolean; error?: string; ticketIds?: string[] };
 type BuustContextValue = DemoState & {
@@ -48,8 +50,11 @@ const demoTickets = (): Ticket[] => [
   { id: 'demo-ticket-dinner', productId: 'seafood-table', purchasedAt: '2026-12-04T09:05:00.000Z', status: 'available', booking: { date: '2026-12-15', guests: 2 } },
   { id: 'demo-ticket-stay', productId: 'ananti-stay', purchasedAt: '2026-12-03T14:40:00.000Z', status: 'available', booking: { date: '2026-12-16', guests: 2 } },
 ];
+// Round 16: the demo traveller is Yuki from Japan (hidden spots first), so the map reads as a visitor's.
+const demoCheckins = (): string[] => ['vb-place-325', 'vb-place-255', 'gamcheon'];
+const demoPersona = (profile: Profile): Profile => profile.name === '여행자' && profile.nation === '대한민국' ? initialState().profile : profile;
 const initialState = (): DemoState => ({
-  profile: { name: '여행자', nation: '대한민국', language: '한국어' },
+  profile: { name: 'Yuki', nation: '일본', language: '한국어' },
   balance: 1.5,
   walletConnected: false,
   tickets: demoTickets(),
@@ -59,7 +64,8 @@ const initialState = (): DemoState => ({
   checkoutItems: [],
   checkoutRouteId: null,
   demoTicketsSeeded: true,
-  checkins: [],
+  checkins: demoCheckins(),
+  demoCheckinsSeeded: true,
 });
 const record = (value: unknown): value is Record<string, unknown> => Boolean(value && typeof value === 'object' && !Array.isArray(value));
 const cleanText = (value: unknown, fallback: string, max = 160) => typeof value === 'string' ? value.trim().slice(0, max) || fallback : fallback;
@@ -142,8 +148,10 @@ function hydrateState(value: unknown): DemoState {
   const checkoutRouteId = safeId(data.checkoutRouteId) || null;
   const checkoutSource = checkoutRouteId ? (currentRoute?.id === checkoutRouteId ? currentRoute : savedRoutes.find(route => route.id === checkoutRouteId)) : undefined;
   const checkoutItems = sanitizeCheckout(data.checkoutItems);
+  const checkins = Array.isArray(data.checkins) ? [...new Set(data.checkins.map(safeId).filter(Boolean))].slice(0, 300) : [];
+  const seeded = data.demoCheckinsSeeded === true;
   return {
-    profile: sanitizeProfile(data.profile),
+    profile: seeded ? sanitizeProfile(data.profile) : demoPersona(sanitizeProfile(data.profile)),
     balance: typeof data.balance === 'number' && Number.isFinite(data.balance) && data.balance >= 0 && data.balance <= 1000 ? fromLamports(toLamports(data.balance)) : base.balance,
     walletConnected: data.walletConnected === true,
     tickets: tickets.filter((ticket, i, all) => all.findIndex(other => other.id === ticket.id) === i),
@@ -153,7 +161,8 @@ function hydrateState(value: unknown): DemoState {
     checkoutItems: checkoutRouteId ? (checkoutSource ? checkoutForRoute(checkoutSource, checkoutItems) : []) : checkoutItems,
     checkoutRouteId: checkoutSource ? checkoutRouteId : null,
     demoTicketsSeeded: true,
-    checkins: Array.isArray(data.checkins) ? [...new Set(data.checkins.map(safeId).filter(Boolean))].slice(0, 300) : [],
+    checkins: seeded ? checkins : [...checkins, ...demoCheckins().filter(id => !checkins.includes(id))],
+    demoCheckinsSeeded: true,
   };
 }
 function todayLocal(): string {

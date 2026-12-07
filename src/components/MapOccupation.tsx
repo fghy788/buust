@@ -2,7 +2,9 @@
 
 import { useEffect, useState } from 'react';
 import { flagImage, nationFill, type MapNation } from '@/lib/map-nations';
-import { josa, sharePercent, standingAt, territoryFeed, type Occupation } from '@/lib/occupation';
+import { josa, sharePercent, standingAt, type Occupation } from '@/lib/occupation';
+// Round 16: the LIVE ticker mixes depth races (nation ranking) into the territory news.
+import { liveFeed as territoryFeed } from '@/lib/nation-depth';
 import { Icon } from './Icon';
 import './map-occupation.css';
 

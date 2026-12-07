@@ -325,6 +325,7 @@ export function createBusanScene(host: HTMLDivElement, compass: HTMLElement | nu
       left: placement.label.x - placement.label.width / 2, right: placement.label.x + placement.label.width / 2,
       top: placement.label.y, bottom: placement.label.y + placement.label.height,
     }))];
+    measureCorners();
     const course = featured.blockers(toScreen);
     blockers.push(...course.tags, ...overlays());
     const spotOf = districts.names().map(name => {
@@ -358,6 +359,13 @@ export function createBusanScene(host: HTMLDivElement, compass: HTMLElement | nu
       return{left:rect.left-base.left,right:rect.right-base.left,top:rect.top-base.top,bottom:rect.bottom-base.top};
     }).filter(box=>box.right>box.left&&box.bottom>box.top);
   }
+  /** Round 16: the corner buttons (rotate, zoom) course tags move off, and the ticker they keep clear of. */
+  let corners:Box[]=[],ticker:Box[]=[];
+  const measureCorners=()=>{
+    const base=host.getBoundingClientRect();
+    const boxes=(selector:string)=>[...(host.parentElement?.querySelectorAll(selector)??[])].map(element=>{const rect=element.getBoundingClientRect();return{left:rect.left-base.left,right:rect.right-base.left,top:rect.top-base.top,bottom:rect.bottom-base.top};}).filter(box=>box.right>box.left&&box.bottom>box.top);
+    corners=boxes('.orbit-rotate, .orbit-zoom');ticker=boxes('.occ-ticker');
+  };
   function publishSnapshot() {
     const visibleSprites=screenSprites();
     const values:Record<string,string>={
@@ -380,7 +388,7 @@ export function createBusanScene(host: HTMLDivElement, compass: HTMLElement | nu
     const worldPerPixel=(camera.right-camera.left)/(Math.max(width,1)*camera.zoom);
     districts.update({worldPerPixel,zoom:camera.zoom,azimuth:controls.getAzimuthalAngle(),polar:controls.getPolarAngle()});
     // Round 14: course tags are kept inside the screen edges.
-    featured.update(worldPerPixel,position=>{projected.copy(position).project(camera);return{x:(projected.x+1)*width/2,y:(1-projected.y)*height/2};},width);
+    featured.update(worldPerPixel,position=>{projected.copy(position).project(camera);return{x:(projected.x+1)*width/2,y:(1-projected.y)*height/2};},width,corners,ticker);
     renderer.render(scene,camera);rendered++;
     updateLabelPositions();
     if(compass) {
@@ -410,6 +418,7 @@ export function createBusanScene(host: HTMLDivElement, compass: HTMLElement | nu
     const aspect=width/height,viewWidth=Math.max(9.8,8.5*aspect);
     camera.left=-viewWidth/2;camera.right=viewWidth/2;camera.top=viewWidth/aspect/2;camera.bottom=-camera.top;
     camera.updateProjectionMatrix();renderer.setSize(width,height);markerLayer.setViewport(width,height);
+    measureCorners();
     layoutDirty=true;snapshotDirty=true;requestRender();
   }
   function focus(position:THREE.Vector3,zoomLevel:number) {
