@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { nationByCode } from '@/lib/map-nations';
-import { formatLikes, snsFeed, travelUgc, type UgcPlatform, type UgcPost } from '@/lib/ugc-posts';
+import { formatLikes, productUgc, snsFeed, travelUgc, type UgcPlatform, type UgcPost } from '@/lib/ugc-posts';
 import { Icon } from './Icon';
 import { FlagIcon } from './MapOccupation';
 import './social-ugc.css';
@@ -48,6 +48,16 @@ export function TravelUgc({ routeId, review }: { routeId: string; review: string
   return <div className="ugc-travel">
     <span className="ugc-travel-head"><UgcSource post={post} /><small>{nation && <FlagIcon nation={nation} size={13} />}@{post.author.handle} · {post.ago}</small></span>
     <UgcText post={post} lines={3} />
+  </div>;
+}
+
+/** Product page review: a traveller's post about this kind of voucher, in their language. */
+export function ProductUgc({ kind }: { kind: keyof typeof productUgc }) {
+  const post = productUgc[kind];
+  return <div className="ugc-product glass">
+    <span className="ugc-product-head"><UgcByline post={post} /><UgcSource post={post} /></span>
+    <UgcText post={post} />
+    <span className="ugc-card-likes"><Icon name="heart" size={12} />{formatLikes(post.likes)}</span>
   </div>;
 }
 

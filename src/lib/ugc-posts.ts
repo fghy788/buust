@@ -121,5 +121,18 @@ export const snsFeed: UgcPost[] = [
     ko: '태종대 등대까지 걸었어요 🌊 절벽 위에서 보는 바다가 상상 이상으로 파랬어요. 돌아오는 길엔 흰여울문화마을에 들렀어요.' },
 ];
 
+/** Product page 「여행자의 한마디」: one post per kind of voucher, in the traveller's own language. */
+export const productUgc: Record<'hotel' | 'cafe' | 'food', UgcPost> = {
+  hotel: { id: 'ugc-p-emily', platform: 'Instagram', author: who('Emily', 'emily.slowtravel', 'AU', 'soyeon'), lang: 'en', likes: 1240, ago: '어제',
+    text: 'Woke up to the sea right outside the window 🌊 Slow morning, no plans. Already want one more night in Busan.',
+    ko: '창밖 바로 앞 바다를 보며 일어났어요 🌊 계획 없는 느긋한 아침. 벌써 부산에서 하룻밤 더 있고 싶어요.' },
+  cafe: { id: 'ugc-p-wei', platform: 'Threads', author: who('Wei', 'wei.coffee.walk', 'TW', 'minji'), lang: 'zh-Hant', likes: 860, ago: '2일 전',
+    text: '散步走累了就進來坐一下，窗邊的位子好舒服☕ 排進行程裡超方便！',
+    ko: '산책하다 지쳐서 잠깐 들어왔는데 창가 자리가 정말 편했어요 ☕ 일정에 넣어 두니 찾아가기 엄청 편해요!' },
+  food: { id: 'ugc-p-aoi', platform: 'Instagram', author: who('Aoi', 'aoi.busan.gohan', 'JP', 'haru'), lang: 'ja', likes: 1530, ago: '3일 전',
+    text: '釜山に来たら絶対食べたかったごはん！散歩のあとだから余計おいしい〜本当に幸せ😋',
+    ko: '부산 오면 꼭 먹고 싶었던 밥! 산책 뒤라 더 맛있어요~ 정말 행복해요 😋' },
+};
+
 /** 4,820 → "4.8천", 860 → "860". */
 export const formatLikes = (value: number) => value >= 1000 ? `${(value / 1000).toFixed(1).replace(/\.0$/, '')}천` : String(value);

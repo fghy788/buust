@@ -76,13 +76,21 @@ export async function createSharePosters({ route, author, photo, mapSvg, standin
     const font = `${weight} ${size}px ${FONT}`;
     measure!.font = font;
     const lines: string[] = [];
-    let line = '';
-    for (const char of value) {
-      if (char === '\n') { lines.push(line); line = ''; continue; }
-      if (line && measure!.measureText(line + char).width > width) { lines.push(line); line = ''; }
-      line += char;
-    }
-    if (line || !lines.length) lines.push(line);
+    const fits = (candidate: string) => measure!.measureText(candidate).width <= width;
+    // Wrap by words (Korean reads better with whole words, and a final "." never sits alone);
+    // a word wider than the line (Japanese, Chinese) still breaks by character.
+    value.split('\n').forEach(paragraph => {
+      let line = '';
+      for (const word of paragraph.split(/(?<= )/)) {
+        if (fits(line + word.trimEnd())) { line += word; continue; }
+        if (line.trim()) { lines.push(line.trimEnd()); line = ''; }
+        for (const char of word) {
+          if (line && !fits(line + char) && !/^[.,!?)」』、。！？]$/.test(char)) { lines.push(line); line = ''; }
+          line += char;
+        }
+      }
+      lines.push(line.trimEnd());
+    });
     return {
       height: value ? lines.length * lineHeight : 0,
       draw(ctx: CanvasRenderingContext2D, x: number, y: number) {

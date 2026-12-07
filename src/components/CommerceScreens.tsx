@@ -10,6 +10,7 @@ import { findShopLandmark } from '@/lib/shop-landmarks';
 import { confirmSeconds, demoWallet, DEMO_NETWORK, mintAddress, NETWORK_FEE_SOL, readReceipt, saveReceipts, shortKey, slotNumber, TOKEN_STANDARD, txSignature, verifyUrl, type ChainReceipt } from '@/lib/solana-demo';
 import { useBuust } from '@/lib/store';
 import type { CheckoutItem, Product } from '@/lib/types';
+import { ProductUgc } from './SocialUgc';
 import { Icon } from './Icon';
 import { FlagIcon } from './MapOccupation';
 import './commerce.css';
@@ -59,8 +60,8 @@ function TicketQr({ value }: { value: string }) {
 }
 
 /** Your nation's 1위 discount on a voucher: what was paid (receipt) or today's standing. */
-function NationDiscountLine({ nation, discount, landmarkName, className = '' }: { nation: MapNation; discount: number; landmarkName?: string; className?: string }) {
-  return <span className={`sp-nation-line ${className}`}><FlagIcon nation={nation} size={14} />{nation.label} 여행자 1위 명소 할인 −{discount}%{landmarkName && <small> · {landmarkName}</small>}</span>;
+function NationDiscountLine({ nation, discount, landmarkName, more = false, className = '' }: { nation: MapNation; discount: number; landmarkName?: string; more?: boolean; className?: string }) {
+  return <span className={`sp-nation-line ${className}`}><FlagIcon nation={nation} size={14} />{nation.label} 여행자 1위 명소 할인 −{discount}%{more && ' 더'}{landmarkName && <small> · {landmarkName}</small>}</span>;
 }
 
 function Missing({ onNavigate, label }: Navigate & { label: string }) {
@@ -138,7 +139,7 @@ export function ProductDetail({ id, landmarkId, onNavigate }: Navigate & { id: s
 
     {product.rating>0&&<section className="commerce-review-section">
       <div className="commerce-inline"><h2>여행자의 한마디</h2><span className="commerce-caption">샘플 리뷰</span></div>
-      <div className="commerce-review glass"><span className="commerce-avatar"><img src="/assets/avatars/yuna.svg" alt="" /></span><div><div className="commerce-inline"><b>유나</b><span className="commerce-stars">★★★★★</span></div><small className="muted">{store.profile.nation} 여행자</small><p>{isHotel ? '바다를 보며 천천히 쉬어 가기 좋았어요. 다음 부산 여행에도 하루는 여유롭게 머물고 싶어요.' : product.category === 'cafe' ? '산책 중간에 쉬어 가기 좋은 곳이에요. 여행 루트에 넣어두니 찾아가기 편했어요.' : '부산에 오면 먹고 싶었던 한 끼! 산책 후 들르니 더 맛있었어요.'}</p></div></div>
+      <ProductUgc kind={isHotel ? 'hotel' : product.category === 'cafe' ? 'cafe' : 'food'} />
     </section>}
 
     {showRoutePicker && <section className="commerce-section glass commerce-route-picker"><div className="commerce-inline"><h2>어느 일정에 추가할까요?</h2><button className="icon-button" aria-label="일정 선택 닫기" onClick={() => setShowRoutePicker(false)}><Icon name="close" size={17} /></button></div><p className="commerce-caption">{route.title}</p><label className="commerce-field"><span>방문지</span><select aria-label="추가할 방문지" value={stopIndex} onChange={event => setStopIndex(Number(event.target.value))}>{route.stops.map((stop, index) => <option key={stop.id} value={index}>{stop.name}</option>)}</select></label><button className="btn btn-primary commerce-full" onClick={addToRoute}>이 방문지에 추가</button></section>}
@@ -160,6 +161,9 @@ function MintReceipt({ id, receipt, onNavigate }: Navigate & Issued) {
   const landmark = receipt?.landmarkId ? findShopLandmark(receipt.landmarkId) : undefined;
   const base = discountPercent(product);
   const paid = receipt?.paid ?? product.price;
+  // Show the list price struck through so both lines add up: 정가 → 기본 혜택 → 나라 1위 할인 더.
+  const listPrice = Math.max(product.originalPrice, receipt?.base ?? product.price);
+  const voucherOff = product.kind === '할인권';
   return <article className="sp-receipt glass">
     <div className="sp-receipt-top"><ProductThumb product={product} /><span><small>{product.merchant}</small><b>{product.title}</b><em className="sp-badge"><Icon name="check" size={11} strokeWidth={2.4} />양도 불가 NFT</em></span></div>
     <dl className="sp-rows">
@@ -167,8 +171,8 @@ function MintReceipt({ id, receipt, onNavigate }: Navigate & Issued) {
       <div><dt>거래 서명</dt><dd className="sp-mono">{shortKey(txSignature(id, 'mint'), 8, 6)}</dd></div>
       <div><dt>네트워크</dt><dd>{DEMO_NETWORK}</dd></div>
       <div><dt>확정</dt><dd><b className="sp-fast">{confirmSeconds(id)}초</b> · 슬롯 {slotNumber(id).toLocaleString('en-US')}</dd></div>
-      <div><dt>할인</dt><dd className="sp-discounts">{nation && <NationDiscountLine nation={nation} discount={receipt!.discount} landmarkName={landmark?.name} />}{base > 0 ? <span>{product.kind === '할인권' ? `매장 할인권 ${base}%` : `기본 할인 −${base}%`}</span> : !nation && <span>일반 가격</span>}</dd></div>
-      <div><dt>낸 금액</dt><dd><b>{formatSol(paid)} SOL</b>{receipt && receipt.base > paid && <del>{formatSol(receipt.base)}</del>}</dd></div>
+      <div><dt>할인</dt><dd className="sp-discounts">{base > 0 && <span>{voucherOff ? `가게에서 쓰는 ${base}% 할인권` : `기본 혜택 −${base}%`}</span>}{nation && <NationDiscountLine nation={nation} discount={receipt!.discount} landmarkName={landmark?.name} more={base > 0 && !voucherOff} />}{base <= 0 && !nation && <span>일반 가격</span>}</dd></div>
+      <div><dt>낸 금액</dt><dd><b>{formatSol(paid)} SOL</b>{listPrice > paid && <del>{formatSol(listPrice)}</del>}</dd></div>
     </dl>
     <button className="sp-receipt-open" onClick={() => onNavigate(`/my/tickets/${id}`)}>이용권 QR 보기<Icon name="chevron-right" size={16} /></button>
   </article>;

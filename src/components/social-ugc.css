@@ -83,3 +83,9 @@
 .course-post-ugc .ugc-text p { font-size: 13px; }
 .course-pick > .course-pick-title { padding: 7px 13px 0; }
 .ugc-travel-head > small .flag-icon { width: 14px; height: 10px; border-radius: 2px; object-fit: cover; flex-shrink: 0; }
+
+/* Product page review (16차 통합) */
+.ugc-product { display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: 20px; }
+.ugc-product-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.ugc-product .ugc-text p { font-size: 13px; line-height: 1.7; }
+.ugc-product .ugc-card-likes { align-self: flex-start; }
