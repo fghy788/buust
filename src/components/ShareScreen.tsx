@@ -4,8 +4,11 @@ import { useRef, useState } from 'react';
 import { useBuust } from '@/lib/store';
 import { travelRoutes, courses, findPlace, formatSol } from '@/lib/data';
 import { createSharePosters, shareDetails, SHARE_PRICE_NOTE } from '@/lib/share-poster';
+import { shareStanding } from '@/lib/share-standing';
 import { RouteMap } from './BusanMap';
 import { Icon } from './Icon';
+import { FlagIcon } from './MapOccupation';
+import { ShareSocial } from './ShareSocial';
 import './share-details.css';
 
 export function ShareScreen({ id, onNavigate }: { id: string; onNavigate: (path: string) => void }) {
@@ -24,12 +27,13 @@ export function ShareScreen({ id, onNavigate }: { id: string; onNavigate: (path:
 
   const activeRoute = { ...route, title, subtitle: description, review };
   const details = shareDetails(activeRoute);
+  const standing = shareStanding(store.profile, activeRoute.stops.length);
 
   async function download() {
     setSaving(true);
     setMessage('');
     try {
-      const posters = await createSharePosters({ route: activeRoute, author: store.profile.name, photo, mapSvg: map.current?.querySelector('svg') || null });
+      const posters = await createSharePosters({ route: activeRoute, author: store.profile.name, photo, mapSvg: map.current?.querySelector('svg') || null, standing });
       for (const [index, blob] of posters.entries()) {
         const url = URL.createObjectURL(blob);
         const link = document.createElement('a');
@@ -54,6 +58,7 @@ export function ShareScreen({ id, onNavigate }: { id: string; onNavigate: (path:
       <span className="eyebrow">MY BUSAN JOURNEY</span><h2>{title}</h2>
       {description && <p className="share-description">{description}</p>}
       <div className="share-route-meta"><span>{activeRoute.stops.length}곳</span><span>{activeRoute.duration}</span></div>
+      {store.ready && <p className="share-standing"><FlagIcon nation={standing.nation} size={20} /><strong>{standing.name}</strong><span>· {standing.line}</span><small>데모</small></p>}
       <div ref={map}><RouteMap route={activeRoute} /></div>
       <section className="share-cost-summary" aria-label="공유 이용권 가격 합계">
         <div><span>선택한 이용권 {details.count}장</span><strong>{formatSol(details.total)} <small>SOL</small></strong></div>
@@ -85,5 +90,6 @@ export function ShareScreen({ id, onNavigate }: { id: string; onNavigate: (path:
     }} />
     <div className="share-actions"><button className="btn glass" onClick={() => input.current?.click()}><Icon name="plus" size={16} />사진 {photo ? '변경' : '추가'}</button><button className="btn btn-primary" disabled={saving || !title.trim()} onClick={download}><Icon name="download" size={17} />{saving ? '이미지 만드는 중…' : '이미지 저장'}</button></div>
     {message && <p role="status" className="feedback-message">{message}</p>}
+    {store.ready && <ShareSocial route={activeRoute} standing={standing} mapRef={map} onShared={() => store.saveRoute(activeRoute)} />}
   </div>;
 }

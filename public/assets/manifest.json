@@ -145,7 +145,6 @@
     }
   },
   "photos": {
-    "artists/busanblues.jpg": "/assets/photos/artists/busanblues.jpg",
     "places/station.jpg": "/assets/photos/places/station.jpg",
     "places/gwangalli.jpg": "/assets/photos/places/gwangalli.jpg",
     "gallery/gwangalli/01.webp": "/assets/photos/gallery/gwangalli/01.webp",
@@ -231,12 +230,6 @@
     "shops/vb-1520.jpg": "/assets/photos/shops/vb-1520.jpg",
     "shops/vb-1462.jpg": "/assets/photos/shops/vb-1462.jpg",
     "events/festival.jpg": "/assets/photos/events/festival.jpg",
-    "artists/newjeanscode.webp": "/assets/photos/artists/newjeanscode.webp",
-    "artists/jimin-vlog.jpg": "/assets/photos/artists/jimin-vlog.jpg",
-    "artists/iuthroughnight.webp": "/assets/photos/artists/iuthroughnight.webp",
-    "artists/skzbusan.webp": "/assets/photos/artists/skzbusan.webp",
-    "artists/eunjisky.webp": "/assets/photos/artists/eunjisky.webp",
-    "artists/blackpink.jpg": "/assets/photos/artists/blackpink.jpg",
     "hotels/ananticove.webp": "/assets/photos/hotels/ananticove.webp",
     "hotels/paradisebusan.webp": "/assets/photos/hotels/paradisebusan.webp",
     "hotels/parkhyattbusan.webp": "/assets/photos/hotels/parkhyattbusan.webp",
