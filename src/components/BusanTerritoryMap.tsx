@@ -22,7 +22,8 @@ const NAME_PX = 17, BADGE = 21, RING = 2;
 /** Round flag crop alignment; the US canton stays in view. */
 const FLAG_FOCUS: Record<string, string> = { US: 'xMinYMid' };
 /** The traveller's own nation code (pink rim on the map, like the 3D map). */
-const useMine = () => nationForProfile(useBuust().profile.nation).code;
+// Round 16: wait for the store so ?nation= (read from the URL) does not break hydration.
+const useMine = () => { const store = useBuust(); return store.ready ? nationForProfile(store.profile.nation).code : ''; };
 
 /**
  * Small flat Busan map in the 3D map's pastel look (round 6): each district in
