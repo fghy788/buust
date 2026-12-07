@@ -9,6 +9,7 @@ import type { Itinerary, Profile } from '@/lib/types';
 import { RouteMap } from './BusanMap';
 import { Icon } from './Icon';
 import { RouteDeleteButton } from './RouteDeleteButton';
+import { TravelUgc } from './SocialUgc';
 import { TravelCurrentRoute } from './TravelCurrentRoute';
 import './explore.css';
 
@@ -33,7 +34,7 @@ function TravelCard({ route, onNavigate }: { route: Itinerary } & ScreenProps) {
     <div className="ex-travel-card-info">
       <div className="ex-author-row"><span><Avatar route={route} small />{route.author}</span><button className={`ex-like ${liked ? 'ex-liked' : ''}`} onClick={() => toggleLike(route.id)} aria-label={`${route.title} ${liked ? '좋아요 취소' : '좋아요'}`} aria-pressed={liked}><Icon name="heart" size={17} /></button></div>
       <button className="ex-travel-title" onClick={() => onNavigate(`/travel/${route.id}`)}><h3>{route.title}</h3></button>
-      <p>{route.review}</p>
+      <TravelUgc routeId={route.id} review={route.review} />
       {route.followed && celebrityDetails[route.followed] && <button className="ex-followed" onClick={() => onNavigate(`/courses/${route.followed}`)}><Icon name="pin" size={11} />{celebrityDetails[route.followed].artist} 코스 따라가기</button>}
     </div>
   </article>;
