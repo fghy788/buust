@@ -54,9 +54,10 @@ const overlaps = (a: Box,b: Box) => a.left<b.right&&a.right>b.left&&a.top<b.bott
 // ?floor=none is the first design (the wireframe) with the courses on it.
 // ?floor=mine keeps round 8's pink districts (switch: round 6 ?floor=soft),
 // ?floor=kyro round 5, ?floor=flag round 4, ?floor=none no territory; ?mesh=0 hides the wireframe.
-/** Round 14: the original wireframe map is the default (the user's first draft);
- * the floor toggle lays your land ('wire-mine') or every nation's ('wire-all') over it. */
-const DEFAULT_FLOOR: FloorStyle = 'none';
+/** Round 15: the shop's "구마다 방문 1위 나라" map is the default: every district in
+ * its first nation's pastel over the wireframe, with a flag name tag per district.
+ * (Round 14's wireframe-first default stays at ?floor=none, its toggles at ?floor=wire-mine|wire-all.) */
+const DEFAULT_FLOOR: FloorStyle = 'soft';
 /** Round 12: opens wide enough to show all four featured courses (A~D); ?zoom=1.45 is round 11's closer start. */
 const WEB_START_ZOOM = Number(new URLSearchParams(typeof window==='undefined'?'':window.location.search).get('zoom'))||1.1;
 /** Your own territory on the default floor: the app's soft pink. */
@@ -95,6 +96,8 @@ export function createBusanScene(host: HTMLDivElement, compass: HTMLElement | nu
   const isWeb=()=>style==='web'||style==='web-all'||isWire();
   // Round 14: the land web laid over the wireframe (the default floor's toggle).
   const isWire=()=>style==='wire-mine'||style==='wire-all';
+  // Round 15: the floor family the page opened with; the toggle stays inside it.
+  const family=isWire()?'wire':isWeb()?'web':'district';
   const buildTerrain=()=>{
     if(!isWeb())return buildDistrictFloor();
     const group=createBusanTerrain(undefined,{style:'none',mesh:isWire()&&mesh,onUpdate:()=>requestRender()});
@@ -134,8 +137,10 @@ export function createBusanScene(host: HTMLDivElement, compass: HTMLElement | nu
     onUpdate:()=>{layoutDirty=true;requestRender();},
   }:{});
   // Round 9: district names off by default (travellers don't think in 구); ?names=1 shows them.
-  const showNames=new URLSearchParams(window.location.search).get('names')==='1';
-  let districts=buildDistricts();districts.object.visible=showNames;scene.add(districts.object);
+  // Round 15: like the shop map, the every-nation floor names each district with its flag; ?names=0 hides them.
+  const namesParam=new URLSearchParams(window.location.search).get('names');
+  const showNames=()=>namesParam==='1'||(namesParam!=='0'&&territories());
+  let districts=buildDistricts();districts.object.visible=showNames();scene.add(districts.object);
   scene.add(new THREE.HemisphereLight(0xffffff,0xc4b5e2,.9));
   const sunlight=new THREE.DirectionalLight(0xffffff,1.1);sunlight.position.set(-4,10,5);scene.add(sunlight);
   const camera=new THREE.OrthographicCamera(-5,5,7,-7,.1,70);camera.position.set(0,10.5,7.2);
@@ -313,23 +318,45 @@ export function createBusanScene(host: HTMLDivElement, compass: HTMLElement | nu
     }
     labelPlacements = placements;
     labels = placements.map(placement => placement.label);
-    // District names are ground text: drop the ones covered by art, pins or labels.
+    // District names are ground text kept clear of art, pins, labels and (round 15) the
+    // course lines and tags: a covered name moves to another spot in its district, else hides.
+    const toScreen=(position:THREE.Vector3)=>{projected.copy(position).project(camera);return{x:(projected.x+1)*width/2,y:(1-projected.y)*height/2};};
     const blockers = [...artwork.map(item => item.box), ...placements.map(placement => ({
       left: placement.label.x - placement.label.width / 2, right: placement.label.x + placement.label.width / 2,
       top: placement.label.y, bottom: placement.label.y + placement.label.height,
     }))];
-    const hiddenNames = new Set<number>();
-    districts.names().forEach((name, index) => {
-      if (camera.zoom < name.minZoom) return;
-      projected.copy(name.anchor).project(camera);
-      const x = (projected.x + 1) * width / 2, y = (1 - projected.y) * height / 2;
-      const box = { left: x - name.width / 2 - 2, right: x + name.width / 2 + 2, top: y - name.height / 2, bottom: y + name.height / 2 };
-      if (blockers.some(other => overlaps(box, other))) hiddenNames.add(index);
+    const course = featured.blockers(toScreen);
+    blockers.push(...course.tags, ...overlays());
+    const spotOf = districts.names().map(name => {
+      if (camera.zoom < name.minZoom) return 0;
+      const boxes = name.spots.map(position => {
+        const { x, y } = toScreen(position);
+        return { left: x - name.width / 2 - 2, right: x + name.width / 2 + 2, top: y - name.height / 2, bottom: y + name.height / 2 };
+      });
+      const inView = (box: Box) => box.left >= 4 && box.right <= width - 4 && box.top >= 4 && box.bottom <= height - 4;
+      // A spot clear of everything; failing that (a district a course runs right
+      // across, like 영도), one that sits only on a line: the tag is drawn over it there.
+      for (const lines of [course.lines, []]) {
+        const spot = boxes.findIndex(box => inView(box) && !blockers.some(other => overlaps(box, other)) && !lines.some(other => overlaps(box, other)));
+        if (spot >= 0) { blockers.push(boxes[spot]); return spot; }
+      }
+      // Nothing free on screen: a name whose usual spot is off screen keeps it.
+      const first = boxes[0];
+      return first.right < 0 || first.left > width || first.bottom < 0 || first.top > height ? 0 : -1;
     });
-    districts.setHidden(hiddenNames);
+    districts.setPlacement(spotOf);
     callbacks.onLabels(labels);
     layoutDirty = false;
     snapshotDirty = true;
+  }
+  /** Round 15: the chips, buttons and ticker laid over the map (host px), which names keep clear of. */
+  function overlays():Box[] {
+    const frame=host.parentElement;if(!frame)return[];
+    const base=host.getBoundingClientRect();
+    return [...frame.querySelectorAll('.glass, .orbit-view-label')].filter(element=>!host.contains(element)).map(element=>{
+      const rect=element.getBoundingClientRect();
+      return{left:rect.left-base.left,right:rect.right-base.left,top:rect.top-base.top,bottom:rect.bottom-base.top};
+    }).filter(box=>box.right>box.left&&box.bottom>box.top);
   }
   function publishSnapshot() {
     const visibleSprites=screenSprites();
@@ -541,11 +568,11 @@ export function createBusanScene(host: HTMLDivElement, compass: HTMLElement | nu
       terrain=buildTerrain();scene.add(terrain);requestRender();
     },
     setFloor(requestedFloor) {
-      // The wireframe family (default) and the round 10~13 web family each keep to themselves.
-      const wireFamily=style==='none'||isWire();
-      const next:FloorStyle=requestedFloor==='none'?(wireFamily?'none':isWeb()?'web':'none')
-        :wireFamily?(requestedFloor==='soft'?'wire-all':'wire-mine')
-        :isWeb()?(requestedFloor==='soft'?'web-all':'web'):requestedFloor;
+      // Each family keeps to itself: the district floors (default), round 14's wireframe
+      // web (?floor=wire-*) and the round 10~13 web (?floor=web*).
+      const next:FloorStyle=family==='web'?(requestedFloor==='soft'?'web-all':'web')
+        :family==='wire'?(requestedFloor==='soft'?'wire-all':requestedFloor==='mine'?'wire-mine':'none')
+        :requestedFloor;
       if(next===style||disposed)return;
       const flags=territories();
       style=next;
@@ -554,8 +581,9 @@ export function createBusanScene(host: HTMLDivElement, compass: HTMLElement | nu
       // District names carry flags only on the every-nation floors.
       if(flags!==territories()){
         scene.remove(districts.object);districts.dispose();
-        districts=buildDistricts();districts.object.visible=showNames;scene.add(districts.object);
+        districts=buildDistricts();scene.add(districts.object);
       }
+      districts.object.visible=showNames();
       layoutDirty=true;snapshotDirty=true;requestRender();
     },
     setRoute(stops,options={}) {

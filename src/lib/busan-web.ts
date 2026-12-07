@@ -206,6 +206,8 @@ export type FeaturedLayer = {
   tagAt: (x: number, y: number, toScreen: (position: THREE.Vector3) => { x: number; y: number }) => string | undefined;
   /** Round 14: your nation; the courses it wins get a pink "N% 할인 중" chip. */
   setMine: (code: string) => void;
+  /** Round 15: screen boxes of the tags and lines, so district name tags can keep clear of them. */
+  blockers: (toScreen: (position: THREE.Vector3) => { x: number; y: number }) => Record<'tags' | 'lines', { left: number; top: number; right: number; bottom: number }[]>;
   dispose: () => void;
 };
 const TAG_PX = 22;
@@ -221,6 +223,8 @@ export function createFeaturedLayer(lines: FeaturedLine[], onUpdate?: () => void
   object.name = 'busan-featured-courses';
   const materials: THREE.Material[] = [], geometries: THREE.BufferGeometry[] = [], textures: THREE.Texture[] = [];
   const tags: { id: string; sprite: THREE.Sprite; canvas: HTMLCanvasElement; draw: () => void; pill: () => number; shift: number }[] = [];
+  // Round 15: points along every line (about every 5 map units), for blockers().
+  const trail: { point: THREE.Vector3; half: number }[] = [];
   let mine = initialMine, disposed = false;
   // Round 14: flag images for the tags, loaded once and shared.
   const flags = new Map<string, HTMLImageElement>();
@@ -248,6 +252,15 @@ export function createFeaturedLayer(lines: FeaturedLine[], onUpdate?: () => void
     const dotMaterial = new THREE.PointsMaterial({ size: 15, sizeAttenuation: false, map: ringTexture, transparent: true, alphaTest: .2, depthTest: false, depthWrite: false });
     const dots = new THREE.Points(dotGeometry, dotMaterial);
     dots.renderOrder = 11;
+    line.stops.forEach((stop, index) => {
+      const next = line.stops[index + 1];
+      const steps = next ? Math.max(1, Math.ceil(Math.hypot(next.x - stop.x, next.y - stop.y) / 5)) : 1;
+      for (let k = 0; k < steps; k++) {
+        const t = next ? k / steps : 0;
+        // Stops are 15px rings; the line between them is about 10px wide.
+        trail.push({ half: k ? 5.5 : 8, point: new THREE.Vector3(...(world({ x: stop.x + ((next?.x ?? stop.x) - stop.x) * t, y: stop.y + ((next?.y ?? stop.y) - stop.y) * t }, .07) as [number, number, number])) });
+      }
+    });
 
     // Name tag: the course's letter badge in its colour and the theme name on a white pill.
     const canvas = document.createElement('canvas');
@@ -352,6 +365,16 @@ export function createFeaturedLayer(lines: FeaturedLine[], onUpdate?: () => void
         if (Math.abs(x - at.x - shift) <= pill() / TAG_SCALE / 2 + 4 && Math.abs(y - at.y) <= canvas.height / TAG_SCALE / 2 + 6) return id;
       }
       return undefined;
+    },
+    blockers(toScreen) {
+      if (!object.visible) return { tags: [], lines: [] };
+      return {
+        lines: trail.map(({ point, half }) => { const at = toScreen(point); return { left: at.x - half, right: at.x + half, top: at.y - half, bottom: at.y + half }; }),
+        tags: tags.map(({ sprite, canvas, pill, shift }) => {
+          const at = toScreen(sprite.position), half = pill() / TAG_SCALE / 2, tall = canvas.height / TAG_SCALE / 2;
+          return { left: at.x + shift - half - 3, right: at.x + shift + half + 3, top: at.y - tall - 2, bottom: at.y + tall + 2 };
+        }),
+      };
     },
     setMine(code) {
       if (code === mine || disposed) return;
