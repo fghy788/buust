@@ -5,11 +5,13 @@ import { makeAiRoute } from '@/lib/data';
 import { addMapPlaceToItinerary } from '@/lib/map-itinerary';
 import { nationFill, nationForProfile, type MapNation } from '@/lib/map-nations';
 import { getOccupation, josa, sharePercent, standingAt, withCheckin } from '@/lib/occupation';
-import { routeGain, routesThrough, type PlaceRoute } from '@/lib/place-routes';
+import { featuredRoute, routeGain, routesThrough, type PlaceRoute } from '@/lib/place-routes';
+import { featuredCourse } from '@/lib/featured-courses';
 import { findShopLandmark } from '@/lib/shop-landmarks';
 import { useBuust } from '@/lib/store';
 import type { Place } from '@/lib/types';
 import { BusanMap } from './BusanMap';
+import { CourseCard } from './CourseCard';
 import { HomeCatalogSearch } from './DiscoveryScreens';
 import { Icon } from './Icon';
 import { FlagIcon } from './MapOccupation';
@@ -23,6 +25,8 @@ export function MapHome({ onNavigate }: { onNavigate: (path: string) => void }) 
   const [suggestions, setSuggestions] = useState(false);
   const [selected, setSelected] = useState<Place | null>(null);
   const [routeId, setRouteId] = useState<string | null>(null);
+  // Round 13: the featured course whose card is open (from its name tag on the map).
+  const [courseId, setCourseId] = useState<string | null>(null);
   const [notice, setNotice] = useState('');
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
@@ -30,7 +34,10 @@ export function MapHome({ onNavigate }: { onNavigate: (path: string) => void }) 
   // Round 11: the routes through the tapped place; the chosen one is drawn on the map.
   const routes = useMemo(() => selected ? routesThrough(selected, mine.code) : [], [selected, mine.code]);
   const route = routes.find(item => item.id === routeId) ?? routes[0];
-  const routePath = useMemo(() => route ? route.stops.map(({ x, y }) => ({ x, y })) : null, [route]);
+  const course = courseId ? featuredCourse(courseId) : undefined;
+  const courseRoute = useMemo(() => course ? featuredRoute(course) : undefined, [course]);
+  const shown = courseRoute ?? route;
+  const routePath = useMemo(() => shown ? shown.stops.map(({ x, y }) => ({ x, y })) : null, [shown]);
 
   function ask(value: string) {
     if (loading) return;
@@ -40,9 +47,10 @@ export function MapHome({ onNavigate }: { onNavigate: (path: string) => void }) 
       onNavigate('/itinerary/current');
     }, 650);
   }
-  function selectPlace(place: Place) { setSelected(place); setRouteId(null); setNotice(''); setSuggestions(false); }
+  function selectPlace(place: Place) { setSelected(place); setRouteId(null); setCourseId(null); setNotice(''); setSuggestions(false); }
+  function openCourse(id: string) { setCourseId(id); setSelected(null); setRouteId(null); setNotice(''); setSuggestions(false); }
   function closePreview() {
-    setSelected(null); setRouteId(null); setNotice('');
+    setSelected(null); setRouteId(null); setCourseId(null); setNotice('');
     document.querySelector<HTMLElement>('.orbit-stage')?.focus({ preventScroll: true });
   }
   function addPlace() {
@@ -59,6 +67,8 @@ export function MapHome({ onNavigate }: { onNavigate: (path: string) => void }) 
     setNotice(after.leading && after.margin <= 1 ? `${josa(mine.label, '이', '가')} 이곳을 차지했어요!` : `${mine.label}에 방문 1명을 더했어요.`);
   }
   function openRoute(item: PlaceRoute) {
+    // Round 13: a featured course opens its course card.
+    if (item.kind === 'featured') { openCourse(item.id); return; }
     if (item.href) { onNavigate(item.href); return; }
     // A generated link route becomes the current trip, like the AI course.
     store.setCurrentRoute(item.itinerary);
@@ -68,9 +78,11 @@ export function MapHome({ onNavigate }: { onNavigate: (path: string) => void }) 
   const full = (store.currentRoute?.stops.length || 0) >= 24;
 
   return <div className="home-screen">
-    <HomeCatalogSearch query={query} onQueryChange={value => { setQuery(value); setSelected(null); setNotice(''); }} onNavigate={onNavigate} />
-    <div className={`home-map-wrap${selected ? ' has-place-preview' : ''}`}>
-      <BusanMap selected={selected?.id} onSelect={selectPlace} query={query} route={routePath} />
+    <HomeCatalogSearch query={query} onQueryChange={value => { setQuery(value); setSelected(null); setCourseId(null); setNotice(''); }} onNavigate={onNavigate} />
+    <div className={`home-map-wrap${selected || course ? ' has-place-preview' : ''}`}>
+      <BusanMap selected={selected?.id} onSelect={selectPlace} query={query} route={routePath} routeColor={shown?.color} onCourse={openCourse} />
+      {course && courseRoute && <CourseCard course={course} mine={mine} ready={store.ready} onClose={closePreview} onPlace={selectPlace} onNavigate={onNavigate}
+        onStart={() => { store.setCurrentRoute(courseRoute.itinerary); onNavigate('/itinerary/current'); }} />}
       {selected && <MapPlacePreview place={selected} added={added} full={full} ready={store.ready} notice={notice}
         mine={mine} checkedIn={store.checkins.includes(selected.id)} onCheckIn={checkIn}
         routes={routes} route={route} onRoute={item => item.id === route?.id ? openRoute(item) : setRouteId(item.id)}
@@ -133,13 +145,13 @@ function MapPlacePreview({ place, added, full, ready, notice, mine, checkedIn, r
         const active = item.id === route?.id;
         const gain = routeGain(item, mine.code);
         return <button key={item.id} className={`mpp-route${active ? ' is-active' : ''}`} aria-pressed={active} onClick={() => onRoute(item)}
-          aria-label={`${item.title}. ${item.stops.map(stop => stop.name).join(', ')}. ${gain ? `우리 땅이 될 수 있는 곳 ${gain}곳.` : ''} ${active ? (item.href ? '눌러서 코스 보기' : '눌러서 일정으로 만들기') : '지도에 표시'}`}>
+          aria-label={`${item.title}. ${item.stops.map(stop => stop.name).join(', ')}. ${gain ? `우리 땅이 될 수 있는 곳 ${gain}곳.` : ''} ${active ? (item.href || item.kind === 'featured' ? '눌러서 코스 보기' : '눌러서 일정으로 만들기') : '지도에 표시'}`}>
           {/* Round 12: a square photo so each route reads at a glance. */}
-          <span className="mpp-route-thumb" aria-hidden="true"><img src={item.image} alt="" width={50} height={50} loading="lazy" />{item.letter && <b>{item.letter}</b>}</span>
+          <span className="mpp-route-thumb" aria-hidden="true"><img src={item.image} alt="" width={50} height={50} loading="lazy" />{item.letter && <b style={item.color ? { background: item.color } : undefined}>{item.letter}</b>}</span>
           <span className="mpp-route-body">
             <strong>{item.title}</strong>
             <span className="mpp-stops">{item.stops.map((stop, index) => <span key={`${stop.placeId}-${index}`}>{index > 0 && <i className="mpp-link" aria-hidden="true" />}<i className="mpp-dot" style={{ background: stop.nation.code === mine.code ? '#e26aba' : nationFill(stop.nation) }} aria-hidden="true" />{stop.name}</span>)}</span>
-            <small>{item.meta}{gain > 0 && <b>우리 땅 +{gain}</b>}{active && <em>{item.href ? '코스 보기' : '일정 만들기'}<Icon name="chevron-right" size={10} /></em>}</small>
+            <small>{item.meta}{gain > 0 && <b>우리 땅 +{gain}</b>}{active && <em>{item.href || item.kind === 'featured' ? '코스 보기' : '일정 만들기'}<Icon name="chevron-right" size={10} /></em>}</small>
           </span>
         </button>;
       })}</div>

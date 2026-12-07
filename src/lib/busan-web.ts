@@ -195,83 +195,87 @@ function ribbonGeometry(stops: Point[], half: number, lift: number, dash = 0, ga
   return geometry;
 }
 
-export type FeaturedLine = { letter: string; title: string; stops: Point[]; tag: Point };
+export type FeaturedLine = { id: string; letter: string; title: string; color: string; stops: Point[]; tag: Point };
 export type FeaturedLayer = {
   object: THREE.Group;
   /** Keeps the name tags a constant size on screen. */
   update: (worldPerPixel: number) => void;
+  /** Round 13: the course whose name tag is under a tap (screen px), if any. */
+  tagAt: (x: number, y: number, toScreen: (position: THREE.Vector3) => { x: number; y: number }) => string | undefined;
   dispose: () => void;
 };
-const FEATURED_INK = '#6b4a86';
 const TAG_PX = 22;
+const TAG_SCALE = 3;
 
 /**
- * Round 12: the featured courses (추천 코스 A~D) as dashed lines, the only lines
- * on the home map, each with a name tag (letter badge and title).
+ * Round 12: the featured courses as the only lines on the home map, each with a
+ * name tag. Round 13: solid lines, one strong colour per course (like metro
+ * lines) on a white casing with a soft shadow, so they stand out on any floor.
  */
 export function createFeaturedLayer(lines: FeaturedLine[], onUpdate?: () => void): FeaturedLayer {
   const object = new THREE.Group();
   object.name = 'busan-featured-courses';
   const materials: THREE.Material[] = [], geometries: THREE.BufferGeometry[] = [], textures: THREE.Texture[] = [];
-  const ringTexture = ring(FEATURED_INK);
-  textures.push(ringTexture);
-  const tags: { sprite: THREE.Sprite; canvas: HTMLCanvasElement; draw: () => void }[] = [];
+  const tags: { id: string; sprite: THREE.Sprite; canvas: HTMLCanvasElement; draw: () => void }[] = [];
+  const flat = (color: string, opacity: number) => new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthTest: false, depthWrite: false, side: THREE.DoubleSide });
   for (const line of lines) {
     if (line.stops.length < 2) continue;
-    const edgeMaterial = new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: .95, depthTest: false, depthWrite: false, side: THREE.DoubleSide });
-    const coreMaterial = new THREE.MeshBasicMaterial({ color: FEATURED_INK, transparent: true, opacity: .92, depthTest: false, depthWrite: false, side: THREE.DoubleSide });
-    const edgeGeometry = ribbonGeometry(line.stops, 5.6, .06, 14, 8), coreGeometry = ribbonGeometry(line.stops, 3.2, .07, 14, 8);
-    const edge = new THREE.Mesh(edgeGeometry, edgeMaterial), core = new THREE.Mesh(coreGeometry, coreMaterial);
-    edge.renderOrder = 9; core.renderOrder = 10;
+    const shadowMaterial = flat('#2d1f3d', .14), edgeMaterial = flat('#ffffff', 1), coreMaterial = flat(line.color, 1);
+    const shadowGeometry = ribbonGeometry(line.stops, 8.4, .05), edgeGeometry = ribbonGeometry(line.stops, 6.2, .06), coreGeometry = ribbonGeometry(line.stops, 4, .07);
+    const shadow = new THREE.Mesh(shadowGeometry, shadowMaterial), edge = new THREE.Mesh(edgeGeometry, edgeMaterial), core = new THREE.Mesh(coreGeometry, coreMaterial);
+    shadow.renderOrder = 8; edge.renderOrder = 9; core.renderOrder = 10;
+    const ringTexture = ring(line.color);
     const dotGeometry = new THREE.BufferGeometry();
     dotGeometry.setAttribute('position', new THREE.Float32BufferAttribute(line.stops.flatMap(stop => world(stop, .08)), 3));
-    const dotMaterial = new THREE.PointsMaterial({ size: 13, sizeAttenuation: false, map: ringTexture, transparent: true, alphaTest: .2, depthTest: false, depthWrite: false });
+    const dotMaterial = new THREE.PointsMaterial({ size: 15, sizeAttenuation: false, map: ringTexture, transparent: true, alphaTest: .2, depthTest: false, depthWrite: false });
     const dots = new THREE.Points(dotGeometry, dotMaterial);
     dots.renderOrder = 11;
 
-    // Name tag: a plum letter badge and the course title on a white pill.
+    // Name tag: the course's letter badge in its colour and the theme name on a white pill.
     const canvas = document.createElement('canvas');
     const texture = new THREE.CanvasTexture(canvas);
     texture.colorSpace = THREE.SRGBColorSpace; texture.minFilter = THREE.LinearFilter; texture.generateMipmaps = false;
     const tagMaterial = new THREE.SpriteMaterial({ map: texture, transparent: true, depthTest: false, depthWrite: false });
     const sprite = new THREE.Sprite(tagMaterial);
-    // Above the landmark art (20), so a letter is never hidden.
+    // Above the landmark art (20), so a name is never hidden.
     sprite.renderOrder = 21;
     sprite.position.set(...(world(line.tag, .12) as [number, number, number]));
-    const scale = 3, height = TAG_PX * scale, badge = 16 * scale, pad = 3 * scale;
-    const font = `700 ${11.5 * scale}px Pretendard, -apple-system, "Apple SD Gothic Neo", sans-serif`;
+    const scale = TAG_SCALE, height = TAG_PX * scale, badge = 16 * scale, pad = 3 * scale, rim = 1.6 * scale;
+    const font = `750 ${11.5 * scale}px Pretendard, -apple-system, "Apple SD Gothic Neo", sans-serif`;
     const context = canvas.getContext('2d')!;
     context.font = font;
     // The canvas keeps one size (a resized texture cannot be re-uploaded); slack covers the font swap.
-    canvas.width = Math.ceil((pad + badge + 5 * scale + context.measureText(line.title).width + 8 * scale) * 1.12 + 4);
-    canvas.height = height + 4;
+    canvas.width = Math.ceil((pad + badge + 5 * scale + context.measureText(line.title).width + 8 * scale) * 1.12 + rim * 2 + 4);
+    canvas.height = height + rim * 2 + 4;
     const draw = () => {
       context.clearRect(0, 0, canvas.width, canvas.height);
       context.font = font;
-      const pill = Math.min(canvas.width - 4, pad + badge + 5 * scale + context.measureText(line.title).width + 8 * scale);
-      const left = (canvas.width - pill) / 2;
+      const pill = Math.min(canvas.width - 4 - rim * 2, pad + badge + 5 * scale + context.measureText(line.title).width + 8 * scale);
+      const left = (canvas.width - pill) / 2, top = 1 + rim;
       const r = height / 2;
       context.save();
-      context.shadowColor = 'rgba(87,65,100,.22)'; context.shadowBlur = 5; context.shadowOffsetY = 1;
-      context.fillStyle = 'rgba(255,255,255,.94)';
-      context.beginPath(); context.roundRect(left, 1, pill, height, r); context.fill();
+      context.shadowColor = 'rgba(45,31,61,.28)'; context.shadowBlur = 6; context.shadowOffsetY = 1.5;
+      context.fillStyle = '#ffffff';
+      context.beginPath(); context.roundRect(left, top, pill, height, r); context.fill();
       context.restore();
-      context.fillStyle = FEATURED_INK;
-      context.beginPath(); context.arc(left + pad + badge / 2, 1 + r, badge / 2, 0, Math.PI * 2); context.fill();
+      context.lineWidth = rim; context.strokeStyle = line.color;
+      context.beginPath(); context.roundRect(left, top, pill, height, r); context.stroke();
+      context.fillStyle = line.color;
+      context.beginPath(); context.arc(left + pad + badge / 2, top + r, badge / 2, 0, Math.PI * 2); context.fill();
       context.textBaseline = 'middle';
       context.font = `800 ${10.5 * scale}px Pretendard, -apple-system, sans-serif`;
       context.textAlign = 'center'; context.fillStyle = '#ffffff';
-      context.fillText(line.letter, left + pad + badge / 2, 1 + r + scale * .5);
-      context.font = font; context.textAlign = 'left'; context.fillStyle = '#574164';
-      context.fillText(line.title, left + pad + badge + 5 * scale, 1 + r + scale * .5);
+      context.fillText(line.letter, left + pad + badge / 2, top + r + scale * .5);
+      context.font = font; context.textAlign = 'left'; context.fillStyle = '#3f2c4c';
+      context.fillText(line.title, left + pad + badge + 5 * scale, top + r + scale * .5);
       texture.needsUpdate = true;
     };
     draw();
-    tags.push({ sprite, canvas, draw });
-    materials.push(edgeMaterial, coreMaterial, dotMaterial, tagMaterial);
-    geometries.push(edgeGeometry, coreGeometry, dotGeometry);
-    textures.push(texture);
-    object.add(edge, core, dots, sprite);
+    tags.push({ id: line.id, sprite, canvas, draw });
+    materials.push(shadowMaterial, edgeMaterial, coreMaterial, dotMaterial, tagMaterial);
+    geometries.push(shadowGeometry, edgeGeometry, coreGeometry, dotGeometry);
+    textures.push(ringTexture, texture);
+    object.add(shadow, edge, core, dots, sprite);
   }
   let disposed = false;
   // Redraw the tags once Pretendard has loaded.
@@ -281,9 +285,18 @@ export function createFeaturedLayer(lines: FeaturedLine[], onUpdate?: () => void
     update(worldPerPixel) {
       for (const { sprite, canvas } of tags) {
         const tall = (canvas.height / canvas.width);
-        const wide = canvas.width / 3 * worldPerPixel;
+        const wide = canvas.width / TAG_SCALE * worldPerPixel;
         sprite.scale.set(wide, wide * tall, 1);
       }
+    },
+    tagAt(x, y, toScreen) {
+      if (!object.visible) return undefined;
+      // Last drawn is on top: check from the end.
+      for (const { id, sprite, canvas } of [...tags].reverse()) {
+        const at = toScreen(sprite.position);
+        if (Math.abs(x - at.x) <= canvas.width / TAG_SCALE / 2 + 4 && Math.abs(y - at.y) <= canvas.height / TAG_SCALE / 2 + 6) return id;
+      }
+      return undefined;
     },
     dispose() {
       disposed = true;

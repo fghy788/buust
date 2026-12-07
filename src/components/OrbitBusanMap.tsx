@@ -13,12 +13,13 @@ import { Icon } from './Icon';
 import { FlagIcon, OccupationWhy, TerritoryTicker } from './MapOccupation';
 import './orbit-busan-map.css';
 
-export default function OrbitBusanMap({ selected, onSelect, filter = '추천', query = '', small = false, route = null }: BusanMapProps) {
+export default function OrbitBusanMap({ selected, onSelect, filter = '추천', query = '', small = false, route = null, routeColor, onCourse }: BusanMapProps) {
   const host = useRef<HTMLDivElement>(null);
   const compass = useRef<HTMLSpanElement>(null);
   const scene = useRef<BusanScene | null>(null);
   const labelElements = useRef(new Map<string, HTMLButtonElement>());
   const onSelectRef = useRef(onSelect);
+  const onCourseRef = useRef(onCourse);
   const [unavailable, setUnavailable] = useState(false);
   const [ready, setReady] = useState(false);
   const [help, setHelp] = useState(false);
@@ -38,7 +39,7 @@ export default function OrbitBusanMap({ selected, onSelect, filter = '추천', q
   const closeList = useCallback(() => setList(null), []);
   const shown = useMemo(() => selectMapPlaces(query, filter), [filter, query]);
 
-  useEffect(() => { onSelectRef.current = onSelect; }, [onSelect]);
+  useEffect(() => { onSelectRef.current = onSelect; onCourseRef.current = onCourse; }, [onSelect, onCourse]);
   useEffect(() => {
     if (!host.current || unavailable) return;
     let active = true;
@@ -46,6 +47,7 @@ export default function OrbitBusanMap({ selected, onSelect, filter = '추천', q
       const viewer = createBusanScene(host.current, compass.current, () => setUnavailable(true), {
         onLabels: next => { if (active) { setLabels(next); setReady(true); } },
         onSelect: place => onSelectRef.current?.(place),
+        onCourse: id => onCourseRef.current?.(id),
         onCluster: places => setList(places),
         onHover: next => { if (active) setHover(next); },
       }, { mine: mine.code });
@@ -69,8 +71,8 @@ export default function OrbitBusanMap({ selected, onSelect, filter = '추천', q
     const card = frame.current?.parentElement?.querySelector('.map-place-preview')?.getBoundingClientRect();
     const clear = frame.current?.querySelector('.orbit-floor-toggle')?.getBoundingClientRect();
     const share = (y: number) => box && box.height ? (y - box.top) / box.height : 0;
-    scene.current?.setRoute(route, { from: clear ? share(clear.bottom + 10) : 0, to: card ? share(card.top - 8) : 1 });
-  }, [route, ready]);
+    scene.current?.setRoute(route, { from: clear ? share(clear.bottom + 10) : 0, to: card ? share(card.top - 8) : 1, color: routeColor });
+  }, [route, routeColor, ready]);
   // Your own nation's territory gets a pink rim (yellow on ?floor=kyro).
   useEffect(() => { scene.current?.setMine(mine.code); }, [mine.code]);
   useLayoutEffect(() => {

@@ -15,7 +15,9 @@ import { MAX_MAP_ZOOM } from './map-config';
 export type MapLabel = { id: string; kind: MapSprite['kind']; place?: Place; count?: number; x: number; y: number; width: number; height: number };
 /** A place under the mouse: x/y is the top centre of its artwork in map pixels. */
 export type MapHover = { place: Place; x: number; y: number; bottom: number; width: number };
-type Callbacks = { onLabels: (labels: MapLabel[]) => void; onSelect: (place: Place) => void; onCluster?: (places: Place[]) => void; onHover?: (hover: MapHover | null) => void };
+type Callbacks = { onLabels: (labels: MapLabel[]) => void; onSelect: (place: Place) => void; onCluster?: (places: Place[]) => void; onHover?: (hover: MapHover | null) => void;
+  /** Round 13: a featured course's name tag was tapped. */
+  onCourse?: (id: string) => void };
 export type BusanScene = {
   setPlaces: (places: Place[], options?: { searching?: boolean; selectedId?: string }) => void;
   setLabelElements: (elements: Map<string, HTMLButtonElement>) => void;
@@ -27,7 +29,7 @@ export type BusanScene = {
   /** Round 11: draw a recommended route over the map (map x/y per stop), or clear it.
    * from/to: the band of the map (shares of its height, 0 = top) left clear by the
    * map buttons and the place card; the route is framed inside it. */
-  setRoute: (stops: { x: number; y: number }[] | null, options?: { from?: number; to?: number }) => void;
+  setRoute: (stops: { x: number; y: number }[] | null, options?: { from?: number; to?: number; color?: string }) => void;
   zoom: (direction: 1 | -1) => void;
   rotate: (direction: 1 | -1) => void;
   reset: () => void;
@@ -44,6 +46,8 @@ const overlaps = (a: Box,b: Box) => a.left<b.right&&a.right>b.left&&a.top<b.bott
 // 우리 점령지 / 전체 switch shows every nation's web (?floor=web-all).
 // Round 12: only the land stays (?dots=1 adds the dots and lines back), and the
 // four featured courses (추천 코스 A~D) are drawn as dashed lines on top.
+// Round 13: five themed courses in their own colours, drawn on every floor, so
+// ?floor=none is the first design (the wireframe) with the courses on it.
 // ?floor=mine keeps round 8's pink districts (switch: round 6 ?floor=soft),
 // ?floor=kyro round 5, ?floor=flag round 4, ?floor=none no territory; ?mesh=0 hides the wireframe.
 const DEFAULT_FLOOR: FloorStyle = 'web';
@@ -102,11 +106,12 @@ export function createBusanScene(host: HTMLDivElement, compass: HTMLElement | nu
     return{color:leader.nation.soft,accent:leader.nation.softAccent,flag:flagImage(leader.nation)};
   },{style,glows,flagOpacity,mesh,onUpdate:()=>requestRender()});
   let terrain=buildTerrain();scene.add(terrain);
-  // Round 12: 추천 코스 A~D as dashed lines, the only lines on the home map (hidden while a place card draws its route).
+  // Round 12: the featured courses, the only lines on the home map (hidden while a card draws its route).
+  // Round 13: on every floor, each in its own colour, with tappable name tags.
   const placeById=new Map(mapAttractions.map(place=>[place.id,place]));
-  const featured=isWeb()?createFeaturedLayer(FEATURED_COURSES.map(course=>({letter:course.letter,title:course.title,tag:course.tag,
-    stops:course.stops.flatMap(id=>{const place=placeById.get(id);return place?[{x:place.x,y:place.y}]:[];})})),()=>requestRender()):null;
-  if(featured)scene.add(featured.object);
+  const featured=createFeaturedLayer(FEATURED_COURSES.map(course=>({id:course.id,letter:course.letter,title:course.title,color:course.color,tag:course.tag,
+    stops:course.stops.flatMap(id=>{const place=placeById.get(id);return place?[{x:place.x,y:place.y}]:[];})})),()=>requestRender());
+  scene.add(featured.object);
   const disposeTerrain=(group:THREE.Group)=>group.traverse(object=>{
     if('geometry'in object)(object.geometry as THREE.BufferGeometry).dispose();
     if('material'in object){const material=object.material as THREE.Material|THREE.Material[];(Array.isArray(material)?material:[material]).forEach(item=>{(item as THREE.MeshLambertMaterial).map?.dispose();item.dispose();});}
@@ -128,7 +133,8 @@ export function createBusanScene(host: HTMLDivElement, compass: HTMLElement | nu
   controls.minZoom=.8;controls.maxZoom=MAX_MAP_ZOOM;controls.zoomToCursor=true;
   controls.minPolarAngle=.12;controls.maxPolarAngle=Math.PI/2.55;
   controls.screenSpacePanning=false;controls.cursor.copy(controls.target);controls.maxTargetRadius=7;
-  if(isWeb()){camera.zoom=WEB_START_ZOOM;camera.updateProjectionMatrix();}
+  // Round 13: every floor opens wide enough to show all five courses.
+  camera.zoom=WEB_START_ZOOM;camera.updateProjectionMatrix();
   controls.update();controls.saveState();
   let route:THREE.Group|null=null;
 
@@ -332,7 +338,7 @@ export function createBusanScene(host: HTMLDivElement, compass: HTMLElement | nu
     if(settled&&!interacting&&layoutDirty)rebuildMarkers();
     const worldPerPixel=(camera.right-camera.left)/(Math.max(width,1)*camera.zoom);
     districts.update({worldPerPixel,zoom:camera.zoom,azimuth:controls.getAzimuthalAngle(),polar:controls.getPolarAngle()});
-    featured?.update(worldPerPixel);
+    featured.update(worldPerPixel);
     renderer.render(scene,camera);rendered++;
     updateLabelPositions();
     if(compass) {
@@ -387,6 +393,9 @@ export function createBusanScene(host: HTMLDivElement, compass: HTMLElement | nu
   function pick(clientX:number,clientY:number) {
     // Read geometry only on a deliberate tap, never once per animation frame.
     const rect=host.getBoundingClientRect(),x=clientX-rect.left,y=clientY-rect.top;
+    // Round 13: a course name tag sits above the landmark art, so it wins the tap.
+    const course=callbacks.onCourse&&featured.tagAt(x,y,position=>{projected.copy(position).project(camera);return{x:(projected.x+1)*width/2,y:(1-projected.y)*height/2};});
+    if(course){callbacks.onCourse!(course);return;}
     const hits=screenSprites().filter(item=>{
       const padding=item.sprite.kind==='pin'?12:4;
       return Math.abs(item.x-x)<=item.sprite.width/2+padding&&y>=item.y-item.sprite.height-padding&&y<=item.y+padding;
@@ -532,9 +541,9 @@ export function createBusanScene(host: HTMLDivElement, compass: HTMLElement | nu
     setRoute(stops,options={}) {
       if(disposed)return;
       if(route){scene.remove(route);disposeTerrain(route);route=null;}
-      if(featured)featured.object.visible=!(stops&&stops.length>1);
+      featured.object.visible=!(stops&&stops.length>1);
       if(stops&&stops.length>1){
-        route=createRoutePath(stops);scene.add(route);
+        route=createRoutePath(stops,options.color);scene.add(route);
         // Frame the whole route in the visible band above the card, at the current angle.
         const from=THREE.MathUtils.clamp(options.from??0,0,.6),to=THREE.MathUtils.clamp(options.to??1,from+.2,1);
         const middle=1-(from+to),half=to-from;
@@ -562,7 +571,7 @@ export function createBusanScene(host: HTMLDivElement, compass: HTMLElement | nu
       host.removeEventListener('pointerdown',pointerDown,true);host.removeEventListener('pointermove',pointerMove,true);host.removeEventListener('pointerup',pointerUp,true);host.removeEventListener('pointercancel',pointerCancel,true);
       renderer.domElement.removeEventListener('webglcontextlost',lost);
       controls.removeEventListener('change',changed);controls.removeEventListener('start',startInteraction);controls.removeEventListener('end',endInteraction);controls.dispose();markerLayer.dispose();districts.dispose();
-      disposeTerrain(terrain);if(route)disposeTerrain(route);featured?.dispose();
+      disposeTerrain(terrain);if(route)disposeTerrain(route);featured.dispose();
       renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();points=[];sprites=[];labelPlacements=[];labelElements.clear();labelStyles.clear();labelSizes.clear();
     },
   };

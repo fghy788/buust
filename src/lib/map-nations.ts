@@ -19,6 +19,8 @@ const demoNations: MapNation[] = [
   { code: 'KR', flag: '🇰🇷', label: '대한민국', demo: true, color: '#cd2e3a', accent: '#0047a0', soft: '#f3b1bd', softAccent: '#a5bdf0', team: '#12aaa0', pastel: '#95dcd2' },
   { code: 'AU', flag: '🇦🇺', label: '호주', demo: true, color: '#0f8a55', accent: '#f2bf2a', soft: '#9fe0c2', softAccent: '#f6dc8f', team: '#25a855', pastel: '#b2dc9f' },
   { code: 'SG', flag: '🇸🇬', label: '싱가포르', demo: true, color: '#e8742c', soft: '#f7c39d', team: '#f28a2e', pastel: '#f7c197' },
+  // Round 13: Portugal (the 생태공원 course), in a butter yellow no other nation uses.
+  { code: 'PT', flag: '🇵🇹', label: '포르투갈', demo: true, color: '#046a38', accent: '#da291c', soft: '#a6dcbc', softAccent: '#f3aaa3', team: '#e0b11b', pastel: '#f1d98a' },
 ];
 const fallbackColors = { color: '#8c7aa8', soft: '#d8cdea', team: '#8c7aa8', pastel: '#d4c8ea' };
 /** KYRO paints the runner's own territory bright yellow; here, your nation's. */
@@ -28,7 +30,7 @@ export const teamColor = (nation: Pick<MapNation, 'code' | 'team'>, mine?: strin
 export const mapDemoNations: readonly MapNation[] = demoNations;
 const byCode = new Map(demoNations.map(nation => [nation.code, nation]));
 export const nationByCode = (code: string): MapNation | undefined => byCode.get(code);
-const aliases: Record<string, string> = { 한국: 'KR', 남한: 'KR', korea: 'KR', 'south korea': 'KR', japan: 'JP', 'united states': 'US', usa: 'US', taiwan: 'TW', australia: 'AU', singapore: 'SG' };
+const aliases: Record<string, string> = { 한국: 'KR', 남한: 'KR', korea: 'KR', 'south korea': 'KR', japan: 'JP', 'united states': 'US', usa: 'US', taiwan: 'TW', australia: 'AU', singapore: 'SG', portugal: 'PT' };
 /** The traveller's own team on the map, from the profile's nation text
  * ("대한민국", "KR", "🇰🇷", "Japan"). Unknown values fall back to Korea. */
 export function nationForProfile(value: string): MapNation {
@@ -53,7 +55,7 @@ const homeGrounds: { code: string; x: number; y: number; reach: number }[] = [
   { code: 'US', x: 450, y: 262, reach: 1.1 }, // 해운대·센텀
   { code: 'SG', x: 500, y: 130, reach: 1 }, // 기장·송정
   { code: 'AU', x: 330, y: 478, reach: .95 }, // 영도·태종대
-  { code: 'AU', x: 85, y: 230, reach: 1.05 }, // 강서·사상 생태공원
+  { code: 'PT', x: 95, y: 215, reach: 1.05 }, // 강서·사상 생태공원 (round 13)
   { code: 'KR', x: 305, y: 210, reach: .8 }, // 동래·연제·금정
   { code: 'KR', x: 372, y: 340, reach: .7 }, // 광안리·남구 바닷가
 ];

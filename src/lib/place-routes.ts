@@ -1,5 +1,5 @@
 import { courses, findPlace, travelRoutes } from './data';
-import { FEATURED_COURSES } from './featured-courses';
+import { FEATURED_COURSES, type FeaturedCourse } from './featured-courses';
 import { getMapNation, type MapNation } from './map-nations';
 import { isFeaturedMapPlace, mapAttractions } from './map-places';
 import type { Itinerary, Place } from './types';
@@ -24,8 +24,10 @@ export type PlaceRoute = {
   kind: 'featured' | 'course' | 'travel' | 'link';
   /** Round 12: square thumbnail on the route card. */
   image: string;
-  /** Featured courses: their map letter (A~D). */
+  /** Featured courses: their map letter (A~E). */
   letter?: string;
+  /** Round 13: featured courses draw in their own colour. */
+  color?: string;
 };
 
 const byId = new Map(mapAttractions.map(place => [place.id, place]));
@@ -39,18 +41,21 @@ function thumbnail(stops: RouteStop[], own?: string) {
   return places.find(place => isPhoto(place?.photo))?.photo ?? places.find(place => isPhoto(place?.image))?.image ?? own ?? '/assets/placeholders/attraction.svg';
 }
 
-/** The featured course (추천 코스 A~D) through this place, if any. */
+/** Round 13: a featured course as a route, for its course card and the place card. */
+export function featuredRoute(course: FeaturedCourse): PlaceRoute | undefined {
+  const itinerary: Itinerary = {
+    id: course.id, title: course.title, subtitle: course.pitch, author: 'Buust', avatar: 'B', nation: '🌏',
+    duration: `${course.days} · 약 ${course.hours}시간`, review: '', source: 'course', image: course.image, tags: ['대표 코스', course.title],
+    stops: course.stops.flatMap((id, index) => { const stop = located(id); return stop ? [{ id: `${course.id}-${index + 1}`, placeId: stop.id, name: stop.name, minutes: Math.round(course.hours * 60 / course.stops.length), note: stop.description, productIds: [] }] : []; }),
+  };
+  const stops = stopsOf(itinerary);
+  if (stops.length < 2) return undefined;
+  return { id: course.id, title: course.title, meta: `${stops.length}곳 · ${course.days}(약 ${course.hours}시간) · ${course.area}`, stops, itinerary, kind: 'featured', image: course.image, letter: course.letter, color: course.color };
+}
+
+/** The featured course through this place, if any. */
 function featured(place: Place): PlaceRoute[] {
-  return FEATURED_COURSES.filter(course => course.stops.includes(place.id)).flatMap(course => {
-    const itinerary: Itinerary = {
-      id: course.id, title: `추천 코스 ${course.letter} · ${course.title}`, subtitle: course.theme, author: 'Buust', avatar: 'B', nation: '🌏',
-      duration: `${course.hours}시간`, review: '', source: 'course', image: course.image, tags: ['추천 코스', course.theme],
-      stops: course.stops.flatMap((id, index) => { const stop = located(id); return stop ? [{ id: `${course.id}-${index + 1}`, placeId: stop.id, name: stop.name, minutes: Math.round(course.hours * 60 / course.stops.length), note: stop.description, productIds: [] }] : []; }),
-    };
-    const stops = stopsOf(itinerary);
-    if (stops.length < 2) return [];
-    return [{ id: course.id, title: itinerary.title, meta: `${stops.length}곳 · 약 ${course.hours}시간 · ${course.theme}`, stops, itinerary, kind: 'featured' as const, image: course.image, letter: course.letter }];
-  });
+  return FEATURED_COURSES.filter(course => course.stops.includes(place.id)).flatMap(course => featuredRoute(course) ?? []);
 }
 
 function stopsOf(route: Itinerary): RouteStop[] {
