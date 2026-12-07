@@ -195,13 +195,17 @@ function ribbonGeometry(stops: Point[], half: number, lift: number, dash = 0, ga
   return geometry;
 }
 
-export type FeaturedLine = { id: string; letter: string; title: string; color: string; stops: Point[]; tag: Point };
+export type FeaturedLine = { id: string; letter: string; title: string; color: string; stops: Point[]; tag: Point;
+  /** Round 14: the nation winning the course: its flag (image URL) and the course discount it has won. */
+  leader?: { code: string; flag?: string; discount: number } };
 export type FeaturedLayer = {
   object: THREE.Group;
-  /** Keeps the name tags a constant size on screen. */
-  update: (worldPerPixel: number) => void;
+  /** Keeps the name tags a constant size on screen (and, round 14, inside the screen's width). */
+  update: (worldPerPixel: number, toScreen?: (position: THREE.Vector3) => { x: number; y: number }, width?: number) => void;
   /** Round 13: the course whose name tag is under a tap (screen px), if any. */
   tagAt: (x: number, y: number, toScreen: (position: THREE.Vector3) => { x: number; y: number }) => string | undefined;
+  /** Round 14: your nation; the courses it wins get a pink "N% 할인 중" chip. */
+  setMine: (code: string) => void;
   dispose: () => void;
 };
 const TAG_PX = 22;
@@ -212,11 +216,25 @@ const TAG_SCALE = 3;
  * name tag. Round 13: solid lines, one strong colour per course (like metro
  * lines) on a white casing with a soft shadow, so they stand out on any floor.
  */
-export function createFeaturedLayer(lines: FeaturedLine[], onUpdate?: () => void): FeaturedLayer {
+export function createFeaturedLayer(lines: FeaturedLine[], onUpdate?: () => void, initialMine = ''): FeaturedLayer {
   const object = new THREE.Group();
   object.name = 'busan-featured-courses';
   const materials: THREE.Material[] = [], geometries: THREE.BufferGeometry[] = [], textures: THREE.Texture[] = [];
-  const tags: { id: string; sprite: THREE.Sprite; canvas: HTMLCanvasElement; draw: () => void }[] = [];
+  const tags: { id: string; sprite: THREE.Sprite; canvas: HTMLCanvasElement; draw: () => void; pill: () => number; shift: number }[] = [];
+  let mine = initialMine, disposed = false;
+  // Round 14: flag images for the tags, loaded once and shared.
+  const flags = new Map<string, HTMLImageElement>();
+  const flagFor = (src?: string) => {
+    if (!src) return undefined;
+    let image = flags.get(src);
+    if (!image) {
+      image = new Image();
+      image.onload = () => { if (disposed) return; tags.forEach(tag => tag.draw()); onUpdate?.(); };
+      image.src = src;
+      flags.set(src, image);
+    }
+    return image.complete && image.naturalWidth ? image : undefined;
+  };
   const flat = (color: string, opacity: number) => new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthTest: false, depthWrite: false, side: THREE.DoubleSide });
   for (const line of lines) {
     if (line.stops.length < 2) continue;
@@ -242,15 +260,27 @@ export function createFeaturedLayer(lines: FeaturedLine[], onUpdate?: () => void
     sprite.position.set(...(world(line.tag, .12) as [number, number, number]));
     const scale = TAG_SCALE, height = TAG_PX * scale, badge = 16 * scale, pad = 3 * scale, rim = 1.6 * scale;
     const font = `750 ${11.5 * scale}px Pretendard, -apple-system, "Apple SD Gothic Neo", sans-serif`;
+    const chipFont = `800 ${9.5 * scale}px Pretendard, -apple-system, "Apple SD Gothic Neo", sans-serif`;
     const context = canvas.getContext('2d')!;
-    context.font = font;
-    // The canvas keeps one size (a resized texture cannot be re-uploaded); slack covers the font swap.
-    canvas.width = Math.ceil((pad + badge + 5 * scale + context.measureText(line.title).width + 8 * scale) * 1.12 + rim * 2 + 4);
+    // Round 14: a chip after the name: the winning nation's flag and its course
+    // discount; on your own nation's course it turns pink and reads "N% 할인 중".
+    const leader = line.leader;
+    const chipText = (isMine: boolean) => leader ? (isMine ? `${leader.discount}% 할인 중` : `${leader.discount}%`) : '';
+    const flagW = 13 * scale, flagH = 9.75 * scale, chipH = height - pad * 2;
+    const chipWidth = (text: string) => { context.font = chipFont; return text ? 5 * scale + flagW + 3.5 * scale + context.measureText(text).width + 6 * scale : 0; };
+    const pillWidth = (text: string) => { const chip = chipWidth(text); context.font = font; return pad + badge + 5 * scale + context.measureText(line.title).width + (chip ? 6 * scale + chip + pad : 8 * scale); };
+    // The canvas keeps one size (a resized texture cannot be re-uploaded): sized
+    // for the longest chip, with slack for the font swap.
+    canvas.width = Math.ceil(pillWidth(chipText(true)) * 1.12 + rim * 2 + 4);
     canvas.height = height + rim * 2 + 4;
+    let drawn = 0;
     const draw = () => {
       context.clearRect(0, 0, canvas.width, canvas.height);
+      const isMine = !!leader && leader.code === mine;
+      const text = chipText(isMine);
+      const pill = Math.min(canvas.width - 4 - rim * 2, pillWidth(text));
+      drawn = pill;
       context.font = font;
-      const pill = Math.min(canvas.width - 4 - rim * 2, pad + badge + 5 * scale + context.measureText(line.title).width + 8 * scale);
       const left = (canvas.width - pill) / 2, top = 1 + rim;
       const r = height / 2;
       context.save();
@@ -268,35 +298,66 @@ export function createFeaturedLayer(lines: FeaturedLine[], onUpdate?: () => void
       context.fillText(line.letter, left + pad + badge / 2, top + r + scale * .5);
       context.font = font; context.textAlign = 'left'; context.fillStyle = '#3f2c4c';
       context.fillText(line.title, left + pad + badge + 5 * scale, top + r + scale * .5);
+      if (text) {
+        const chip = chipWidth(text), chipLeft = left + pill - pad - chip, chipTop = top + pad;
+        context.fillStyle = isMine ? '#d23f8f' : '#f3ebf8';
+        context.beginPath(); context.roundRect(chipLeft, chipTop, chip, chipH, chipH / 2); context.fill();
+        const flagLeft = chipLeft + 5 * scale, flagTop = top + r - flagH / 2;
+        const image = flagFor(leader?.flag);
+        context.save();
+        context.beginPath(); context.roundRect(flagLeft, flagTop, flagW, flagH, 1.5 * scale); context.clip();
+        if (image) context.drawImage(image, flagLeft, flagTop, flagW, flagH);
+        else { context.fillStyle = '#e4d8ee'; context.fillRect(flagLeft, flagTop, flagW, flagH); }
+        context.restore();
+        context.lineWidth = .6 * scale; context.strokeStyle = isMine ? 'rgba(255,255,255,.7)' : 'rgba(0,0,0,.12)';
+        context.beginPath(); context.roundRect(flagLeft, flagTop, flagW, flagH, 1.5 * scale); context.stroke();
+        context.font = chipFont; context.fillStyle = isMine ? '#ffffff' : '#7a5a8c';
+        context.fillText(text, flagLeft + flagW + 3.5 * scale, top + r + scale * .5);
+      }
       texture.needsUpdate = true;
     };
     draw();
-    tags.push({ id: line.id, sprite, canvas, draw });
+    tags.push({ id: line.id, sprite, canvas, draw, pill: () => drawn, shift: 0 });
     materials.push(shadowMaterial, edgeMaterial, coreMaterial, dotMaterial, tagMaterial);
     geometries.push(shadowGeometry, edgeGeometry, coreGeometry, dotGeometry);
     textures.push(ringTexture, texture);
     object.add(shadow, edge, core, dots, sprite);
   }
-  let disposed = false;
   // Redraw the tags once Pretendard has loaded.
   void document.fonts?.load('700 34px Pretendard').then(() => { if (disposed) return; tags.forEach(tag => tag.draw()); onUpdate?.(); }).catch(() => undefined);
   return {
     object,
-    update(worldPerPixel) {
-      for (const { sprite, canvas } of tags) {
+    update(worldPerPixel, toScreen, width) {
+      for (const tag of tags) {
+        const { sprite, canvas } = tag;
         const tall = (canvas.height / canvas.width);
         const wide = canvas.width / TAG_SCALE * worldPerPixel;
         sprite.scale.set(wide, wide * tall, 1);
+        // Round 14: a tag near the edge slides sideways (its anchor moves) so the whole pill shows.
+        let shift = 0;
+        if (toScreen && width) {
+          const at = toScreen(sprite.position), half = tag.pill() / TAG_SCALE / 2, margin = 6;
+          if (at.x - half < margin) shift = margin - (at.x - half);
+          else if (at.x + half > width - margin) shift = width - margin - (at.x + half);
+        }
+        tag.shift = shift;
+        sprite.center.set(.5 - shift / (canvas.width / TAG_SCALE), .5);
       }
     },
     tagAt(x, y, toScreen) {
       if (!object.visible) return undefined;
       // Last drawn is on top: check from the end.
-      for (const { id, sprite, canvas } of [...tags].reverse()) {
+      for (const { id, sprite, canvas, pill, shift } of [...tags].reverse()) {
         const at = toScreen(sprite.position);
-        if (Math.abs(x - at.x) <= canvas.width / TAG_SCALE / 2 + 4 && Math.abs(y - at.y) <= canvas.height / TAG_SCALE / 2 + 6) return id;
+        if (Math.abs(x - at.x - shift) <= pill() / TAG_SCALE / 2 + 4 && Math.abs(y - at.y) <= canvas.height / TAG_SCALE / 2 + 6) return id;
       }
       return undefined;
+    },
+    setMine(code) {
+      if (code === mine || disposed) return;
+      mine = code;
+      tags.forEach(tag => tag.draw());
+      onUpdate?.();
     },
     dispose() {
       disposed = true;

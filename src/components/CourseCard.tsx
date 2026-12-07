@@ -3,7 +3,7 @@
 import { useEffect, useRef, type CSSProperties } from 'react';
 import { courseStanding } from '@/lib/course-standing';
 import type { FeaturedCourse } from '@/lib/featured-courses';
-import { josa } from '@/lib/occupation';
+import { formatVisitors, josa } from '@/lib/occupation';
 import { nationFill, type MapNation } from '@/lib/map-nations';
 import type { Place } from '@/lib/types';
 import { Icon } from './Icon';
@@ -21,7 +21,7 @@ export function CourseCard({ course, mine, ready, onClose, onPlace, onStart, onN
 }) {
   const card = useRef<HTMLElement>(null);
   const standing = courseStanding(course);
-  const { leader, nations, deals, places } = standing;
+  const { leader, nations, deals, places, nearby } = standing;
   const top = nations.slice(0, 3);
   const mineRow = nations.find(item => item.nation.code === mine.code);
   const rows = mineRow && !top.includes(mineRow) ? [...top, mineRow] : top;
@@ -54,7 +54,13 @@ export function CourseCard({ course, mine, ready, onClose, onPlace, onStart, onN
 
     {/* Who walks this course most (travellers from abroad) and what they have won on it. */}
     {leader && <section className="course-nations" aria-label={`이 코스를 가장 많이 다니는 나라는 ${leader.nation.label}, ${leader.share}%`}>
-      <h3>이 코스를 많이 다니는 나라 <small>외국인 여행자 기준 · {josa(leader.nation.label, '이', '가')} {leader.held}곳 점령</small></h3>
+      <h3>이 코스를 많이 다니는 나라 <small>외국인 여행자 기준</small></h3>
+      {/* Round 14: one discount for the whole course, won by first place. */}
+      <p className={`course-synergy${leader.nation.code === mine.code ? ' is-mine' : ''}`}>
+        <FlagIcon nation={leader.nation} size={18} />
+        <span><b>{leader.nation.label} 여행자 코스 시너지 할인 {leader.discount}%</b>
+          <small>{places.length}곳 중 {leader.held}곳{nearby > 0 ? `과 주변 명소 ${nearby}곳` : ''}을 점령해, 코스 전체에서 할인돼요</small></span>
+      </p>
       <span className="mpp-bar" aria-hidden="true">{nations.map(item => <i key={item.nation.code} style={{ flexGrow: item.visitors, background: item.nation.code === mine.code ? '#e26aba' : nationFill(item.nation) }} />)}</span>
       <ol>{rows.map(item => {
         const rank = nations.indexOf(item) + 1;
@@ -63,11 +69,14 @@ export function CourseCard({ course, mine, ready, onClose, onPlace, onStart, onN
           <FlagIcon nation={item.nation} size={16} />
           <strong>{item.nation.label}</strong>
           <span className="course-share">{item.share}%</span>
-          {item.held > 0
+          {item === leader
             ? <em className="is-open"><Icon name="ticket" size={10} />{item.discount}% 할인 중</em>
-            : <em><Icon name="bolt" size={10} />추격 중</em>}
+            : <em><Icon name="bolt" size={10} />추격 중 · {formatVisitors(item.behind)}명 차</em>}
         </li>;
       })}</ol>
+      {mineRow && <p className="course-mine">{mineRow === leader
+        ? <>내 나라 {josa(mine.label, '이', '가')} 1위예요. 이 코스 어디서든 {leader.discount}% 할인을 받아요.</>
+        : <>내 나라 {mine.label} {nations.indexOf(mineRow) + 1}위 · {formatVisitors(mineRow.behind)}명 더 오면 1위가 되고 할인을 가져와요.</>}</p>}
     </section>}
 
     {deals.length > 0 && <section className="course-deals" aria-label="이 코스에서 지금 할인 중">

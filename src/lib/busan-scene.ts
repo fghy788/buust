@@ -5,6 +5,7 @@ import { createMarkerLayer, type MapSprite } from './busan-markers';
 import { createDistrictLayer } from './busan-districts';
 import { createFeaturedLayer, createPlaceWeb, createRoutePath } from './busan-web';
 import { FEATURED_COURSES } from './featured-courses';
+import { courseStanding } from './course-standing';
 import { districtLeader, getOccupation } from './occupation';
 import { isFeaturedMapPlace, mapAttractions } from './map-places';
 import { flagImage, nationByCode, teamColor } from './map-nations';
@@ -12,7 +13,10 @@ import { mapPriority, OVERVIEW_ZOOM, visibleMapSprites, type LocatedPlace } from
 import type { Place } from './types';
 import { MAX_MAP_ZOOM } from './map-config';
 
-export type MapLabel = { id: string; kind: MapSprite['kind']; place?: Place; count?: number; x: number; y: number; width: number; height: number };
+export type MapLabel = { id: string; kind: MapSprite['kind']; place?: Place; count?: number; x: number; y: number; width: number; height: number;
+  /** Round 14: zoomed in past the overview: landmark tags carry the occupier's flag and discount.
+   * On the overview the course tags carry the nations instead, so landmark tags are the name alone. */
+  detail?: boolean };
 /** A place under the mouse: x/y is the top centre of its artwork in map pixels. */
 export type MapHover = { place: Place; x: number; y: number; bottom: number; width: number };
 type Callbacks = { onLabels: (labels: MapLabel[]) => void; onSelect: (place: Place) => void; onCluster?: (places: Place[]) => void; onHover?: (hover: MapHover | null) => void;
@@ -24,8 +28,8 @@ export type BusanScene = {
   activate: (id: string) => void;
   /** The traveller's nation code: its territory gets a pink rim (yellow on ?floor=kyro). */
   setMine: (code: string) => void;
-  /** Switch the floor live: 'mine' (only your land) or 'soft' (every nation). */
-  setFloor: (style: 'mine' | 'soft') => void;
+  /** Switch the floor live: 'mine' (only your land), 'soft' (every nation) or, round 14, 'none' (the bare wireframe). */
+  setFloor: (style: 'none' | 'mine' | 'soft') => void;
   /** Round 11: draw a recommended route over the map (map x/y per stop), or clear it.
    * from/to: the band of the map (shares of its height, 0 = top) left clear by the
    * map buttons and the place card; the route is framed inside it. */
@@ -50,7 +54,9 @@ const overlaps = (a: Box,b: Box) => a.left<b.right&&a.right>b.left&&a.top<b.bott
 // ?floor=none is the first design (the wireframe) with the courses on it.
 // ?floor=mine keeps round 8's pink districts (switch: round 6 ?floor=soft),
 // ?floor=kyro round 5, ?floor=flag round 4, ?floor=none no territory; ?mesh=0 hides the wireframe.
-const DEFAULT_FLOOR: FloorStyle = 'web';
+/** Round 14: the original wireframe map is the default (the user's first draft);
+ * the floor toggle lays your land ('wire-mine') or every nation's ('wire-all') over it. */
+const DEFAULT_FLOOR: FloorStyle = 'none';
 /** Round 12: opens wide enough to show all four featured courses (A~D); ?zoom=1.45 is round 11's closer start. */
 const WEB_START_ZOOM = Number(new URLSearchParams(typeof window==='undefined'?'':window.location.search).get('zoom'))||1.1;
 /** Your own territory on the default floor: the app's soft pink. */
@@ -86,12 +92,14 @@ export function createBusanScene(host: HTMLDivElement, compass: HTMLElement | nu
   // Floors repainted when your nation changes.
   const marksMine=()=>territories()||style==='mine'||isWeb();
   // Round 10 preview: ?floor=web joins places into a web; triangles your nation holds are your land.
-  const isWeb=()=>style==='web'||style==='web-all';
+  const isWeb=()=>style==='web'||style==='web-all'||isWire();
+  // Round 14: the land web laid over the wireframe (the default floor's toggle).
+  const isWire=()=>style==='wire-mine'||style==='wire-all';
   const buildTerrain=()=>{
     if(!isWeb())return buildDistrictFloor();
-    const group=createBusanTerrain(undefined,{style:'none',mesh:false,onUpdate:()=>requestRender()});
+    const group=createBusanTerrain(undefined,{style:'none',mesh:isWire()&&mesh,onUpdate:()=>requestRender()});
     group.add(createPlaceWeb(mapAttractions.map(place=>({x:place.x,y:place.y,owner:getOccupation(place).nation.code})),{
-      mine:mine??'',mode:style==='web'?'mine':'all',mineColor:MINE_PINK,mineLine:'#e26aba',net:showDots,
+      mine:mine??'',mode:style==='web'||style==='wire-mine'?'mine':'all',mineColor:MINE_PINK,mineLine:'#e26aba',net:showDots,
       // Every-nation view: each rival in its one saturated team colour, so no rival reads as your pink.
       colorFor:code=>nationByCode(code)?.team??'#ffffff',
     }));
@@ -109,8 +117,13 @@ export function createBusanScene(host: HTMLDivElement, compass: HTMLElement | nu
   // Round 12: the featured courses, the only lines on the home map (hidden while a card draws its route).
   // Round 13: on every floor, each in its own colour, with tappable name tags.
   const placeById=new Map(mapAttractions.map(place=>[place.id,place]));
-  const featured=createFeaturedLayer(FEATURED_COURSES.map(course=>({id:course.id,letter:course.letter,title:course.title,color:course.color,tag:course.tag,
-    stops:course.stops.flatMap(id=>{const place=placeById.get(id);return place?[{x:place.x,y:place.y}]:[];})})),()=>requestRender());
+  // Round 14: each tag carries the flag of the nation winning the course and its discount.
+  const featured=createFeaturedLayer(FEATURED_COURSES.map(course=>{
+    const leader=courseStanding(course).leader;
+    return{id:course.id,letter:course.letter,title:course.title,color:course.color,tag:course.tag,
+      leader:leader?{code:leader.nation.code,flag:flagImage(leader.nation),discount:leader.discount}:undefined,
+      stops:course.stops.flatMap(id=>{const place=placeById.get(id);return place?[{x:place.x,y:place.y}]:[];})};
+  }),()=>requestRender(),options.mine);
   scene.add(featured.object);
   const disposeTerrain=(group:THREE.Group)=>group.traverse(object=>{
     if('geometry'in object)(object.geometry as THREE.BufferGeometry).dispose();
@@ -168,15 +181,16 @@ export function createBusanScene(host: HTMLDivElement, compass: HTMLElement | nu
   }
   function screenSprites() { return sprites.map(screen).filter(inFrame); }
   function sizeFor(place: Place, kind: MapSprite['kind']) {
-    const key = `${kind}:${place.name}`;
+    const detail = kind === 'landmark' && camera.zoom >= OVERVIEW_ZOOM;
+    const key = `${kind}:${detail}:${place.name}`;
     const cached = labelSizes.get(key);
     if (cached) return cached;
     const textWidth = textContext?.measureText(place.name).width ?? place.name.length * 10;
     // Compact one-line pill. Landmark labels carry the occupier's flag; pins
     // already show it on the map, so their labels are the name alone.
     // Landmark labels also carry the occupier's discount chip (round 7).
-    const extra = kind === 'landmark' ? 70 : 20;
-    const labelWidth = Math.min(160, Math.max(kind === 'landmark' ? 88 : 40, Math.ceil(textWidth) + extra));
+    const extra = detail ? 70 : 20;
+    const labelWidth = Math.min(160, Math.max(detail ? 88 : 40, Math.ceil(textWidth) + extra));
     const size = { width: labelWidth, height: 22 };
     labelSizes.set(key, size);
     return size;
@@ -260,7 +274,7 @@ export function createBusanScene(host: HTMLDivElement, compass: HTMLElement | nu
       placedArt.push({ id: item.sprite.id, box: artBox(item) });
       if (placeLabels >= 18 || !tagFits(tag, item)) continue;
       occupied.push(tag.box);
-      const label: MapLabel = { id: item.sprite.id, kind: 'landmark', x: tag.x, y: tag.y, ...size, place: item.sprite.place };
+      const label: MapLabel = { id: item.sprite.id, kind: 'landmark', x: tag.x, y: tag.y, ...size, place: item.sprite.place, detail: camera.zoom >= OVERVIEW_ZOOM };
       placements.push({ label, sprite: item.sprite, offsetX: tag.x - item.x, offsetY: tag.y - item.y });
       placeLabels++;
     }
@@ -338,7 +352,8 @@ export function createBusanScene(host: HTMLDivElement, compass: HTMLElement | nu
     if(settled&&!interacting&&layoutDirty)rebuildMarkers();
     const worldPerPixel=(camera.right-camera.left)/(Math.max(width,1)*camera.zoom);
     districts.update({worldPerPixel,zoom:camera.zoom,azimuth:controls.getAzimuthalAngle(),polar:controls.getPolarAngle()});
-    featured.update(worldPerPixel);
+    // Round 14: course tags are kept inside the screen edges.
+    featured.update(worldPerPixel,position=>{projected.copy(position).project(camera);return{x:(projected.x+1)*width/2,y:(1-projected.y)*height/2};},width);
     renderer.render(scene,camera);rendered++;
     updateLabelPositions();
     if(compass) {
@@ -520,12 +535,17 @@ export function createBusanScene(host: HTMLDivElement, compass: HTMLElement | nu
       // Only the territory floors paint your own nation differently.
       if(code===mine||disposed)return;
       mine=code;
+      featured.setMine(code);
       if(!marksMine())return;
       scene.remove(terrain);disposeTerrain(terrain);
       terrain=buildTerrain();scene.add(terrain);requestRender();
     },
     setFloor(requestedFloor) {
-      const next:FloorStyle=isWeb()?(requestedFloor==='soft'?'web-all':'web'):requestedFloor;
+      // The wireframe family (default) and the round 10~13 web family each keep to themselves.
+      const wireFamily=style==='none'||isWire();
+      const next:FloorStyle=requestedFloor==='none'?(wireFamily?'none':isWeb()?'web':'none')
+        :wireFamily?(requestedFloor==='soft'?'wire-all':'wire-mine')
+        :isWeb()?(requestedFloor==='soft'?'web-all':'web'):requestedFloor;
       if(next===style||disposed)return;
       const flags=territories();
       style=next;

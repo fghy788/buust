@@ -1,10 +1,14 @@
+import { FEATURED_COURSES } from './featured-courses';
+import { isFeaturedMapPlace, mapAttractions } from './map-places';
 import type { Place } from './types';
 
 /** color: flag colour; accent: second flag colour (split fill); soft: the
  * pastel tint of the older map floors; team: the one saturated colour a nation
  * paints its territory with on the KYRO-style map (round 5); pastel: the
  * territory colour of the default map, in the app's lavender-pink tone (round 6). */
-export type MapNation = { code: string; flag: string; label: string; demo: true; color: string; accent?: string; soft: string; softAccent?: string; team: string; pastel: string };
+export type MapNation = { code: string; flag: string; label: string; demo: true; color: string; accent?: string; soft: string; softAccent?: string; team: string; pastel: string;
+  /** Round 14: a small nation. Fewer travellers, so it only holds small spots, seen when you zoom in. */
+  minor?: true };
 type NationPlace = Pick<Place, 'id' | 'nation' | 'x' | 'y'>;
 
 // Presentation fixtures only: these are not nationality or visitor statistics.
@@ -19,8 +23,16 @@ const demoNations: MapNation[] = [
   { code: 'KR', flag: '🇰🇷', label: '대한민국', demo: true, color: '#cd2e3a', accent: '#0047a0', soft: '#f3b1bd', softAccent: '#a5bdf0', team: '#12aaa0', pastel: '#95dcd2' },
   { code: 'AU', flag: '🇦🇺', label: '호주', demo: true, color: '#0f8a55', accent: '#f2bf2a', soft: '#9fe0c2', softAccent: '#f6dc8f', team: '#25a855', pastel: '#b2dc9f' },
   { code: 'SG', flag: '🇸🇬', label: '싱가포르', demo: true, color: '#e8742c', soft: '#f7c39d', team: '#f28a2e', pastel: '#f7c197' },
-  // Round 13: Portugal (the 생태공원 course), in a butter yellow no other nation uses.
-  { code: 'PT', flag: '🇵🇹', label: '포르투갈', demo: true, color: '#046a38', accent: '#da291c', soft: '#a6dcbc', softAccent: '#f3aaa3', team: '#e0b11b', pastel: '#f1d98a' },
+  // Round 14: China (the 야경 course).
+  { code: 'CN', flag: '🇨🇳', label: '중국', demo: true, color: '#de2910', soft: '#f5a99c', team: '#e8452c', pastel: '#f3a58f' },
+  // Round 14: small nations. They hold small spots inside the big nations' land,
+  // so zooming in shows Kazakhstan or Vietnam holding a corner of 부산타워's area.
+  // Round 13 added Portugal for the 생태공원 course; it is a small nation now.
+  { code: 'KZ', flag: '🇰🇿', label: '카자흐스탄', demo: true, color: '#00afca', soft: '#9fe0ee', team: '#00a3c4', pastel: '#9fdcec', minor: true },
+  { code: 'VN', flag: '🇻🇳', label: '베트남', demo: true, color: '#da251d', soft: '#f3a8a4', team: '#d63a2f', pastel: '#f0b3a6', minor: true },
+  { code: 'TH', flag: '🇹🇭', label: '태국', demo: true, color: '#2d2a4a', accent: '#a51931', soft: '#b9b6dc', team: '#4b47a8', pastel: '#bdb8ee', minor: true },
+  { code: 'FR', flag: '🇫🇷', label: '프랑스', demo: true, color: '#0055a4', accent: '#ef4135', soft: '#a9c4f2', team: '#2f6fd6', pastel: '#aac6f3', minor: true },
+  { code: 'PT', flag: '🇵🇹', label: '포르투갈', demo: true, color: '#046a38', accent: '#da291c', soft: '#a6dcbc', softAccent: '#f3aaa3', team: '#e0b11b', pastel: '#f1d98a', minor: true },
 ];
 const fallbackColors = { color: '#8c7aa8', soft: '#d8cdea', team: '#8c7aa8', pastel: '#d4c8ea' };
 /** KYRO paints the runner's own territory bright yellow; here, your nation's. */
@@ -30,11 +42,16 @@ export const teamColor = (nation: Pick<MapNation, 'code' | 'team'>, mine?: strin
 export const mapDemoNations: readonly MapNation[] = demoNations;
 const byCode = new Map(demoNations.map(nation => [nation.code, nation]));
 export const nationByCode = (code: string): MapNation | undefined => byCode.get(code);
-const aliases: Record<string, string> = { 한국: 'KR', 남한: 'KR', korea: 'KR', 'south korea': 'KR', japan: 'JP', 'united states': 'US', usa: 'US', taiwan: 'TW', australia: 'AU', singapore: 'SG', portugal: 'PT' };
+const aliases: Record<string, string> = { 한국: 'KR', 남한: 'KR', korea: 'KR', 'south korea': 'KR', japan: 'JP', 'united states': 'US', usa: 'US', taiwan: 'TW', australia: 'AU', singapore: 'SG', portugal: 'PT',
+  china: 'CN', kazakhstan: 'KZ', vietnam: 'VN', 'viet nam': 'VN', thailand: 'TH', france: 'FR' };
+/** Round 14: the nations a traveller can pick on the profile (the demo's teams). */
+export const profileNations: readonly string[] = demoNations.map(nation => nation.label);
 /** The traveller's own team on the map, from the profile's nation text
  * ("대한민국", "KR", "🇰🇷", "Japan"). Unknown values fall back to Korea. */
 export function nationForProfile(value: string): MapNation {
-  const text = value.trim(), lower = text.toLowerCase();
+  // Round 14: ?nation=JP (or 일본) shows the map as a traveller from that nation, for demos.
+  const forced = typeof window === 'undefined' ? null : new URLSearchParams(window.location.search).get('nation');
+  const text = (forced || value).trim(), lower = text.toLowerCase();
   return demoNations.find(nation => nation.label === text || nation.code === text.toUpperCase() || nation.flag === text)
     ?? byCode.get(aliases[lower] ?? aliases[text] ?? '') ?? byCode.get('KR')!;
 }
@@ -55,10 +72,25 @@ const homeGrounds: { code: string; x: number; y: number; reach: number }[] = [
   { code: 'US', x: 450, y: 262, reach: 1.1 }, // 해운대·센텀
   { code: 'SG', x: 500, y: 130, reach: 1 }, // 기장·송정
   { code: 'AU', x: 330, y: 478, reach: .95 }, // 영도·태종대
-  { code: 'PT', x: 95, y: 215, reach: 1.05 }, // 강서·사상 생태공원 (round 13)
+  // Round 14: Japanese travellers also fill the western river parks (생태공원 course).
+  { code: 'JP', x: 95, y: 215, reach: 1.05 }, // 강서·사상 생태공원
   { code: 'KR', x: 305, y: 210, reach: .8 }, // 동래·연제·금정
-  { code: 'KR', x: 372, y: 340, reach: .7 }, // 광안리·남구 바닷가
+  // Round 14: Chinese travellers hold the 광안리 night-view coast (야경 course).
+  { code: 'CN', x: 380, y: 330, reach: .8 }, // 광안리·남구 바닷가
 ];
+// Round 14: pockets where a small nation holds the small spots (not the
+// illustrated landmarks or course stops): visible only when you zoom in.
+const minorPockets: { code: string; x: number; y: number; radius: number }[] = [
+  { code: 'KZ', x: 222, y: 372, radius: 30 }, // 부산타워·중앙동 골목
+  { code: 'VN', x: 262, y: 292, radius: 30 }, // 서면
+  { code: 'TH', x: 470, y: 250, radius: 26 }, // 해운대 달맞이·해리단길
+  { code: 'FR', x: 352, y: 318, radius: 24 }, // 남천·수영 강변
+  { code: 'PT', x: 92, y: 505, radius: 30 }, // 다대포·장림
+  { code: 'KZ', x: 150, y: 250, radius: 24 }, // 사상 강변
+];
+/** Round 14: places a small nation never holds: illustrated landmarks and course stops. */
+let exempt: Set<string> | undefined;
+const pocketExempt = (id: string) => (exempt ??= new Set([...mapAttractions.filter(isFeaturedMapPlace).map(place => place.id), ...FEATURED_COURSES.flatMap(course => course.stops)])).has(id);
 export type Territory = { owner: MapNation; rival: MapNation; /** 0 on the border, 1 deep inside. */ hold: number };
 const territories = new Map<string, Territory>();
 const placeHash = (id: string, salt: string) => {
@@ -79,7 +111,10 @@ export function territoryOf(place: Pick<Place, 'id' | 'x' | 'y'>): Territory | u
     best.set(ground.code, Math.min(best.get(ground.code) ?? Infinity, distance));
   }
   const [first, second] = [...best].sort((a, b) => a[1] - b[1]);
-  const territory = { owner: byCode.get(first[0])!, rival: byCode.get(second[0])!, hold: Math.min(1, Math.max(0, (second[1] - first[1]) / 70)) };
+  let territory: Territory = { owner: byCode.get(first[0])!, rival: byCode.get(second[0])!, hold: Math.min(1, Math.max(0, (second[1] - first[1]) / 70)) };
+  // A small nation takes about two in three small spots inside its pocket.
+  const pocket = pocketExempt(place.id) ? undefined : minorPockets.find(item => Math.hypot(place.x - item.x, place.y - item.y) <= item.radius);
+  if (pocket && placeHash(place.id, 'pocket') % 3) territory = { owner: byCode.get(pocket.code)!, rival: territory.owner, hold: .3 };
   territories.set(place.id, territory);
   return territory;
 }

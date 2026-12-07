@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { makeAiRoute } from '@/lib/data';
+import { nationTopRoute } from '@/lib/nation-picks';
 import { addMapPlaceToItinerary } from '@/lib/map-itinerary';
 import { nationFill, nationForProfile, type MapNation } from '@/lib/map-nations';
 import { getOccupation, josa, sharePercent, standingAt, withCheckin } from '@/lib/occupation';
@@ -43,7 +44,8 @@ export function MapHome({ onNavigate }: { onNavigate: (path: string) => void }) 
     if (loading) return;
     setLoading(true);
     timer.current = setTimeout(() => {
-      store.setCurrentRoute(makeAiRoute(value || '광안리 3시간 코스'));
+      // Round 14: "싱가포르 사람들이 좋아하는 관광지 TOP 10" answers from the nations' visit records.
+      store.setCurrentRoute(nationTopRoute(value) ?? makeAiRoute(value || '광안리 3시간 코스'));
       onNavigate('/itinerary/current');
     }, 650);
   }
@@ -90,7 +92,7 @@ export function MapHome({ onNavigate }: { onNavigate: (path: string) => void }) 
         onShop={shopId => onNavigate(`/shop/near/${shopId}`)} />}
     </div>
     <div className="home-bottom">
-      {suggestions && <div className="ai-suggestions glass"><span>이렇게 물어보세요</span>{['광안리 3시간 코스 짜줘', '부산 밀면 투어 짜줘', '돼지국밥과 시장 산책 코스'].map(value => <button key={value} onClick={() => ask(value)}>{value}<Icon name="plus" size={13} /></button>)}</div>}
+      {suggestions && <div className="ai-suggestions glass"><span>이렇게 물어보세요</span>{['광안리 3시간 코스 짜줘', '싱가포르 사람들이 좋아하는 관광지 TOP 10', '부산 밀면 투어 짜줘', '돼지국밥과 시장 산책 코스'].map(value => <button key={value} onClick={() => ask(value)}>{value}<Icon name="plus" size={13} /></button>)}</div>}
       <form className="ai-input glass" onSubmit={event => { event.preventDefault(); ask(prompt); }}>
         <button type="button" className="orb-button" aria-label="AI 추천 질문 보기" onClick={() => setSuggestions(!suggestions)}><span className="ai-orb" /></button>
         <input aria-label="AI에게 일정 요청" placeholder="광안리 3시간 코스 짜줘" value={prompt} onChange={event => setPrompt(event.target.value)} disabled={loading} />

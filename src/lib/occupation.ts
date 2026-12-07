@@ -55,7 +55,8 @@ export function getOccupation(place: Place): Occupation {
   // the closer a place sits to that border the thinner the lead.
   const territory = territoryOf(place);
   const lean = territory?.rival.code ?? districtLean[place.district];
-  const weights = nations.map((nation, index) => 2 + ((h >>> ((index * 4 + 3) % 28)) % 9) + (nation.code === lean ? 7 : 0));
+  // Round 14: small nations bring fewer travellers, except where they hold the spot.
+  const weights = nations.map((nation, index) => (2 + ((h >>> ((index * 4 + 3) % 28)) % 9) + (nation.code === lean ? 7 : 0)) * (nation.minor ? .22 : 1));
   const leader = nations.findIndex(nation => nation.code === occupier.code);
   const others = weights.filter((_, index) => index !== leader);
   weights[leader] = Math.max(...others) + 1 + Math.round((territory?.hold ?? .5) * 7) + (h >>> 27) % 3;

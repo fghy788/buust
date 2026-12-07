@@ -20,11 +20,23 @@ export type CourseNation = {
   share: number;
   /** Stops this nation holds. */
   held: number;
-  /** Best discount it has won on the course (0 when it holds no stop). */
+  /** Round 14: the course discount, won by the leading nation only (0 for the rest). */
   discount: number;
+  /** Visitors still needed to take first place (0 for the leader). */
+  behind: number;
 };
 export type CourseDeal = { kind: '숙소' | '식사'; name: string; detail: string; off: number; image: string; productId?: string };
-export type CourseStanding = { course: FeaturedCourse; places: Place[]; nations: CourseNation[]; total: number; leader: CourseNation; deals: CourseDeal[] };
+export type CourseStanding = { course: FeaturedCourse; places: Place[]; nations: CourseNation[]; total: number; leader: CourseNation; deals: CourseDeal[];
+  /** Round 14: small spots near the stops that the leader also holds (seen on zoom). */
+  nearby: number };
+/** Round 14: how far around a stop its small neighbouring spots count (map units). */
+const NEAR = 22;
+/**
+ * Round 14: 코스 시너지 할인. The nation walking a course most wins one discount
+ * for the whole course, larger the more of its stops it holds: it applies at
+ * the stops and the shops around them. 10~30%, in steps of 5.
+ */
+export const synergyDiscount = (held: number, stops: number) => Math.min(30, Math.max(10, Math.round(held / Math.max(1, stops) * 30 / 5) * 5));
 
 const byId = new Map(mapAttractions.map(place => [place.id, place]));
 const off = (product: Product) => Math.round((1 - product.price / product.originalPrice) * 100);
@@ -56,18 +68,34 @@ export function courseStanding(course: FeaturedCourse): CourseStanding {
     const occupation = getOccupation(place);
     for (const item of occupation.visitors) {
       if (item.nation.code === LOCAL) continue;
-      const row = totals.get(item.nation.code) ?? { nation: item.nation, visitors: 0, share: 0, held: 0, discount: 0 };
+      const row = totals.get(item.nation.code) ?? { nation: item.nation, visitors: 0, share: 0, held: 0, discount: 0, behind: 0 };
       row.visitors += item.visitors;
-      if (occupation.nation.code === item.nation.code) { row.held++; row.discount = Math.max(row.discount, occupation.discount); }
+      if (occupation.nation.code === item.nation.code) row.held++;
       totals.set(item.nation.code, row);
     }
   }
   const nations = [...totals.values()].sort((a, b) => b.visitors - a.visitors || a.nation.code.localeCompare(b.nation.code));
   const total = nations.reduce((sum, item) => sum + item.visitors, 0);
-  nations.forEach(item => { item.share = sharePercent(item.visitors, total); });
-  const standing = { course, places, nations, total, leader: nations[0], deals: deals(course, places) };
+  const leader = nations[0];
+  nations.forEach(item => { item.share = sharePercent(item.visitors, total); item.behind = item === leader ? 0 : leader.visitors - item.visitors + 1; });
+  leader.discount = synergyDiscount(leader.held, places.length);
+  const nearby = mapAttractions.filter(place => !course.stops.includes(place.id) && places.some(stop => Math.hypot(place.x - stop.x, place.y - stop.y) <= NEAR)
+    && getOccupation(place).nation.code === leader.nation.code).length;
+  const standing = { course, places, nations, total, leader, deals: deals(course, places), nearby };
   cache.set(course.id, standing);
   return standing;
 }
 
 export const courseById = (id: string) => FEATURED_COURSES.find(course => course.id === id);
+
+/** Round 14: the courses a nation has won, best discount first (empty for Korea: courses count travellers from abroad). */
+export function coursesWonBy(code: string): CourseStanding[] {
+  return FEATURED_COURSES.map(courseStanding).filter(item => item.leader?.nation.code === code).sort((a, b) => b.leader.discount - a.leader.discount);
+}
+/** Round 14: the course a nation is closest to winning, for "다음 목표". */
+export function nextCourseFor(code: string): { standing: CourseStanding; row: CourseNation } | undefined {
+  return FEATURED_COURSES.map(courseStanding).flatMap(standing => {
+    const row = standing.nations.find(item => item.nation.code === code);
+    return row && row !== standing.leader ? [{ standing, row }] : [];
+  }).sort((a, b) => a.row.behind - b.row.behind)[0];
+}
