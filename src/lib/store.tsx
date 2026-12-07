@@ -34,7 +34,8 @@ type BuustContextValue = DemoState & {
   deleteRoute: (id: string) => void;
   setCurrentRoute: (route: Itinerary | null) => void;
   setCheckoutItems: (items: CheckoutItem[], routeId?: string) => void;
-  purchase: () => PurchaseResult;
+  /** Round 16: priceOf gives a voucher's price after your nation's 1위 discount (never above the shop price). */
+  purchase: (priceOf?: (productId: string) => number) => PurchaseResult;
   useTicket: (id: string) => boolean;
   rateTicket: (id: string, rating: number, review: string) => boolean;
   resetDemo: () => void;
@@ -230,7 +231,7 @@ export function BuustProvider({ children }: { children: ReactNode }) {
     const current = stateRef.current;
     commit({ ...current, checkoutItems: sanitizeCheckout(items), checkoutRouteId: routeId && current.currentRoute?.id === routeId ? routeId : null });
   }, [commit]);
-  const purchase = useCallback((): PurchaseResult => {
+  const purchase = useCallback((priceOf?: (productId: string) => number): PurchaseResult => {
     if (!readyRef.current) return { ok: false, error: '여행 정보를 불러오고 있어요. 잠시 후 다시 눌러주세요.' };
     if (purchaseLock.current) return { ok: false, error: '결제를 처리하고 있어요.' };
     purchaseLock.current = true;
@@ -246,7 +247,8 @@ export function BuustProvider({ children }: { children: ReactNode }) {
           const booking = sanitizeBooking(item.booking);
           if (!booking || booking.date < todayLocal()) return { ok: false, error: '숙박 날짜와 인원을 선택해주세요. 지난 날짜는 선택할 수 없어요.' };
         }
-        total += toLamports(product.price);
+        const price = priceOf?.(product.id);
+        total += toLamports(typeof price === 'number' && Number.isFinite(price) && price >= 0 && price <= product.price ? price : product.price);
       }
       if (total > toLamports(current.balance)) return { ok: false, error: '데모 잔액이 부족해요. 마이에서 데모 SOL을 충전해주세요.' };
       const purchasedAt = new Date().toISOString();
