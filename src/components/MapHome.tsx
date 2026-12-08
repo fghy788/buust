@@ -77,7 +77,7 @@ export function MapHome({ onNavigate }: { onNavigate: (path: string) => void }) 
     if (!selected || !store.ready || !store.checkIn(selected.id)) return;
     const after = standingAt(withCheckin(getOccupation(selected), mine, 1), mine);
     // A hidden landmark counts 1.5 places toward your nation's depth.
-    const depth = isHiddenPlace(selected) ? ' 숨은 명소라 1.5곳으로 쳐요.' : '';
+    const depth = isHiddenPlace(selected) ? ' 숨은 명소라 구석구석 점수가 더 올라요.' : '';
     setNotice((after.leading && after.margin <= 1 ? `${josa(mine.label, '이', '가')} 이곳을 차지했어요!` : `${mine.label}에 방문 1명을 더했어요.`) + depth);
   }
   function openRoute(item: PlaceRoute) {

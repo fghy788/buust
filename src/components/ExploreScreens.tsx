@@ -4,14 +4,17 @@ import { useState } from 'react';
 import { discountPercent, findProduct, travelRoutes } from '@/lib/data';
 import { celebrityDetails } from '@/lib/celebrity-courses';
 import { useBuust } from '@/lib/store';
-import { profileNations } from '@/lib/map-nations';
+import { nationByCode, profileNations } from '@/lib/map-nations';
+import { routeShareStats, shareImpact } from '@/lib/share-impact';
+import { formatLikes, travelUgc } from '@/lib/ugc-posts';
 import type { Itinerary, Profile } from '@/lib/types';
 import { RouteMap } from './BusanMap';
 import { Icon } from './Icon';
 import { MyBusanConquest } from './MyBusanConquest';
 import { RouteDeleteButton } from './RouteDeleteButton';
 import { RouteSnapshot } from './RouteSnapshot';
-import { TravelUgc } from './SocialUgc';
+import { FlagIcon } from './MapOccupation';
+import { SnsFeed, UgcByline, UgcSource, UgcText } from './SocialUgc';
 import { TravelCurrentRoute } from './TravelCurrentRoute';
 import './explore.css';
 
@@ -27,19 +30,46 @@ function Avatar({ route, small = false }: { route: Itinerary; small?: boolean })
 }
 
 function TravelCard({ route, onNavigate }: { route: Itinerary } & ScreenProps) {
-  const { likedRouteIds, toggleLike } = useBuust();
+  const { likedRouteIds, toggleLike, setCurrentRoute } = useBuust();
   const liked = likedRouteIds.includes(route.id);
-  return <article className="ex-travel-card">
+  const post = travelUgc[route.id];
+  const likes = (post?.likes ?? 0) + (liked ? 1 : 0);
+  const { shares, followers } = routeShareStats(route.id);
+  const follow = () => {
+    setCurrentRoute({ ...route, id: `my-${route.id}`, source: 'saved', stops: route.stops.map(stop => ({ ...stop, productIds: [...stop.productIds] })) });
+    onNavigate('/itinerary/current');
+  };
+  return <article className="ex-post glass" aria-label={`${route.author}님이 올린 ${route.title}`}>
+    <div className="ex-post-head">
+      {post ? <UgcByline post={post} /> : <span className="ex-post-author"><Avatar route={route} small />{route.author}</span>}
+      {post && <UgcSource post={post} />}
+    </div>
     <button className="ex-travel-map has-snapshot" onClick={() => onNavigate(`/travel/${route.id}`)} aria-label={`${route.author}의 ${route.title} 상세 보기, ${route.stops.length}곳 · ${route.duration}`}>
       <RouteSnapshot route={route} />
     </button>
-    <div className="ex-travel-card-info">
-      <div className="ex-author-row"><span><Avatar route={route} small />{route.author}</span><button className={`ex-like ${liked ? 'ex-liked' : ''}`} onClick={() => toggleLike(route.id)} aria-label={`${route.title} ${liked ? '좋아요 취소' : '좋아요'}`} aria-pressed={liked}><Icon name="heart" size={17} /></button></div>
-      <button className="ex-travel-title" onClick={() => onNavigate(`/travel/${route.id}`)}><h3>{route.title}</h3></button>
-      <TravelUgc routeId={route.id} review={route.review} />
-      {route.followed && celebrityDetails[route.followed] && <button className="ex-followed" onClick={() => onNavigate(`/courses/${route.followed}`)}><Icon name="pin" size={11} />{celebrityDetails[route.followed].artist} 코스 따라가기</button>}
+    <button className="ex-travel-title" onClick={() => onNavigate(`/travel/${route.id}`)}><h3>{route.title}</h3></button>
+    {post ? <UgcText post={post} lines={3} /> : <p className="ex-post-review">{route.review}</p>}
+    {route.followed && celebrityDetails[route.followed] && <button className="ex-followed" onClick={() => onNavigate(`/courses/${route.followed}`)}><Icon name="pin" size={11} />{celebrityDetails[route.followed].artist} 코스</button>}
+    <div className="ex-post-stats">
+      <button className={`ex-post-like ${liked ? 'ex-liked' : ''}`} onClick={() => toggleLike(route.id)} aria-pressed={liked} aria-label={`${route.title} 좋아요 ${likes}개${liked ? ', 좋아요 취소' : ''}`}><Icon name="heart" size={15} /><b>{formatLikes(likes)}</b></button>
+      <button className="ex-post-share" onClick={() => onNavigate(`/share/${route.id}`)} aria-label={`${route.title} SNS에 공유하기, 지금까지 ${shares}회 공유`}><Icon name="share" size={14} />공유 <b>{shares.toLocaleString('ko-KR')}</b></button>
+      <span className="ex-post-followers"><Icon name="user" size={13} />따라간 여행자 <b>{followers.toLocaleString('ko-KR')}명</b></span>
     </div>
+    <button className="btn btn-primary ex-post-follow" onClick={follow}><Icon name="travel" size={15} />이 길 따라가기</button>
   </article>;
+}
+
+/** Travel tab: how far shared routes spread in the last week. Demo figures. */
+function ShareImpactBand() {
+  const top = nationByCode(shareImpact.topNation);
+  return <section className="ex-impact glass" aria-label="지난 7일 SNS 공유 현황">
+    <div className="ex-impact-head"><span><Icon name="share" size={14} />지난 7일 SNS 공유</span><span className="ugc-demo">DEMO</span></div>
+    <div className="ex-impact-stats">
+      <p><b>{shareImpact.weekShares.toLocaleString('ko-KR')}회</b><small>루트 공유</small></p>
+      <p><b>{shareImpact.followers.toLocaleString('ko-KR')}명</b><small>공유 보고 따라 온 여행자</small></p>
+      <p><b className="ex-impact-nation">{top && <FlagIcon nation={top} size={16} />}{top?.label}</b><small>공유 1위 나라</small></p>
+    </div>
+  </section>;
 }
 
 export function TravelScreen({ onNavigate }: ScreenProps) {
@@ -49,10 +79,12 @@ export function TravelScreen({ onNavigate }: ScreenProps) {
     : filter === '바다 산책' ? travelRoutes.filter(route => /바다|해변|광안|해운대|민락/.test(`${route.title} ${route.tags.join(' ')}`)) : travelRoutes;
   return <div className="page-content ex-screen ex-travel">
     <TravelCurrentRoute onNavigate={onNavigate} />
-    <div className="ex-section-heading"><div><p className="ex-overline">TRAVELER’S ROUTES</p><h2>여행자가 남긴 길</h2></div><span>부산의 여행 기록</span></div>
+    <ShareImpactBand />
+    <SnsFeed onNavigate={onNavigate} />
+    <div className="ex-section-heading"><div><p className="ex-overline">TRAVELER’S ROUTES</p><h2>여행자가 남긴 길</h2></div><span>SNS에 올린 여행 루트</span></div>
     <div className="ex-chips" aria-label="여행자 루트 필터">{['추천', '바다 산책', '좋아요'].map(label => <button key={label} className={`pill ${filter === label ? 'ex-chip-active' : ''}`} aria-pressed={filter === label} onClick={() => setFilter(label)}>{label === '좋아요' && <Icon name="heart" size={13} />}{label}</button>)}</div>
-    {shown.length ? <div className="ex-travel-grid">{shown.map(route => <TravelCard key={route.id} route={route} onNavigate={onNavigate} />)}</div> : <div className="empty-state ex-empty"><Icon name="heart" size={28} /><h3>마음에 드는 길을 모아보세요</h3><p>루트의 하트를 누르면 여기에 모아둘게요.</p><button className="btn" onClick={() => setFilter('추천')}>추천 루트 보기</button></div>}
-    <p className="ex-footnote">여행자 루트와 후기는 시연용 콘텐츠입니다.</p>
+    {shown.length ? <div className="ex-post-list">{shown.map(route => <TravelCard key={route.id} route={route} onNavigate={onNavigate} />)}</div> : <div className="empty-state ex-empty"><Icon name="heart" size={28} /><h3>마음에 드는 길을 모아보세요</h3><p>루트의 하트를 누르면 여기에 모아둘게요.</p><button className="btn" onClick={() => setFilter('추천')}>추천 루트 보기</button></div>}
+    <p className="ex-footnote">여행자 루트와 후기, 공유 수치는 시연용 콘텐츠입니다.</p>
   </div>;
 }
 

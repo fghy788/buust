@@ -232,11 +232,10 @@ export function createBusanScene(host: HTMLDivElement, compass: HTMLElement | nu
     markerLayer.setMarkers(sprites);
     const reserved: Box[] = [
       { left: 0, top: 0, right: 215, bottom: 138 },
-      // Live territory ticker above the rotate buttons.
+      // Live territory ticker.
       { left: 0, top: height - 140, right: width - 62, bottom: height - 102 },
       { left: width - 65, top: 0, right: width, bottom: 70 },
       { left: width - 62, top: height - 174, right: width, bottom: height },
-      { left: 0, top: height - 100, right: 94, bottom: height },
       { left: 0, top: height - 49, right: width, bottom: height },
     ];
     const occupied = [...reserved];
@@ -362,12 +361,12 @@ export function createBusanScene(host: HTMLDivElement, compass: HTMLElement | nu
       return{left:rect.left-base.left,right:rect.right-base.left,top:rect.top-base.top,bottom:rect.bottom-base.top};
     }).filter(box=>box.right>box.left&&box.bottom>box.top);
   }
-  /** The corner buttons (rotate, zoom) course tags move off, and the ticker they keep clear of. */
+  /** The zoom buttons course tags move off, and the ticker they keep clear of. */
   let corners:Box[]=[],ticker:Box[]=[];
   const measureCorners=()=>{
     const base=host.getBoundingClientRect();
     const boxes=(selector:string)=>[...(host.parentElement?.querySelectorAll(selector)??[])].map(element=>{const rect=element.getBoundingClientRect();return{left:rect.left-base.left,right:rect.right-base.left,top:rect.top-base.top,bottom:rect.bottom-base.top};}).filter(box=>box.right>box.left&&box.bottom>box.top);
-    corners=boxes('.orbit-rotate, .orbit-zoom');ticker=boxes('.occ-ticker');
+    corners=boxes('.orbit-zoom');ticker=boxes('.occ-ticker');
   };
   function publishSnapshot() {
     const visibleSprites=screenSprites();

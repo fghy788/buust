@@ -1,6 +1,6 @@
 .travel-current,.travel-ai,.travel-current-loading{border-radius:26px!important;margin-top:8px;overflow:hidden}
 .travel-current-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:20px 18px 15px}
-.travel-current-heading h1,.travel-ai-heading h1{font-size:22px;line-height:1.35;letter-spacing:-.7px;margin:6px 0 0}
+.travel-current-heading h1,.travel-ai-heading h2{font-size:22px;line-height:1.35;letter-spacing:-.7px;margin:6px 0 0}
 .travel-current-count{flex-shrink:0;font-size:11px;line-height:1.6;color:#8b7598;background:#ffffffa8;border-radius:15px;padding:5px 8px;margin-top:22px}
 .travel-current-map{display:block;width:100%;padding:0 12px;border:0;background:none}
 .travel-current-map .route-map{border-radius:20px}
@@ -16,7 +16,7 @@
 .travel-ai-heading{display:flex;align-items:center;gap:12px}
 .travel-ai-heading>.ai-orb{flex-shrink:0;width:40px;height:40px}
 .travel-ai-heading .ex-tag{font-size:9px}
-.travel-ai-heading h1{font-size:21px}
+.travel-ai-heading h2{font-size:21px}
 .travel-ai-intro{margin:15px 0 19px;font-size:14px;line-height:1.75;color:#897992}
 .travel-ai-greeting{padding:13px 15px;background:#fff9;border:1px solid #fff;border-radius:8px 20px 20px 20px}
 .travel-ai-greeting>span{font-size:11px;font-weight:650;color:#ae6fa3}
@@ -33,7 +33,7 @@
 .travel-ai-input>button:disabled{opacity:.3;cursor:default}
 .travel-ai-note{font-size:10px;color:#a393af;line-height:1.7;margin:11px 2px 0}
 .travel-current-loading{min-height:240px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:16px;color:#9a86a5;font-size:13px}
-@media(max-width:359px){.travel-current-heading{padding:18px 14px 13px;gap:7px}.travel-current-heading h1{font-size:20px}.travel-current-count{font-size:10px;padding:4px 6px}.travel-ai{padding:20px 14px 15px}.travel-ai-heading{gap:9px}.travel-ai-heading h1{font-size:19px}.travel-ai-heading>.ai-orb{width:33px;height:33px}.travel-current-actions{padding-left:14px;padding-right:14px}.travel-current-actions>.btn{padding:10px 11px}}
+@media(max-width:359px){.travel-current-heading{padding:18px 14px 13px;gap:7px}.travel-current-heading h1{font-size:20px}.travel-current-count{font-size:10px;padding:4px 6px}.travel-ai{padding:20px 14px 15px}.travel-ai-heading{gap:9px}.travel-ai-heading h2{font-size:19px}.travel-ai-heading>.ai-orb{width:33px;height:33px}.travel-current-actions{padding-left:14px;padding-right:14px}.travel-current-actions>.btn{padding:10px 11px}}
 /* Sample plan shown before you have a route */
 .travel-demo{margin-bottom:14px}.travel-demo .travel-current-heading h1{font-size:21px}
 .travel-current-info .travel-demo-by{display:flex;align-items:center;gap:6px;margin:0 0 2px;font-size:11.5px;color:#7d6c88;-webkit-line-clamp:unset}

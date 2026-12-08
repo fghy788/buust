@@ -9,7 +9,7 @@
 .mbc-count>strong>small{margin-left:2px;font-size:16px;letter-spacing:-.3px;font-weight:600;color:#8c7d96}
 .mbc-count>span{display:flex;flex-direction:column;gap:3px;min-width:0;padding-bottom:2px}
 .mbc-count b{font-size:13px;font-weight:650;color:#5c4767}
-.mbc-count em{font-style:normal;font-size:12px;color:#a0679a}
+.mbc-count em{font-style:normal;font-size:12px;color:#a0679a;display:inline-flex;align-items:center}
 .mbc-stamps{list-style:none;margin:10px -19px 0;padding:7px 19px 4px;display:flex;gap:10px;overflow-x:auto;scrollbar-width:none}
 .mbc-stamps::-webkit-scrollbar{display:none}
 .mbc-stamps li{flex-shrink:0}
@@ -26,4 +26,5 @@
 .mbc-compare p>.icon{flex-shrink:0;color:#c06aa8}
 .mbc-compare .flag-icon{flex-shrink:0;border-radius:2px;box-shadow:0 0 0 1px #0000000f}
 .mbc-compare b{color:#c2337f;font-weight:800;font-variant-numeric:tabular-nums}
+.mbc-rule{display:block;margin:-3px 0 0 20px;font-size:11px;line-height:1.4;color:#9d8da8}
 .mbc-go{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:40px;margin-top:14px;font-size:13px}

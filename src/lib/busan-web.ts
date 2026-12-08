@@ -367,7 +367,7 @@ export function createFeaturedLayer(lines: FeaturedLine[], onUpdate?: () => void
           const at = toScreen(sprite.position), half = tag.pill() / TAG_SCALE / 2, margin = 6;
           if (at.x - half < margin) shift = margin - (at.x - half);
           else if (at.x + half > width - margin) shift = width - margin - (at.x + half);
-          // A tag under a corner button (rotate, zoom) moves to the first spot clear of
+          // A tag under the zoom buttons moves to the first spot clear of
           // the buttons, the tags placed before it and keepOff (the ticker).
           const halfTall = tag.tall;
           const boxAt = (dx: number, dy: number) => ({ left: at.x + dx - half, right: at.x + dx + half, top: at.y + dy - halfTall, bottom: at.y + dy + halfTall });

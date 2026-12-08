@@ -9,7 +9,8 @@ import { courseUgc } from '@/lib/ugc-posts';
 import type { Itinerary } from '@/lib/types';
 import { Icon } from './Icon';
 import { FlagIcon } from './MapOccupation';
-import { SnsFeed, UgcByline, UgcSource, UgcText } from './SocialUgc';
+import { PlanWithAi } from './PlanWithAi';
+import { UgcByline, UgcSource, UgcText } from './SocialUgc';
 import { ThemeCourseStrip } from './ThemeCourseStrip';
 import './celebrity-courses.css';
 
@@ -50,7 +51,14 @@ export function CelebrityCoursesScreen({ onNavigate }: CelebrityCoursesScreenPro
 
   return <div className="page-content celebrity-courses-screen">
     <div className="courses-heading">
-      <h1>추천 코스</h1>
+      <h1>코스</h1>
+      <p>AI에게 묻거나 추천 코스에서 골라 떠나요</p>
+    </div>
+
+    <PlanWithAi onNavigate={onNavigate} />
+
+    <div className="courses-section-heading">
+      <h2>추천 코스</h2>
       <p>부산을 가장 맛있고 설레게 걷는 네 가지 방법</p>
     </div>
 
@@ -83,7 +91,6 @@ export function CelebrityCoursesScreen({ onNavigate }: CelebrityCoursesScreenPro
       </article>; })}
     </div>
 
-    <SnsFeed onNavigate={onNavigate} />
     <ThemeCourseStrip onNavigate={onNavigate} />
 
     <button className="catalog-banner courses-food-banner glass" onClick={() => onNavigate('/courses/food')}><span className="courses-food-icon"><Icon name="food" size={20}/></span><span className="courses-food-copy"><strong>밀면 투어부터 시장 먹방까지</strong><small>부산의 맛을 따라가는 미식 코스 전체 보기</small></span><Icon name="chevron-right" size={17}/></button>
