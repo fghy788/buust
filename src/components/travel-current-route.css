@@ -41,3 +41,12 @@
 .travel-demo-badge{margin-left:auto;padding:2px 7px;border-radius:999px;background:#f6e6f2;color:#a3678f;font-size:9.5px;font-weight:650}
 .travel-demo-by .flag-icon{width:15px;height:11px;border-radius:2px;object-fit:cover}.travel-demo-by>span:not(.travel-demo-badge){min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#9a8aa6}
 .travel-ai-heading+.travel-ai-greeting{margin-top:18px}
+/* While Buust AI "thinks": your question, then a spinner with changing lines */
+.travel-ai-chat{display:flex;flex-direction:column;gap:10px;margin:14px 0 20px}
+.travel-ai-question{align-self:flex-end;max-width:85%;margin:0;padding:10px 14px;border-radius:20px 8px 20px 20px;background:#2a2630;color:#fff;font-size:13px;line-height:1.6;overflow-wrap:anywhere;animation:travel-ai-rise .25s ease-out both}
+.travel-ai-thinking{align-self:flex-start;display:flex;align-items:center;gap:10px;max-width:100%;padding:12px 15px;background:#fff9;border:1px solid #fff;border-radius:8px 20px 20px 20px;animation:travel-ai-rise .25s .15s ease-out both}
+.travel-ai-spinner{flex-shrink:0;width:20px;height:20px;border-radius:50%;background:conic-gradient(#f08ad000,#f08ad0,#a98be0,#6fc4e8);-webkit-mask:radial-gradient(farthest-side,#0000 calc(100% - 3px),#000 calc(100% - 3px));mask:radial-gradient(farthest-side,#0000 calc(100% - 3px),#000 calc(100% - 3px));animation:travel-ai-spin .8s linear infinite}
+.travel-ai-thinking-text{font-size:13px;line-height:1.6;color:#685773;animation:travel-ai-fade .3s ease-out}
+@keyframes travel-ai-spin{to{transform:rotate(360deg)}}
+@keyframes travel-ai-rise{from{opacity:0;transform:translateY(6px)}}
+@keyframes travel-ai-fade{from{opacity:0;transform:translateY(3px)}}
