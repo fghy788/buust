@@ -117,3 +117,11 @@
 .ls-landmark .ls-district{padding-right:30px}
 .ls-landmark.is-ours .ls-district{padding-right:56px}
 .ls-deal-price strong small{display:inline;color:#8c7e97;font-weight:500}
+
+/* Round 19: the landmark the voucher belongs to sits in the photo's bottom-right corner, like a sticker. */
+.ls-deal-art{height:100px}
+.ls-deal-art img.ls-deal-landmark{position:absolute;right:2px;bottom:1px;width:auto;height:66px;max-width:74px;object-fit:contain;filter:drop-shadow(0 0 1.2px #fff) drop-shadow(0 0 1.2px #fff) drop-shadow(0 4px 6px #2a1b3a66)}
+.ls-screen>.ls-list-tools:first-of-type{margin-top:6px}
+.ls-screen>.ls-load-more+.ls-nation-deals,.ls-screen>.ls-landmarks+.ls-nation-deals{margin-top:24px}
+.ls-start-heading{margin-top:4px}
+.ls-start-heading+.ls-list-tools{margin:4px 0 10px}

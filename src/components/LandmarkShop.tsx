@@ -30,12 +30,13 @@ export function LandmarkShopScreen({ onNavigate, landmarkId }: Props) {
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<Filter>('식당');
   const [district, setDistrict] = useState('전체');
-  const [visibleCount, setVisibleCount] = useState(24);
+  const START_CARDS = 6;
+  const [visibleCount, setVisibleCount] = useState(START_CARDS);
   const [merchantCount, setMerchantCount] = useState(20);
   const selected = landmarkId ? findShopLandmark(landmarkId) : undefined;
   const search = query.trim().toLocaleLowerCase();
   const shown = shopLandmarks.filter(place => district === '전체' || place.district === district);
-  const updateQuery = (value: string) => { setQuery(value); setVisibleCount(24); setMerchantCount(20); };
+  const updateQuery = (value: string) => { setQuery(value); setVisibleCount(START_CARDS); setMerchantCount(20); };
   // Round 16: your nation comes from the profile (or ?nation=), known only after the store loads.
   const store = useBuust();
   const mine = store.ready ? nationForProfile(store.profile.nation) : null;
@@ -50,16 +51,8 @@ export function LandmarkShopScreen({ onNavigate, landmarkId }: Props) {
         <span className="ls-strip-copy"><strong>부산을 <em>최대 {maxLandmarkDiscount}% 싸게</em> 즐겨보세요</strong><small>NFT 쿠폰으로 환전 없이 결제</small></span>
         <span className="ls-strip-arrow" aria-hidden="true"><Icon name="arrow-right" size={14}/></span>
       </button>
-      {mine && <NationDeals mine={mine} onNavigate={onNavigate} />}
-      {mine && <OpenDeals mine={mine} onNavigate={onNavigate} />}
-      <section className="ls-occupation-board glass" aria-label="구별 방문 1위 나라">
-        <div className="ls-occupation-board-head"><h2>구마다 방문 1위 나라</h2><span>누적 방문 {formatVisitors(totalVisitors)}명 · 데모</span></div>
-        <BusanTerritoryMap />
-        <TerritoryLegend />
-        <p>방문하고 이용권 NFT를 쓸 때마다 그 나라 방문자 수가 쌓여요. 랜드마크마다 방문자 1위 나라 여행자에게 한정 할인 NFT가 열려요.</p>
-      </section>
-      <div className="ls-list-tools"><label className="ls-region glass"><Icon name="pin" size={14}/><span>지역</span><select aria-label="관광지 지역 선택" value={district} onChange={event => { setDistrict(event.target.value); setVisibleCount(24); }}><option value="전체">부산 전체</option>{shopDistricts.map(area => <option key={area} value={area}>{area}</option>)}</select></label><span role="status">{shown.length}곳</span></div>
-      <div className="ex-section-heading"><h2>{district === '전체' ? '어디에서 시작할까요?' : `${district}에서 시작해요`}</h2><span>{Math.min(visibleCount, shown.length)}곳 보기</span></div>
+      <div className="ex-section-heading ls-start-heading"><h2>{district === '전체' ? '어디에서 시작할까요?' : `${district}에서 시작해요`}</h2><span role="status">{shown.length}곳</span></div>
+      <div className="ls-list-tools"><label className="ls-region glass"><Icon name="pin" size={14}/><span>지역</span><select aria-label="관광지 지역 선택" value={district} onChange={event => { setDistrict(event.target.value); setVisibleCount(START_CARDS); }}><option value="전체">부산 전체</option>{shopDistricts.map(area => <option key={area} value={area}>{area}</option>)}</select></label></div>
       {mine && heldCount > 0 && <p className="ls-held-first"><FlagIcon nation={mine} size={14} /><span><b>우리 점령지</b>를 먼저 보여드려요 · 추가 할인 적용</span></p>}
       <div className="ls-landmarks">{ordered.slice(0, visibleCount).map(landmark => {
         const hasImage = landmark.illustrated || !landmark.image.includes('/placeholders/');
@@ -75,6 +68,15 @@ export function LandmarkShopScreen({ onNavigate, landmarkId }: Props) {
       })}</div>
       {visibleCount < shown.length && <button className="btn glass ls-load-more" onClick={() => setVisibleCount(count => count + 24)}>관광지 {Math.min(24, shown.length - visibleCount)}곳 더 보기<Icon name="chevron-down" size={16}/></button>}
       {!shown.length && <div className="empty-state ex-empty"><Icon name="pin" size={28} /><h3>이 지역의 관광지를 준비하고 있어요</h3><button className="btn glass" onClick={() => setDistrict('전체')}>전체 관광지 보기</button></div>}
+      {/* Round 19: pick a start first, then your held landmarks, the open deals and the district board. */}
+      {mine && <NationDeals mine={mine} onNavigate={onNavigate} />}
+      {mine && <OpenDeals mine={mine} onNavigate={onNavigate} />}
+      <section className="ls-occupation-board glass" aria-label="구별 방문 1위 나라">
+        <div className="ls-occupation-board-head"><h2>구마다 방문 1위 나라</h2><span>누적 방문 {formatVisitors(totalVisitors)}명 · 데모</span></div>
+        <BusanTerritoryMap />
+        <TerritoryLegend />
+        <p>방문하고 이용권 NFT를 쓸 때마다 그 나라 방문자 수가 쌓여요. 랜드마크마다 방문자 1위 나라 여행자에게 한정 할인 NFT가 열려요.</p>
+      </section>
       <p className="ex-footnote">식사권·할인권을 골라 Solana로 간편하게.<br />제휴와 이용권은 화면 체험을 위한 예시입니다.</p>
     </div>;
   }
@@ -172,7 +174,7 @@ function NationDeals({ mine, onNavigate }: { mine: MapNation; onNavigate: (path:
     <div className="ls-deals-row">{deals.map(({ landmark, occupation, product, price }) => <button key={landmark.id} className="ls-deal glass" onClick={() => onNavigate(`/shop/near/${landmark.id}/${product.id}`)} aria-label={`${landmark.name} 근처 ${product.merchant} ${product.title}, 추가 ${occupation.discount}% 할인 ${formatSol(price)} SOL`}>
       <span className="ls-deal-art">
         {/* eslint-disable-next-line @next/next/no-img-element -- same plain img as the shop cards, the photos are static assets */}
-        <img src={product.image} alt="" loading="lazy" /><span className="ls-deal-off">+{occupation.discount}% 더</span></span>
+        <img src={product.image} alt="" loading="lazy" /><span className="ls-deal-off">+{occupation.discount}% 더</span>{landmark.illustrated && <img className="ls-deal-landmark" src={landmark.image} alt="" loading="lazy" />}</span>
       <span className="ls-deal-body"><small><Icon name="pin" size={11} />{landmark.name}</small><b>{product.merchant}</b><span className="ls-deal-title">{product.title}</span><span className="ls-deal-price"><strong>{formatSol(price)} <small>SOL</small></strong><del>{formatSol(product.price)}</del></span></span>
     </button>)}</div>
   </section>;
@@ -188,7 +190,7 @@ function OpenDeals({ mine, onNavigate }: { mine: MapNation; onNavigate: (path: s
     <div className="ls-deals-row">{deals.map(({ landmark, occupation, product, base, rank, behind }) => <button key={landmark.id} className="ls-deal glass" onClick={() => onNavigate(`/shop/near/${landmark.id}/${product.id}`)} aria-label={`${landmark.name} 근처 ${product.merchant} ${product.title}, 기본 ${base}% 할인 ${formatSol(product.price)} SOL`}>
       <span className="ls-deal-art">
         {/* eslint-disable-next-line @next/next/no-img-element -- same plain img as the shop cards, the photos are static assets */}
-        <img src={product.image} alt="" loading="lazy" /><span className="ls-deal-off is-base">−{base}%</span></span>
+        <img src={product.image} alt="" loading="lazy" /><span className="ls-deal-off is-base">−{base}%</span>{landmark.illustrated && <img className="ls-deal-landmark" src={landmark.image} alt="" loading="lazy" />}</span>
       <span className="ls-deal-body"><small><Icon name="pin" size={11} />{landmark.name}</small><b>{product.merchant}</b><span className="ls-deal-title">{product.title}</span><span className="ls-deal-price"><strong>{formatSol(product.price)} <small>SOL</small></strong>{product.originalPrice > product.price && <del>{formatSol(product.originalPrice)}</del>}</span>
         <span className="ls-deal-chase"><FlagIcon nation={mine} size={11} />{rank}위 · {behind.toLocaleString('ko-KR')}명 더 오면 +{occupation.discount}%</span></span>
     </button>)}</div>
