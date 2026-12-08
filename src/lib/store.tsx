@@ -18,6 +18,12 @@ type DemoState = {
   currentRoute: Itinerary | null;
   checkoutItems: CheckoutItem[];
   checkoutRouteId: string | null;
+  /** Sample vouchers are added once, so a used or emptied wallet stays as the user left it. */
+  demoTicketsSeeded: boolean;
+  /** Places the traveller checked in at (demo): each adds one visit for their nation. */
+  checkins: string[];
+  /** Yuki's sample check-ins are added once, like the sample vouchers. */
+  demoCheckinsSeeded: boolean;
 };
 type PurchaseResult = { ok: boolean; error?: string; ticketIds?: string[] };
 type BuustContextValue = DemoState & {
@@ -30,22 +36,36 @@ type BuustContextValue = DemoState & {
   deleteRoute: (id: string) => void;
   setCurrentRoute: (route: Itinerary | null) => void;
   setCheckoutItems: (items: CheckoutItem[], routeId?: string) => void;
-  purchase: () => PurchaseResult;
+  /** PriceOf gives a voucher's price after your nation's 1위 discount (never above the shop price). */
+  purchase: (priceOf?: (productId: string) => number) => PurchaseResult;
   useTicket: (id: string) => boolean;
   rateTicket: (id: string, rating: number, review: string) => boolean;
   resetDemo: () => void;
+  checkIn: (placeId: string) => boolean;
 };
 
+// Three sample vouchers so "나의 이용권" is not empty on first visit (demo only).
+const demoTickets = (): Ticket[] => [
+  { id: 'demo-ticket-cafe', productId: 'cafe-sunset', purchasedAt: '2026-12-05T10:20:00.000Z', status: 'available' },
+  { id: 'demo-ticket-dinner', productId: 'seafood-table', purchasedAt: '2026-12-04T09:05:00.000Z', status: 'available', booking: { date: '2026-12-15', guests: 2 } },
+  { id: 'demo-ticket-stay', productId: 'ananti-stay', purchasedAt: '2026-12-03T14:40:00.000Z', status: 'available', booking: { date: '2026-12-16', guests: 2 } },
+];
+// The demo traveller is Yuki from Japan (hidden spots first), so the map reads as a visitor's.
+const demoCheckins = (): string[] => ['vb-place-325', 'vb-place-255', 'gamcheon'];
+const demoPersona = (profile: Profile): Profile => profile.name === '여행자' && profile.nation === '대한민국' ? initialState().profile : profile;
 const initialState = (): DemoState => ({
-  profile: { name: '여행자', nation: '대한민국', language: '한국어' },
+  profile: { name: 'Yuki', nation: '일본', language: '한국어' },
   balance: 1.5,
   walletConnected: false,
-  tickets: [],
+  tickets: demoTickets(),
   savedRoutes: [],
   likedRouteIds: [],
   currentRoute: null,
   checkoutItems: [],
   checkoutRouteId: null,
+  demoTicketsSeeded: true,
+  checkins: demoCheckins(),
+  demoCheckinsSeeded: true,
 });
 const record = (value: unknown): value is Record<string, unknown> => Boolean(value && typeof value === 'object' && !Array.isArray(value));
 const cleanText = (value: unknown, fallback: string, max = 160) => typeof value === 'string' ? value.trim().slice(0, max) || fallback : fallback;
@@ -121,14 +141,17 @@ function hydrateState(value: unknown): DemoState {
   const base = initialState();
   if (!record(value) || value.version !== 1 || !record(value.state)) return base;
   const data = value.state;
-  const tickets = Array.isArray(data.tickets) ? data.tickets.slice(0, 300).map(sanitizeTicket).filter((ticket): ticket is Ticket => ticket !== null) : [];
+  const stored = Array.isArray(data.tickets) ? data.tickets.slice(0, 300).map(sanitizeTicket).filter((ticket): ticket is Ticket => ticket !== null) : [];
+  const tickets = data.demoTicketsSeeded === true ? stored : [...stored, ...demoTickets().filter(sample => findProduct(sample.productId) && !stored.some(ticket => ticket.id === sample.id))];
   const savedRoutes = Array.isArray(data.savedRoutes) ? data.savedRoutes.slice(0, 100).map(sanitizeRoute).filter((route): route is Itinerary => route !== null) : [];
   const currentRoute = sanitizeRoute(data.currentRoute);
   const checkoutRouteId = safeId(data.checkoutRouteId) || null;
   const checkoutSource = checkoutRouteId ? (currentRoute?.id === checkoutRouteId ? currentRoute : savedRoutes.find(route => route.id === checkoutRouteId)) : undefined;
   const checkoutItems = sanitizeCheckout(data.checkoutItems);
+  const checkins = Array.isArray(data.checkins) ? [...new Set(data.checkins.map(safeId).filter(Boolean))].slice(0, 300) : [];
+  const seeded = data.demoCheckinsSeeded === true;
   return {
-    profile: sanitizeProfile(data.profile),
+    profile: seeded ? sanitizeProfile(data.profile) : demoPersona(sanitizeProfile(data.profile)),
     balance: typeof data.balance === 'number' && Number.isFinite(data.balance) && data.balance >= 0 && data.balance <= 1000 ? fromLamports(toLamports(data.balance)) : base.balance,
     walletConnected: data.walletConnected === true,
     tickets: tickets.filter((ticket, i, all) => all.findIndex(other => other.id === ticket.id) === i),
@@ -137,6 +160,9 @@ function hydrateState(value: unknown): DemoState {
     currentRoute,
     checkoutItems: checkoutRouteId ? (checkoutSource ? checkoutForRoute(checkoutSource, checkoutItems) : []) : checkoutItems,
     checkoutRouteId: checkoutSource ? checkoutRouteId : null,
+    demoTicketsSeeded: true,
+    checkins: seeded ? checkins : [...checkins, ...demoCheckins().filter(id => !checkins.includes(id))],
+    demoCheckinsSeeded: true,
   };
 }
 function todayLocal(): string {
@@ -214,7 +240,7 @@ export function BuustProvider({ children }: { children: ReactNode }) {
     const current = stateRef.current;
     commit({ ...current, checkoutItems: sanitizeCheckout(items), checkoutRouteId: routeId && current.currentRoute?.id === routeId ? routeId : null });
   }, [commit]);
-  const purchase = useCallback((): PurchaseResult => {
+  const purchase = useCallback((priceOf?: (productId: string) => number): PurchaseResult => {
     if (!readyRef.current) return { ok: false, error: '여행 정보를 불러오고 있어요. 잠시 후 다시 눌러주세요.' };
     if (purchaseLock.current) return { ok: false, error: '결제를 처리하고 있어요.' };
     purchaseLock.current = true;
@@ -230,7 +256,8 @@ export function BuustProvider({ children }: { children: ReactNode }) {
           const booking = sanitizeBooking(item.booking);
           if (!booking || booking.date < todayLocal()) return { ok: false, error: '숙박 날짜와 인원을 선택해주세요. 지난 날짜는 선택할 수 없어요.' };
         }
-        total += toLamports(product.price);
+        const price = priceOf?.(product.id);
+        total += toLamports(typeof price === 'number' && Number.isFinite(price) && price >= 0 && price <= product.price ? price : product.price);
       }
       if (total > toLamports(current.balance)) return { ok: false, error: '데모 잔액이 부족해요. 마이에서 데모 SOL을 충전해주세요.' };
       const purchasedAt = new Date().toISOString();
@@ -255,7 +282,13 @@ export function BuustProvider({ children }: { children: ReactNode }) {
     return true;
   }, [commit]);
   const resetDemo = useCallback(() => commit(initialState()), [commit]);
-  const value = useMemo<BuustContextValue>(() => ({ ...state, ready, setProfile, connectWallet, topUp, toggleLike, saveRoute, deleteRoute, setCurrentRoute, setCheckoutItems, purchase, useTicket, rateTicket, resetDemo }), [state, ready, setProfile, connectWallet, topUp, toggleLike, saveRoute, deleteRoute, setCurrentRoute, setCheckoutItems, purchase, useTicket, rateTicket, resetDemo]);
+  const checkIn = useCallback((placeId: string): boolean => {
+    const current = stateRef.current;
+    if (!safeId(placeId) || !findPlace(placeId) || current.checkins.includes(placeId)) return false;
+    commit({ ...current, checkins: [placeId, ...current.checkins].slice(0, 300) });
+    return true;
+  }, [commit]);
+  const value = useMemo<BuustContextValue>(() => ({ ...state, ready, setProfile, connectWallet, topUp, toggleLike, saveRoute, deleteRoute, setCurrentRoute, setCheckoutItems, purchase, useTicket, rateTicket, resetDemo, checkIn }), [state, ready, setProfile, connectWallet, topUp, toggleLike, saveRoute, deleteRoute, setCurrentRoute, setCheckoutItems, purchase, useTicket, rateTicket, resetDemo, checkIn]);
   return <BuustContext.Provider value={value}>{children}</BuustContext.Provider>;
 }
 

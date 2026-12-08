@@ -18,7 +18,7 @@ const ATLAS_SIZE = TILE * COLUMNS;
 const CAPACITY = 1024;
 
 /** One billboard batch, shared geometry and atlas; no per-landmark draw calls. */
-export function createMarkerLayer(invalidate: () => void) {
+export function createMarkerLayer(invalidate: (relayout?: boolean) => void) {
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = ATLAS_SIZE;
   const context = canvas.getContext('2d');
@@ -32,6 +32,10 @@ export function createMarkerLayer(invalidate: () => void) {
   const entries = new Map<string, number>();
   const pending = new Set<HTMLImageElement>();
   const loaded = new Set<string>();
+  /** Art height above the anchor, as a share of the tile, by image URL. */
+  const artHeights = new Map<string, number>();
+  /** Gap under the visible art, above the anchor, as a share of the tile. */
+  const artBottoms = new Map<string, number>();
   let disposed = false;
 
   function circle(x: number, y: number, radius: number, fill: string, stroke = '#ffffff') {
@@ -52,10 +56,15 @@ export function createMarkerLayer(invalidate: () => void) {
   function spriteNation(sprite: MapSprite) {
     return sprite.kind==='cluster' ? getClusterNation(sprite.members) : getMapNation(sprite.place!);
   }
+  function plainPin() {
+    ctx.beginPath();ctx.moveTo(64,70);ctx.lineTo(64,114);ctx.strokeStyle='#fff';ctx.lineWidth=9;ctx.stroke();
+    ctx.strokeStyle='#bb7ac2';ctx.lineWidth=4;ctx.stroke();circle(64,119,6,'#ba73c3');circle(64,58,20,'#f3e8fa','#c98fd0');
+  }
   function spriteKey(sprite: MapSprite) {
+    // Landmark art carries no flag: the label above it shows the occupier once.
+    if (sprite.kind==='landmark') return `image:${sprite.place!.image}`;
     const nation=spriteNation(sprite);
-    return sprite.kind==='landmark' ? `image:${sprite.place!.image}:${nation.flag}`
-      : sprite.kind==='cluster' ? `cluster:${sprite.members.length}:${nation.flag}` : `pin:${nation.flag}`;
+    return sprite.kind==='cluster' ? `cluster:${sprite.members.length}:${nation.flag}` : `pin:${nation.flag}`;
   }
   function entry(sprite: MapSprite) {
     const nation=spriteNation(sprite);
@@ -77,27 +86,38 @@ export function createMarkerLayer(invalidate: () => void) {
     } else if (sprite.kind === 'pin') {
       flagPin(nation);
     } else {
-      // The national flag is visible before an image loads, and survives failure.
-      circle(64,116,7,'#b970c0');
-      flagBadge(nation,75,7,48,37,34);
+      // A small dot marks the spot until the art loads; failure falls back to a pin.
+      circle(64,118,6,'#c58ccc');
       const image = new Image();
       pending.add(image);image.decoding='async';
       image.onload=()=>{
         pending.delete(image);
         image.onload=null;image.onerror=null;
         if (disposed) return;
-        ctx.save();ctx.translate(x,y);
-        const scale = Math.min(118/image.naturalWidth,104/image.naturalHeight);
+        ctx.save();ctx.translate(x,y);ctx.clearRect(0,0,TILE,TILE);
+        const scale = Math.min(120/image.naturalWidth,112/image.naturalHeight);
         const w=image.naturalWidth*scale,h=image.naturalHeight*scale;
-        ctx.drawImage(image,(128-w)/2,108-h,w,h);
-        flagBadge(nation,75,7,48,37,34);
-        ctx.restore();texture.needsUpdate=true;loaded.add(key);invalidate();
+        ctx.drawImage(image,(128-w)/2,124-h,w,h);
+        ctx.restore();texture.needsUpdate=true;loaded.add(key);
+        // Measure the visible picture (not the image's transparent padding), so
+        // name tags land on the same part of every artwork.
+        let top=124-h,bottom=124;
+        try {
+          const alpha=ctx.getImageData(x,y,TILE,TILE).data;
+          const rows:number[]=[];
+          for(let row=0;row<TILE;row++){for(let col=0;col<TILE;col+=2){if(alpha[(row*TILE+col)*4+3]>40){rows.push(row);break;}}}
+          if(rows.length){top=rows[0];bottom=rows[rows.length-1]+1;}
+        } catch { /* keep the image box */ }
+        artHeights.set(image.src,(TILE-top)/TILE);
+        artBottoms.set(image.src,(TILE-bottom)/TILE);
+        // Name tags sit on the art itself: place them again for the measured shape.
+        invalidate(true);
       };
       image.onerror=()=>{
         pending.delete(image);
         image.onload=null;image.onerror=null;
         if(disposed)return;
-        ctx.save();ctx.translate(x,y);ctx.clearRect(0,0,TILE,TILE);flagPin(nation);ctx.restore();
+        ctx.save();ctx.translate(x,y);ctx.clearRect(0,0,TILE,TILE);plainPin();ctx.restore();
         texture.needsUpdate=true;invalidate();
       };
       image.src=sprite.place!.image;
@@ -174,6 +194,20 @@ export function createMarkerLayer(invalidate: () => void) {
       anchors.needsUpdate=sizes.needsUpdate=atlasRects.needsUpdate=true;
     },
     get loadedImages() { return loaded.size; },
+    /** Share of a landmark tile covered by its art, measured from the anchor. */
+    artHeight(sprite:MapSprite) {
+      if (sprite.kind!=='landmark') return 1;
+      const image=sprite.place!.image;
+      const absolute=typeof window==='undefined' ? image : new URL(image,window.location.href).href;
+      return artHeights.get(absolute) ?? 116/TILE;
+    },
+    /** Share of the tile between the anchor and the bottom of the visible art. */
+    artBottom(sprite:MapSprite) {
+      if (sprite.kind!=='landmark') return 0;
+      const image=sprite.place!.image;
+      const absolute=typeof window==='undefined' ? image : new URL(image,window.location.href).href;
+      return artBottoms.get(absolute) ?? 4/TILE;
+    },
     dispose() {
       disposed=true;
       pending.forEach(image=>{image.onload=null;image.onerror=null;});pending.clear();

@@ -18,6 +18,7 @@ const paths:Record<string,string>={
 'wallet':'M20 7H4V4h14v3M4 7a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16V7Zm16 5h-6v5h6m-3-2.5h.1',
 'bookmark':'M6 3h12v18l-6-4-6 4V3Z',
 'heart':'M20 5c-3-3-7-1-8 2-1-3-5-5-8-2s-1 7 1 9l7 7 7-7c2-2 4-6 1-9Z',
+'comment':'M4 5h16v11H9l-5 4V5Z',
 'check':'m5 12 5 5L20 7',
 'clock':'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM12 6v6l4 3',
 'star':'m12 2 3 7 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1 3-7Z',

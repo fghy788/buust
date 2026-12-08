@@ -1,0 +1,28 @@
+/* Traveller photo + glowing route trace, like a running app's share card. */
+.rs-snapshot{position:relative;display:block;width:100%;height:100%;overflow:hidden;background:#3a2c48}
+.rs-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.rs-shade{position:absolute;inset:0;background:linear-gradient(180deg,#1a102633 0,#1a102600 26%,#1a102600 46%,#1a1026a8 100%)}
+.rs-brand{position:absolute;left:10px;top:9px;display:flex;align-items:baseline;gap:3px;font-size:9px;font-weight:900;letter-spacing:1.4px;color:#fff;text-shadow:0 1px 4px #0006}
+.rs-brand i{font-style:normal;font-weight:600;font-size:7px;letter-spacing:1.2px;opacity:.8}
+.rs-badge{position:absolute;right:9px;top:8px;padding:3px 8px;border-radius:20px;font-size:10px;font-weight:700;color:#fff;background:#ffffff2e;border:1px solid #ffffff55;backdrop-filter:blur(8px)}
+.rs-stats{position:absolute;left:10px;bottom:9px;display:flex;flex-direction:column;gap:1px;color:#fff;text-shadow:0 1px 6px #0007;text-align:left}
+.rs-stats b{font-size:26px;font-weight:800;letter-spacing:-1px;line-height:1}
+.rs-stats b small{font-size:12px;font-weight:700;margin-left:2px;letter-spacing:0}
+.rs-stats>span{font-size:10.5px;font-weight:600;opacity:.92}
+.rs-trace-box{position:absolute;right:4px;bottom:3px;display:block;line-height:0}
+.rs-trace{display:block;overflow:visible}
+.rs-art{filter:drop-shadow(0 2px 2px #0008)}
+.rs-snapshot.is-hero .rs-brand{left:14px;top:13px;font-size:11px}
+.rs-snapshot.is-hero .rs-brand i{font-size:8px}
+.rs-snapshot.is-hero .rs-stats{left:15px;bottom:13px}
+.rs-snapshot.is-hero .rs-stats b{font-size:34px}
+.rs-snapshot.is-hero .rs-stats b small{font-size:14px}
+.rs-snapshot.is-hero .rs-stats>span{font-size:12px}
+.rs-snapshot.is-hero .rs-trace-box{right:8px;bottom:6px}
+.rs-snapshot.is-hero .rs-badge{right:13px;top:12px}
+
+/* Travel tab: the photo cards are taller than the old wireframe maps. */
+.ex-travel-map.has-snapshot{height:206px;background:#3a2c48}
+.ex-travel-map.has-snapshot .ex-map-tag{display:none}
+.travel-current-map.has-snapshot{display:block;width:calc(100% - 24px);margin:0 12px;height:230px;padding:0;border:0;border-radius:20px;overflow:hidden;box-shadow:0 8px 20px #4a2f5f22}
+@media(max-width:360px){.ex-travel-map.has-snapshot{height:186px}.travel-current-map.has-snapshot{height:205px}}

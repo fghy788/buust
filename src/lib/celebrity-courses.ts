@@ -203,7 +203,7 @@ export const celebrityCourses: Itinerary[] = [
       "사하구 → 중구 → 수영구"
     ],
     "source": "course",
-    "image": "/assets/photos/artists/newjeanscode.webp"
+    "image": "/assets/photos/gallery/gwangalli/02.webp"
   },
   {
     "id": "iu-night",
@@ -238,7 +238,7 @@ export const celebrityCourses: Itinerary[] = [
       "동구"
     ],
     "source": "course",
-    "image": "/assets/photos/artists/iuthroughnight.webp"
+    "image": "/assets/photos/places/sujeonghouse.webp"
   },
   {
     "id": "jk",
@@ -316,7 +316,7 @@ export const celebrityCourses: Itinerary[] = [
       "송도 → 부평동 → 감천"
     ],
     "source": "course",
-    "image": "/assets/photos/artists/skzbusan.webp"
+    "image": "/assets/photos/places/songdo.webp"
   },
   {
     "id": "eunji-sky",
@@ -359,7 +359,7 @@ export const celebrityCourses: Itinerary[] = [
       "해운대구"
     ],
     "source": "course",
-    "image": "/assets/photos/artists/eunjisky.webp"
+    "image": "/assets/photos/places/oldsongjeong.webp"
   },
   {
     "id": "busanblues",
@@ -402,7 +402,7 @@ export const celebrityCourses: Itinerary[] = [
       "기장 → 해운대 → 수영"
     ],
     "source": "course",
-    "image": "/assets/photos/artists/busanblues.jpg"
+    "image": "/assets/photos/places/songjeong.jpg"
   },
   {
     "id": "bts",
@@ -437,7 +437,7 @@ export const celebrityCourses: Itinerary[] = [
       "서부산"
     ],
     "source": "course",
-    "image": "/assets/photos/artists/jimin-vlog.jpg"
+    "image": "/assets/photos/places/dadaepo.jpg"
   },
   {
     "id": "blackpink",
@@ -472,7 +472,7 @@ export const celebrityCourses: Itinerary[] = [
       "연제구 → 부산진구"
     ],
     "source": "course",
-    "image": "/assets/photos/artists/blackpink.jpg"
+    "image": "/assets/photos/places/asiad.jpg"
   }
 ];
 
@@ -710,7 +710,7 @@ export const celebrityDetails: Record<string, CelebrityDetail> = {
     "artist": "지민·슈가",
     "kind": "캠페인 장소",
     "description": "한국관광공사가 캠페인에 소개한 시장·해변·다리를 동쪽에서 서쪽으로 이어요. 마지막 정류장은 광안대교 야경을 찍기 좋은 광안리해수욕장이에요. 방문 순서와 예상 시간은 Buust가 구성한 여행 제안이에요.",
-    "credit": "한국관광공사 Imagine Your Korea · 부산블루스 공식 영상 표지",
+    "credit": "한국관광공사 Imagine Your Korea · 부산블루스 공식 영상",
     "url": "https://www.youtube.com/watch?v=NLxgGRElMbs",
     "sources": [
       {
@@ -755,7 +755,7 @@ export const celebrityDetails: Record<string, CelebrityDetail> = {
     "artist": "지민",
     "kind": "방문지 + 팬 테마",
     "description": "감천의 지민·정국 벽화에서 출발해, 지민이 여행 영상을 남긴 다대포에서 해 질 녘을 맞는 코스예요. 두 장소를 이 순서로 묶은 건 Buust의 제안이에요.",
-    "credit": "BANGTANTV · 지민 다대포 브이로그 공식 표지",
+    "credit": "BANGTANTV · 지민 다대포 브이로그",
     "url": "https://www.youtube.com/watch?v=C_CWm5cYX_s",
     "sources": [
       {
@@ -794,7 +794,7 @@ export const celebrityDetails: Record<string, CelebrityDetail> = {
     "artist": "BLACKPINK",
     "kind": "공연 기록",
     "description": "SBS가 촬영한 2017 부산원아시아페스티벌 개막 무대에서 출발해요. 두 번째 장소인 시민공원은 같은 축제의 별도 파크콘서트가 열린 곳이에요. 방문 순서와 예상 시간은 Buust가 구성한 여행 제안이에요.",
-    "credit": "SBS연예뉴스 · 사진 김현철 기자",
+    "credit": "SBS연예뉴스 · 2017 개막 무대 기사",
     "url": "https://ent.sbs.co.kr/news/article.do?article_id=E10008805408",
     "sources": [
       {
