@@ -146,11 +146,11 @@ export default function OrbitBusanMap({ selected, onSelect, filter = '추천', q
     </div>}
     <button className="orbit-place-list glass" aria-label={`관광지 ${shown.length}곳 목록 보기`} onClick={() => { setHelp(false); setStandings(false); setList(shown); }}><Icon name="pin" size={12} />{shown.length}곳 <span>목록</span></button>
     <button className="orbit-occupation glass" aria-expanded={standings}
-      aria-label={small ? `부산 누적 방문 ${formatVisitors(totalVisitors)}명. 1위부터 ${occupationStandings.slice(0, 3).map(item => `${item.nation.label} ${formatVisitors(item.visitors)}명`).join(', ')}. 나라별 현황 보기` : `내 나라 ${mine.label} 깊이 ${myStanding.rank}위, 1인당 ${myStanding.label}곳, ${won[0] ? `${won[0].course.title} ${won[0].leader.discount}% 할인 중` : `1위 명소 ${perks.held}곳에서 최대 ${perks.maxDiscount}% 할인`}. 나라별 현황 보기`}
+      aria-label={small ? `부산 누적 방문 ${formatVisitors(totalVisitors)}명. 1위부터 ${occupationStandings.slice(0, 3).map(item => `${item.nation.label} ${formatVisitors(item.visitors)}명`).join(', ')}. 나라별 현황 보기` : `내 나라 ${mine.label} 구석구석 ${myStanding.rank}위, 1인당 ${myStanding.label}곳, ${won[0] ? `${won[0].course.title} ${won[0].leader.discount}% 할인 중` : `1위 명소 ${perks.held}곳에서 최대 ${perks.maxDiscount}% 할인`}. 나라별 현황 보기`}
       onClick={() => { setHelp(false); setStandings(!standings); }}>
       {/* Your nation (from your profile) and its rank, then where it is on sale right now:
           its best course, or (no course won, e.g. Korea) its best landmark discount. */}
-      {!small && <span className="orbit-occupation-row is-mine"><FlagIcon nation={mine} size={15} /><span className="orbit-occupation-me"><small>내 나라</small> {mine.label} <b>{myStanding.rank}위</b> · 1인당 {myStanding.label}곳</span></span>}
+      {!small && <span className="orbit-occupation-row is-mine"><FlagIcon nation={mine} size={15} /><span className="orbit-occupation-me"><small>내 나라</small> {mine.label} 구석구석 <b>{myStanding.rank}위</b> · 1인당 {myStanding.label}곳</span></span>}
       {!small && <span className="orbit-occupation-perk is-chip"><Icon name="ticket" size={11} />{won[0]
         ? <><b>{won[0].course.title}</b> {won[0].leader.discount}% 할인 중{won.length > 1 && <i>+{won.length - 1}</i>}</>
         : <>명소 {perks.held}곳 최대 <b>{perks.maxDiscount}%</b> 할인 중</>}</span>}
@@ -162,8 +162,8 @@ export default function OrbitBusanMap({ selected, onSelect, filter = '추천', q
       </span>}
       {small && <span className="orbit-occupation-share" aria-hidden="true">{occupationStandings.map(item => <i key={item.nation.code} style={{ flexGrow: item.visitors, background: nationFill(item.nation) }} />)}</span>}
     </button>
-    {standings && <div className="orbit-occupation-panel glass" role="dialog" aria-label="나라별 깊이 순위">
-      <div className="orbit-occupation-head"><strong>나라별 깊이 순위 <span>방문 {formatVisitors(totalVisitors)}명</span></strong><button aria-label="방문 현황 닫기" onClick={() => setStandings(false)}><Icon name="close" size={13} /></button></div>
+    {standings && <div className="orbit-occupation-panel glass" role="dialog" aria-label="나라별 구석구석 순위">
+      <div className="orbit-occupation-head"><strong>나라별 구석구석 순위 <span>방문 {formatVisitors(totalVisitors)}명</span></strong><button aria-label="방문 현황 닫기" onClick={() => setStandings(false)}><Icon name="close" size={13} /></button></div>
       <DepthRule />
       {/* Your nation first: the courses it has won (tap to open), and the next one. */}
       <section className="occ-mine" aria-label={`내 나라 ${mine.label}`}>
@@ -193,7 +193,6 @@ export default function OrbitBusanMap({ selected, onSelect, filter = '추천', q
       <small>데모 수치예요.</small>
     </div>}
     <button className="orbit-compass glass" onClick={() => scene.current?.reset()} aria-label="지도를 북쪽 기준으로 초기화"><span ref={compass}>N<span>↑</span></span></button>
-    <div className="orbit-rotate glass"><button aria-label="지도 왼쪽으로 회전" onClick={() => scene.current?.rotate(1)}>↶</button><button aria-label="지도 오른쪽으로 회전" onClick={() => scene.current?.rotate(-1)}>↷</button></div>
     <div className="orbit-zoom glass"><button aria-label="지도 확대" onClick={() => scene.current?.zoom(1)}><Icon name="plus" size={18} /></button><button aria-label="지도 축소" onClick={() => scene.current?.zoom(-1)}><Icon name="minus" size={18} /></button><button aria-label="지도 위치 초기화" onClick={() => scene.current?.reset()}><Icon name="locate" size={17} /></button></div>
     <div className="orbit-caption"><span>궁금한 곳을 누르고, 가까이 둘러보세요</span><button aria-label="지도 조작 안내" aria-expanded={help} onClick={() => { setStandings(false); setHelp(!help); }}><Icon name="info" size={14} /></button></div>
     {help && <div className="orbit-help glass" role="status"><strong>부산을 원하는 각도로</strong><p>한 손가락 드래그로 회전<br />두 손가락으로 확대·축소·이동</p><p>숫자를 누르면 주변 명소가 펼쳐져요.<br />관광지를 누르면 지도에서 바로 확인해요.</p><p>마우스 휠로 확대 · 오른쪽 드래그로 이동<br />방향키로 회전 · + / − 확대 · Home 초기화</p><p className="orbit-demo-note">코스 이름표의 국기는 그 코스를 가장 많이 다닌 나라, 옆의 %는 그 나라 여행자가 받는 코스 시너지 할인이에요. 분홍이면 내 나라예요. 확대하면 명소 이름표에도 1위 나라와 할인이 보여요. 지도의 색은 구마다 방문 1위 나라예요. 오른쪽 위 「우리 점령지」를 누르면 우리 땅만 보이고, 고른 버튼을 다시 누르면 그물 지도만 남아요. (데모)</p></div>}

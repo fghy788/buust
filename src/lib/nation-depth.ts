@@ -144,21 +144,21 @@ export const liveFeed: TerritoryEvent[] = (() => {
   const depthEvents: Omit<TerritoryEvent, 'when'>[] = [];
   if (first && second) depthEvents.push({
     id: 'depth-race', nation: second.nation, kind: 'chase',
-    text: `${josa(second.nation.label, '이', '가')} 깊이 1위 ${josa(first.nation.label, '을', '를')} 1인당 ${depthLabel(Number(first.label) - Number(second.label))}곳 차로 추격 중`,
+    text: `${josa(second.nation.label, '이', '가')} 구석구석 1위 ${josa(first.nation.label, '을', '를')} 1인당 ${depthLabel(Number(first.label) - Number(second.label))}곳 차로 추격 중`,
   });
   // The nation that climbs the most from the crowd ranking to the depth ranking.
   const climber = [...ranking].filter(row => row.rank < row.visitorRank && !row.nation.minor)
     .sort((a, b) => (b.visitorRank - b.rank) - (a.visitorRank - a.rank))[0];
   if (climber) depthEvents.push({
     id: 'depth-climb', nation: climber.nation, kind: 'hold',
-    text: `방문자 ${climber.visitorRank}위 ${josa(climber.nation.label, '이', '가')} 숨은 명소를 다니며 깊이 ${climber.rank}위 · 1인당 ${climber.label}곳`,
+    text: `방문자 ${climber.visitorRank}위 ${josa(climber.nation.label, '이', '가')} 숨은 명소를 다니며 구석구석 ${climber.rank}위 · 1인당 ${climber.label}곳`,
   });
   // The crowd leader that slips: many visits, few places each.
   const slipper = ranking.filter(row => row.rank > row.visitorRank && row.nation.code !== 'KR')
     .sort((a, b) => (b.rank - b.visitorRank) - (a.rank - a.visitorRank))[0];
   if (slipper) depthEvents.push({
     id: 'depth-slip', nation: slipper.nation, kind: 'chase',
-    text: `방문자 ${slipper.visitorRank}위 ${josa(slipper.nation.label, '은', '는')} 깊이 ${slipper.rank}위 · 붐비는 해변에 머물러요`,
+    text: `방문자 ${slipper.visitorRank}위 ${josa(slipper.nation.label, '은', '는')} 구석구석 ${slipper.rank}위 · 붐비는 해변에 머물러요`,
   });
   // Depth news at 1st, 4th and 7th, the land news around it.
   const events: Omit<TerritoryEvent, 'when'>[] = territoryFeed.map(({ id, nation, kind, text }) => ({ id, nation, kind, text }));

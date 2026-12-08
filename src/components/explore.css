@@ -12,3 +12,29 @@
 .ex-followed{display:inline-flex;align-items:center;gap:3px;margin-top:7px;padding:4px 9px;border:0;border-radius:11px;background:#f3e8f6;color:#8a4f86;font-size:11px;font-weight:650;cursor:pointer;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ex-followed:focus-visible{outline:2px solid #b464a6}
 .ex-travel-card-info>p{-webkit-line-clamp:3;color:#6f6377}
 .ex-ticket-off{display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0;min-width:50px;padding:7px 6px;border-radius:14px;background:linear-gradient(140deg,#fde6f3,#ece4fb);color:#9b4a8c;font-style:normal;font-size:10.5px;font-weight:600;line-height:1.15}.ex-ticket-off>b{font-size:17px;font-weight:800;letter-spacing:-.6px;color:#b1408f}.ex-ticket-card.is-used .ex-ticket-off{filter:grayscale(1);opacity:.6}
+/* Travel tab: share figures, then travellers' routes as social posts. */
+.ex-impact{margin-top:14px;padding:14px 15px 15px;border-radius:22px!important}
+.ex-impact-head{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;font-weight:700;color:#5c4668}
+.ex-impact-head>span:first-child{display:inline-flex;align-items:center;gap:5px}
+.ex-impact-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:11px}
+.ex-impact-stats p{display:flex;flex-direction:column;gap:3px;min-width:0;margin:0}
+.ex-impact-stats b{display:inline-flex;align-items:center;gap:5px;font-size:18px;line-height:1.25;letter-spacing:-.5px;color:#b0568f;white-space:nowrap}
+.ex-impact-stats small{font-size:10.5px;line-height:1.35;color:#8b7b94;word-break:keep-all}
+.ex-travel .sns-feed{margin-top:22px}
+.ex-post-list{display:grid;gap:16px}
+.ex-post{display:flex;flex-direction:column;gap:9px;min-width:0;padding:14px 14px 15px;border-radius:24px!important}
+.ex-post-head{display:flex;justify-content:space-between;align-items:center;gap:8px;min-width:0}
+.ex-post-author{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:#3a2c46}
+.ex-post .ex-travel-map{height:188px}
+.ex-post .ex-travel-title{margin-top:1px}
+.ex-post .ex-travel-title h3{font-size:15px}
+.ex-post .ex-followed{align-self:flex-start;margin-top:0}
+.ex-post-review{margin:0;font-size:12.5px;line-height:1.6;color:#4b3d55}
+.ex-post-stats{display:flex;align-items:center;flex-wrap:wrap;gap:4px 14px;padding-top:9px;border-top:1px solid #eee5f3;font-size:12px;color:#8a7b95}
+.ex-post-like,.ex-post-share{display:inline-flex;align-items:center;gap:4px;padding:3px 0;border:0;background:none;color:#8a7b95;font-size:12px;cursor:pointer}
+.ex-post-followers{display:inline-flex;align-items:center;gap:4px}
+.ex-post-stats b{font-weight:700;color:#5c4668}
+.ex-post-like.ex-liked,.ex-post-like.ex-liked b{color:#df2a9b}
+.ex-post-like:focus-visible,.ex-post-share:focus-visible{outline:2px solid #b464a6;outline-offset:2px;border-radius:6px}
+.ex-post-follow{width:100%;min-height:42px;padding:10px 16px;font-size:13.5px}
+@media(max-width:360px){.ex-impact-stats b{font-size:16px}.ex-post .ex-travel-map{height:164px}}

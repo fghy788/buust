@@ -1,0 +1,5 @@
+.hint-tip{position:relative;display:inline-grid;place-items:center;width:18px;height:18px;margin-left:3px;padding:0;border:0;border-radius:50%;background:none;color:#a98bb6;vertical-align:-4px;cursor:help;flex-shrink:0}
+.hint-tip:focus-visible{outline:2px solid #c496c8;outline-offset:1px}
+.hint-tip-bubble{position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);width:max-content;max-width:196px;padding:6px 9px;border-radius:10px;background:#3d2b49;color:#fff;font-size:11px;font-weight:500;font-style:normal;line-height:1.45;letter-spacing:-.1px;text-align:left;white-space:normal;word-break:keep-all;box-shadow:0 6px 16px #3d2b4933;opacity:0;visibility:hidden;transition:opacity .15s;pointer-events:none;z-index:20}
+.hint-tip-bubble::after{content:'';position:absolute;top:100%;left:50%;margin-left:-5px;border:5px solid transparent;border-top-color:#3d2b49}
+.hint-tip:hover .hint-tip-bubble,.hint-tip:focus-visible .hint-tip-bubble,.hint-tip.is-open .hint-tip-bubble{opacity:1;visibility:visible}

@@ -9,7 +9,7 @@
 .map-preview-actions .mpp-checkin .flag-icon{border-radius:2px}
 .map-preview-actions .mpp-more{flex:0 0 38px;padding:0;background:#fff;border:1px solid #e9e0ef;color:#775582}
 .map-preview-saved{display:flex;align-items:center;justify-content:space-between;gap:7px;font-size:10px;color:#98709e;margin-top:8px}.map-preview-saved button{display:inline-flex;gap:3px;align-items:center;color:#775582;font-size:10px;flex-shrink:0;padding:3px}.map-preview-notice{font-size:10px;color:#98709e;margin-top:8px}
-.has-place-preview .orbit-caption,.has-place-preview .occ-ticker,.has-place-preview .orbit-view-label,.has-place-preview .orbit-place-list,.has-place-preview .orbit-occupation,.has-place-preview .orbit-occupation-panel{visibility:hidden}.has-place-preview .orbit-zoom{bottom:auto;top:12px;right:12px;flex-direction:row}.has-place-preview .orbit-compass,.has-place-preview .orbit-rotate{visibility:hidden}
+.has-place-preview .orbit-caption,.has-place-preview .occ-ticker,.has-place-preview .orbit-view-label,.has-place-preview .orbit-place-list,.has-place-preview .orbit-occupation,.has-place-preview .orbit-occupation-panel{visibility:hidden}.has-place-preview .orbit-zoom{bottom:auto;top:12px;right:12px;flex-direction:row}.has-place-preview .orbit-compass{visibility:hidden}
 
 /* Who holds the place, what it unlocks, and whether you have it. */
 .mpp-hold{margin-top:10px;padding:9px 10px 8px;border-radius:14px;border:1px solid #f0d9ea;background:linear-gradient(100deg,#fff6fb,#f6f0ff);color:#5d4569}

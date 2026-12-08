@@ -36,6 +36,6 @@ export function shareStanding(profile: { name: string; nation: string }, places:
   const name = profile.name.trim() || '여행자';
   return {
     nation, flag: nation.flag, flagSrc: flagImage(nation), name, places, rank: depth.rank, depth: depth.label, districts: nationSummary(nation).districts,
-    line: `${nation.label} 대표로 부산 ${places}곳 · ${nation.label} 깊이 순위 ${depth.rank}위`,
+    line: `${nation.label} 대표로 부산 ${places}곳 · ${nation.label} 구석구석 순위 ${depth.rank}위`,
   };
 }
