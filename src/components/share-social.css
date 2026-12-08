@@ -1,0 +1,27 @@
+/* Nation line on the share card and the SNS share block. */
+.share-standing { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 6px; width: fit-content; max-width: 100%; margin: 0 0 16px; padding: 7px 12px 7px 9px; border-radius: 999px; background: #ffffffd9; border: 1px solid #f0dcef; box-shadow: 0 6px 18px #b48ac21f; font-size: 11.5px; line-height: 1.4; color: #7d5f8c; }
+.share-standing .flag-icon { width: 20px; height: 15px; border-radius: 3px; object-fit: cover; flex-shrink: 0; }
+.share-standing strong { color: #3a2c46; font-weight: 700; }
+.share-standing small { padding: 2px 7px; border-radius: 999px; background: #f6e6f2; color: #a3678f; font-size: 9px; font-weight: 600; }
+
+.share-social { margin: 22px 0 8px; padding: 18px 16px; border-radius: 24px; background: linear-gradient(150deg, #ffffffc4, #f3e6f5a6); }
+.share-social-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; }
+.share-social-head .eyebrow { font-size: 8px; }
+.share-social-head h2 { margin: 6px 0 0; font-size: 17px; letter-spacing: -.4px; }
+.share-social-lang { flex-shrink: 0; padding: 4px 9px; border-radius: 999px; background: #efe3f6; color: #8a5f99; font-size: 10px; font-weight: 600; }
+.share-copy-preview { margin: 14px 0; padding: 14px; border-radius: 18px; background: #ffffffc7; border: 1px solid #fff; }
+.share-copy-preview p { margin: 0; font-size: 13px; line-height: 1.7; color: #3c2f48; overflow-wrap: anywhere; }
+.share-copy-preview .share-copy-tags { margin-top: 6px; color: #b06aa0; font-size: 12px; font-weight: 600; }
+.share-copy-preview .share-copy-ko { margin-top: 10px; padding-top: 9px; border-top: 1px dashed #e2cfe6; color: #8c7b97; font-size: 10.5px; line-height: 1.6; }
+.share-copy-ko span { margin-right: 6px; padding: 1px 6px; border-radius: 999px; background: #f3ebf7; color: #8a6c98; font-size: 9px; font-weight: 600; }
+.share-social-buttons { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.share-sns { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0; padding: 12px 6px 10px; border: 1px solid #fff; border-radius: 18px; background: #ffffffd0; color: #4b3958; box-shadow: 0 8px 20px #b190c524; cursor: pointer; }
+.share-sns:disabled { opacity: .65; cursor: progress; }
+.share-sns svg { width: 24px; height: 24px; margin-bottom: 3px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.share-sns span { font-size: 12px; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.share-sns small { font-size: 9.5px; color: #9a8aa6; }
+.share-sns.is-instagram { background: linear-gradient(150deg, #fff3f9, #f4e3f7); color: #b0568f; }
+.share-sns.is-x { color: #3a3346; }
+.share-sns.is-threads { color: #5b4a6c; }
+.share-social-note { margin: 12px 0 0; font-size: 11px; line-height: 1.6; color: #7f638c; }
+.share-social-foot { margin: 10px 0 0; font-size: 9.5px; color: #a495ad; }

@@ -1,0 +1,85 @@
+/* Solana Pay look of the demo checkout, NFT voucher receipt, QR and on-chain info. */
+.sp-alley-badge{display:inline-flex;align-items:center;margin-left:7px;padding:2px 8px;border-radius:20px;font-size:10.5px;font-weight:700;color:#b02f7d;background:#fde3f1;border:1px solid #f8c9e3;vertical-align:2px}
+.sp-price-break{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin:8px 0 0;font-size:12px;color:#857d8d}
+.sp-price-break b{color:#c83394;font-weight:700}
+
+.sp-reason{align-items:flex-start}
+.sp-reason.is-leading{background:linear-gradient(135deg,#fff8fc,#fdeaf4 70%,#f5ecfd);border-color:#f9d3e8}
+.sp-reason-flag{background:#fff;box-shadow:inset 0 0 0 1px #f1e3ee}
+.sp-reason-flag .flag-icon{width:26px;height:19px}
+.sp-reason b{display:block;line-height:1.45}
+.sp-reason b em{font-style:normal;color:#d93191}
+.sp-reason.is-chasing b em{color:#8a5bd6}
+.sp-reason .sp-reason-benefit{display:flex;align-items:center;gap:5px;margin-top:7px;padding-top:7px;border-top:1px dashed #eadbe6;color:#8c8495}
+.sp-merchant-line{display:flex;align-items:center;gap:6px;margin:-6px 2px 0;font-size:12px;color:#6f8a7e}
+.sp-merchant-line svg{color:#3ba57d}
+
+.sp-del{margin-left:6px;font-size:11px;color:#9c95a3}
+.sp-chip{display:inline-flex;align-items:center;gap:4px;margin:5px 0 0;padding:3px 8px;border-radius:20px;font-size:10.5px;font-weight:600;color:#b8307f;background:#fde6f2;width:fit-content}
+.commerce-checkout-item>div>.sp-chip{display:flex}
+.sp-total-nation,.sp-total-fee{margin-top:9px}
+.sp-total-nation .muted{display:inline-flex;align-items:center;gap:5px}
+.sp-total-fee span:last-child{font-size:12px;color:#7d7686}
+.sp-pay-button{gap:8px}
+.sp-pay-button .solana-mini i{width:11px;height:2.5px}
+
+.sp-backdrop{animation:sp-fade .2s ease}
+.sp-sheet{padding:10px 22px 22px;max-height:88%;animation:sp-rise .26s cubic-bezier(.2,.8,.3,1)}
+.sp-sheet-handle{display:block;width:40px;height:4px;border-radius:4px;background:#d6d0df;margin:0 auto 14px}
+.sp-sheet-head{margin-bottom:16px}
+.sp-logo{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:800;letter-spacing:-.2px;color:#231d2c}
+.sp-logo .solana-mini i{width:13px;height:3px}
+.sp-network{padding:4px 9px;border-radius:20px;font-size:10.5px;font-weight:600;color:#6a5d86;background:#eee9f8}
+.sp-request{margin:0;font-size:12px;color:#8b8394;text-align:center}
+.sp-payee{margin:4px 0 2px;font-size:17px;text-align:center}
+.sp-amount{display:block;text-align:center;font-size:34px;letter-spacing:-1px;margin-bottom:14px}
+.sp-amount small{font-size:15px;letter-spacing:0}
+.sp-rows{margin:0;display:flex;flex-direction:column;gap:0;border-radius:16px;background:#ffffffb0;border:1px solid #fff;padding:4px 13px}
+.sp-rows>div{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #f0ebf3;font-size:12px}
+.sp-rows>div:last-child{border-bottom:0}
+.sp-rows dt{color:#8b8394;flex-shrink:0}
+.sp-rows dd{margin:0;text-align:right;color:#2b2533;display:flex;align-items:center;justify-content:flex-end;gap:5px;flex-wrap:wrap}
+.sp-rows dd del{font-size:11px;color:#9c95a3}
+.sp-rows>div.is-new{animation:sp-glow 1.4s ease}
+.sp-mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;letter-spacing:-.1px}
+.sp-pink{color:#c83394}
+.sp-sheet-actions{margin-top:16px}
+.sp-signing{margin-top:16px;min-height:48px;display:flex;align-items:center;justify-content:center;gap:9px;border-radius:999px;background:#231d2c;color:#fff;font-size:13px;font-weight:600}
+.sp-demo-note{margin:11px 0 0;text-align:center;font-size:10.5px;color:#a19aa8}
+
+.sp-success{gap:16px}
+.sp-receipt{padding:14px;border-radius:20px;text-align:left;display:flex;flex-direction:column;gap:10px}
+.sp-receipt-top{display:flex;align-items:center;gap:11px}
+.sp-receipt-top>.commerce-thumb{width:52px;height:52px;object-fit:cover;border-radius:12px;flex-shrink:0}
+.sp-receipt-top>.commerce-thumb.is-hotel{object-fit:contain;background:#eae8f4}
+.sp-receipt-top>span{display:flex;flex-direction:column;gap:3px;min-width:0}
+.sp-receipt-top small{font-size:11px;color:#8b8292}
+.sp-receipt-top b{font-size:14px}
+.sp-badge{display:inline-flex;align-items:center;gap:3px;width:fit-content;padding:2px 8px;border-radius:20px;font-size:10.5px;font-weight:700;font-style:normal;color:#5c43a8;background:linear-gradient(90deg,#e4f8f1,#efe4fc)}
+.sp-rows dd .sp-badge{margin-right:2px}
+.sp-receipt .sp-rows{padding:2px 11px}
+.sp-receipt .sp-rows>div{padding:7px 0;font-size:11.5px}
+.sp-fast{color:#16946c}
+.sp-discounts{flex-direction:column;align-items:flex-end!important;gap:3px!important}
+.sp-nation-line{display:inline-flex;align-items:center;gap:4px;color:#c83394;font-weight:600}
+.sp-nation-line small{font-weight:500;color:#9a8ea2}
+.sp-receipt-open{align-self:flex-end;display:inline-flex;align-items:center;gap:2px;border:0;background:none;padding:0;font-size:12px;font-weight:600;color:#bd4b95;cursor:pointer}
+.sp-paid{text-align:left}
+
+.sp-pass-nation{display:flex;flex-direction:column;align-items:center;gap:3px;margin:8px 0 2px;font-size:12px}
+.sp-pass-nation>small{font-size:11px;color:#8b8394}
+.sp-qr{display:flex;flex-direction:column;align-items:center;gap:9px;margin:6px 0 16px}
+.sp-qr-title{font-size:14px}
+.sp-qr-box{position:relative;padding:10px;border-radius:20px;background:#fff;box-shadow:0 10px 24px #7d5b8018,inset 0 0 0 1px #f1e8f3}
+.sp-qr-code{display:block;width:168px;height:168px}
+.sp-qr.is-used .sp-qr-code{opacity:.22;filter:grayscale(1)}
+.sp-qr-stamp{position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%) rotate(-12deg);padding:6px 14px;border:2px solid #b7aec2;border-radius:10px;color:#857c92;font-weight:800;font-size:15px;background:#ffffffd0;white-space:nowrap}
+.sp-qr .commerce-caption{margin:0;max-width:240px}
+
+.sp-chain h2{display:inline-flex;align-items:center;gap:8px}
+.sp-chain .sp-rows{margin-top:12px}
+
+@keyframes sp-fade{from{opacity:0}}
+@keyframes sp-rise{from{transform:translateY(40px);opacity:.4}}
+@keyframes sp-glow{0%{background:#fde6f2}100%{background:transparent}}
+@media (prefers-reduced-motion:reduce){.sp-backdrop,.sp-sheet,.sp-rows>div.is-new{animation:none}}

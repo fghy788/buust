@@ -1,0 +1,91 @@
+/* Posts by travellers from abroad (UGC), the SNS feed and the A~E course strip. */
+.ugc-demo { flex-shrink: 0; padding: 3px 8px; border-radius: 999px; background: #f6e6f2; color: #a3678f; font-size: 9.5px; font-weight: 650; }
+
+.ugc-source { display: inline-flex; align-items: center; gap: 4px; padding: 4px 8px 4px 6px; border-radius: 999px; background: #ffffffe0; border: 1px solid #ffffffee; box-shadow: 0 2px 8px #3b26451a; color: #5c4668; font-size: 10px; font-weight: 650; line-height: 1.2; white-space: nowrap; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+.ugc-source svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.ugc-source small { margin-left: 2px; padding: 1px 5px; border-radius: 999px; background: #f6e6f2; color: #a3678f; font-size: 8.5px; font-weight: 600; }
+.ugc-source.is-instagram { color: #b0568f; }
+.ugc-source.is-x { color: #3a3346; }
+.ugc-source.is-threads { color: #5b4a6c; }
+
+.ugc-byline { display: flex; align-items: center; gap: 7px; min-width: 0; }
+.ugc-avatar { width: 28px; height: 28px; flex-shrink: 0; border-radius: 50%; padding: 1.5px; background: linear-gradient(135deg, #f08ad0, #a98be0, #6fc4e8); }
+.ugc-byline.is-compact .ugc-avatar { width: 22px; height: 22px; }
+.ugc-who { display: flex; flex-direction: column; min-width: 0; }
+.ugc-who strong { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 700; color: #3a2c46; white-space: nowrap; }
+.ugc-who strong .flag-icon { width: 15px; height: 11px; border-radius: 2px; object-fit: cover; }
+.ugc-who small { font-size: 10px; color: #9a8aa6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ugc-byline.is-compact .ugc-who strong { font-size: 11.5px; }
+
+.ugc-text p { margin: 0; font-size: 12.5px; line-height: 1.6; color: #4b3d55; overflow-wrap: anywhere; }
+.ugc-text p.is-clamped { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; }
+.ugc-text .ugc-ko { margin-top: 7px; padding: 8px 10px; border-radius: 12px; background: #f6eff9; color: #6f5f78; font-size: 11.5px; line-height: 1.6; word-break: keep-all; }
+.ugc-ko span { display: block; margin-bottom: 2px; color: #a27bb0; font-size: 9.5px; font-weight: 650; }
+.ugc-translate { display: inline-flex; align-items: center; gap: 4px; margin-top: 6px; padding: 3px 0; border: 0; background: none; color: #9b5f97; font-size: 11px; font-weight: 650; cursor: pointer; }
+.ugc-translate:focus-visible { outline: 2px solid #a764cf; outline-offset: 2px; border-radius: 6px; }
+
+/* Sideways feed */
+.sns-feed, .theme-strip { margin: 26px 0 4px; }
+.sns-feed-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; margin-bottom: 12px; }
+.sns-feed-head h2 { margin: 0; font-size: 17px; letter-spacing: -.5px; color: var(--ink, #18171e); }
+.sns-feed-head p { margin: 4px 0 0; font-size: 11.5px; color: #8b7b94; }
+.sns-feed-track { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 20px; align-items: flex-start; margin: 0 -20px; padding: 2px 20px 14px; scrollbar-width: none; }
+.sns-feed-track::-webkit-scrollbar { display: none; }
+.ugc-card { flex: 0 0 236px; display: flex; flex-direction: column; min-width: 0; overflow: hidden; border-radius: 22px !important; border: 1px solid #ffffffed !important; background: linear-gradient(140deg, #ffffffe6, #f8f5ffc4) !important; box-shadow: 0 6px 18px #6b537b14 !important; scroll-snap-align: start; }
+.ugc-card-media { position: relative; display: block; width: 100%; aspect-ratio: 4 / 3; padding: 0; border: 0; overflow: hidden; background: #e7deef; cursor: pointer; }
+.ugc-card-media:disabled { cursor: default; }
+.ugc-card-media img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.ugc-card-media .ugc-source { position: absolute; left: 8px; top: 8px; }
+.ugc-card-place { position: absolute; left: 8px; bottom: 8px; display: inline-flex; align-items: center; gap: 3px; padding: 3px 8px; border-radius: 999px; background: #1a121f66; color: #fff; font-size: 10px; font-weight: 600; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.ugc-card-body { display: flex; flex-direction: column; gap: 8px; padding: 11px 12px 12px; flex: 1; }
+.ugc-card-likes { display: inline-flex; align-items: center; gap: 4px; margin-top: auto; font-size: 11px; color: #b0568f; font-weight: 600; }
+
+/* A~E course strip */
+.theme-strip-list { display: grid; gap: 8px; }
+.theme-row { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 10px 12px 10px 10px; border-radius: 18px !important; border: 1px solid #ffffffed !important; background: linear-gradient(140deg, #ffffffe0, #f8f5ffbd) !important; box-shadow: 0 4px 14px #6b537b10 !important; color: inherit; text-decoration: none; }
+.theme-row:focus-visible { outline: 3px solid #a764cf; outline-offset: 2px; }
+.theme-row > svg { flex-shrink: 0; color: #b6a6c2; }
+.theme-letter { display: grid; place-items: center; flex-shrink: 0; width: 32px; height: 32px; border-radius: 50%; background: #fff; border: 2px solid color-mix(in srgb, var(--course) 30%, #fff); color: var(--course); font-size: 14px; font-weight: 800; }
+.theme-name { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.theme-name strong { font-size: 13.5px; font-weight: 700; color: #2f2639; letter-spacing: -.3px; }
+.theme-name small { font-size: 10.5px; color: #9a8aa6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.theme-leader { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; padding: 4px 8px; border-radius: 999px; background: #ffffffd9; border: 1px solid #efe4f3; font-size: 10.5px; color: #8a7896; }
+.theme-leader .flag-icon { width: 18px; height: 13px; border-radius: 2px; object-fit: cover; }
+.theme-leader b { color: #9b5f97; font-size: 12px; }
+.theme-mine { flex-shrink: 0; padding: 4px 8px; border-radius: 999px; background: linear-gradient(120deg, #f8d4e9, #e3d3f7); color: #8b3f7d; font-size: 10px; font-weight: 700; }
+.theme-row.is-mine { border-color: #f3c6e2 !important; box-shadow: 0 0 0 2px #f8d9ec, 0 6px 16px #c48ab526 !important; }
+
+/* Featured course cards: the post sits outside the open button so 「번역 보기」 is its own control. */
+.course-pick-open { display: flex; flex-direction: column; min-width: 0; padding: 0; border: 0; background: none; color: inherit; text-align: left; cursor: pointer; }
+.course-pick-open > strong { padding: 12px 13px 0; font-size: 15.5px; line-height: 1.35; letter-spacing: -.5px; font-weight: 700; color: var(--ink, #18171e); word-break: keep-all; }
+.course-pick-ugc { display: flex; flex-direction: column; gap: 6px; padding: 7px 13px 0; min-width: 0; }
+.course-pick-ugc .ugc-text p { font-size: 11.5px; line-height: 1.55; }
+.course-pick-ugc .ugc-source { align-self: flex-start; }
+.course-pick > .course-pick-meta { margin: auto 13px 12px; }
+
+/* Travel tab: the traveller's own words. */
+.ex-travel-card-info .ugc-travel { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
+.ugc-travel-head { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 8px; }
+.ugc-travel-head > small { display: inline-flex; align-items: center; gap: 4px; min-width: 0; max-width: 100%; font-size: 10px; color: #9a8aa6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+@media (max-width: 360px) {
+  .ugc-card { flex-basis: 214px; }
+  .sns-feed-track { margin: 0 -15px; padding: 2px 15px 14px; scroll-padding-inline: 15px; }
+  .theme-name small { display: none; }
+}
+
+/* Course feed: original-language caption with its source chip. */
+.course-post-who strong { display: inline-flex; align-items: center; gap: 5px; }
+.course-post-who strong .flag-icon { width: 16px; height: 12px; border-radius: 2px; object-fit: cover; }
+.course-post-ugc { display: flex; flex-direction: column; gap: 4px; }
+.course-post-ugc-head { display: flex; align-items: center; gap: 7px; font-size: 12.5px; color: #3f3148; }
+.course-post-ugc-head .ugc-source { box-shadow: none; border-color: #efe4f3; }
+.course-post-ugc .ugc-text p { font-size: 13px; }
+.course-pick > .course-pick-title { padding: 7px 13px 0; }
+.ugc-travel-head > small .flag-icon { width: 14px; height: 10px; border-radius: 2px; object-fit: cover; flex-shrink: 0; }
+
+/* Product page review */
+.ugc-product { display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: 20px; }
+.ugc-product-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.ugc-product .ugc-text p { font-size: 13px; line-height: 1.7; }
+.ugc-product .ugc-card-likes { align-self: flex-start; }

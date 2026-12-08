@@ -15,7 +15,10 @@ const navigation = [
 
 export function AppShell({ children }: { children: ReactNode }) {
   const segment = useSelectedLayoutSegment();
-  const activeSegment = navigation.some(item => item.segment === segment) ? segment : null;
+  // Screens without their own tab light the tab they belong to (결제 → 샵, 일정 → 트래블); others light none.
+  const owner: Record<string, string> = { checkout: 'shop', itinerary: 'travel' };
+  const mapped = segment && owner[segment] ? owner[segment] : segment;
+  const activeSegment = navigation.some(item => item.segment === mapped) ? mapped : undefined;
 
   return (
     <div className="desktop-stage">

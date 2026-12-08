@@ -1,17 +1,41 @@
 import * as THREE from 'three';
+import { mapLabelName } from './map-label';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { createBusanTerrain, mapPosition } from './busan-terrain';
+import { createBusanTerrain, FLOOR_STYLES, mapPosition, type FloorStyle } from './busan-terrain';
 import { createMarkerLayer, type MapSprite } from './busan-markers';
-import { mapPriority, visibleMapSprites, type LocatedPlace } from './map-visibility';
+import { createDistrictLayer } from './busan-districts';
+import { createFeaturedLayer, createPlaceWeb, createRoutePath } from './busan-web';
+import { FEATURED_COURSES } from './featured-courses';
+import { courseStanding } from './course-standing';
+import { districtLeader, getOccupation } from './occupation';
+import { isFeaturedMapPlace, mapAttractions } from './map-places';
+import { flagImage, nationByCode, teamColor } from './map-nations';
+import { mapPriority, OVERVIEW_ZOOM, visibleMapSprites, type LocatedPlace } from './map-visibility';
 import type { Place } from './types';
 import { MAX_MAP_ZOOM } from './map-config';
 
-export type MapLabel = { id: string; place?: Place; count?: number; x: number; y: number; width: number; height: number };
-type Callbacks = { onLabels: (labels: MapLabel[]) => void; onSelect: (place: Place) => void; onCluster?: (places: Place[]) => void };
+
+export type MapLabel = { id: string; kind: MapSprite['kind']; place?: Place; count?: number; x: number; y: number; width: number; height: number;
+  /** Zoomed in past the overview: landmark tags carry the occupier's flag and discount.
+   * On the overview the course tags carry the nations instead, so landmark tags are the name alone. */
+  detail?: boolean };
+/** A place under the mouse: x/y is the top centre of its artwork in map pixels. */
+export type MapHover = { place: Place; x: number; y: number; bottom: number; width: number };
+type Callbacks = { onLabels: (labels: MapLabel[]) => void; onSelect: (place: Place) => void; onCluster?: (places: Place[]) => void; onHover?: (hover: MapHover | null) => void;
+  /** A featured course's name tag was tapped. */
+  onCourse?: (id: string) => void };
 export type BusanScene = {
   setPlaces: (places: Place[], options?: { searching?: boolean; selectedId?: string }) => void;
   setLabelElements: (elements: Map<string, HTMLButtonElement>) => void;
   activate: (id: string) => void;
+  /** The traveller's nation code: its territory gets a pink rim (yellow on ?floor=kyro). */
+  setMine: (code: string) => void;
+  /** Switch the floor live: 'mine' (only your land), 'soft' (every nation) or 'none' (the bare wireframe). */
+  setFloor: (style: 'none' | 'mine' | 'soft') => void;
+  /** Draw a recommended route over the map (map x/y per stop), or clear it.
+   * from/to: the band of the map (shares of its height, 0 = top) left clear by the
+   * map buttons and the place card; the route is framed inside it. */
+  setRoute: (stops: { x: number; y: number }[] | null, options?: { from?: number; to?: number; color?: string }) => void;
   zoom: (direction: 1 | -1) => void;
   rotate: (direction: 1 | -1) => void;
   reset: () => void;
@@ -23,14 +47,102 @@ type LabelPlacement = { label: MapLabel; sprite: MapSprite; offsetX: number; off
 type LabelStyle = { element: HTMLButtonElement; transform: string; visibility: string };
 const overlaps = (a: Box,b: Box) => a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top;
 
+// The place web is the board. Dots are places, lines join neighbours,
+// and the pink triangles between places your nation holds are your land; the
+// 우리 점령지 / 전체 switch shows every nation's web (?floor=web-all).
+// Only the land stays (?dots=1 adds the dots and lines back), and the
+// four featured courses (추천 코스 A~D) are drawn as dashed lines on top.
+// Five themed courses in their own colours, drawn on every floor, so
+// ?floor=none is the first design (the wireframe) with the courses on it.
+// ?floor=mine keeps the pink districts (switch: ?floor=soft),
+// ?floor=kyro, ?floor=flag, ?floor=none no territory; ?mesh=0 hides the wireframe.
+/** 참김's original wireframe map is the default, and the
+ * toggle lays your land ('wire-mine') or every nation's ('wire-all') over it.
+ * (The district pastel map with district name tags stays at ?floor=soft.) */
+const DEFAULT_FLOOR: FloorStyle = 'none';
+/** Opens wide enough to show all four featured courses (A~D); ?zoom=1.45 is the closer start. */
+const WEB_START_ZOOM = Number(new URLSearchParams(typeof window==='undefined'?'':window.location.search).get('zoom'))||1.1;
+/** Your own territory on the default floor: the app's soft pink. */
+const MINE_PINK='#f6b5d7';
+const DEFAULT_FLAG_OPACITY = .8;
+/** Landmark name tags sit on the bottom edge of their art and cover only this share
+ * of its height (thinner tags, about 15% instead of 30~40%). */
+const TAG_COVER = .15;
+/** Crowded art shrinks to this size (share) before its tag is dropped. */
+const CROWDED_ART = .78;
+
 /** Camera motion stays outside React; the marker batch has one draw call. */
-export function createBusanScene(host: HTMLDivElement, compass: HTMLElement | null, onLost: () => void, callbacks: Callbacks): BusanScene {
+export function createBusanScene(host: HTMLDivElement, compass: HTMLElement | null, onLost: () => void, callbacks: Callbacks, options: { mine?: string } = {}): BusanScene {
   const renderer = new THREE.WebGLRenderer({alpha:true,antialias:true,powerPreference:'low-power'});
   renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
   renderer.setClearColor(0xffffff,0);renderer.outputColorSpace=THREE.SRGBColorSpace;
   renderer.domElement.setAttribute('aria-hidden','true');host.prepend(renderer.domElement);
   const scene=new THREE.Scene();
-  const terrain=createBusanTerrain();scene.add(terrain);
+  // Each district is tinted with the pastel colour of the nation with the most visitors.
+  // ?floor=flag|solid|wash|edge|glow compares how the colours sit on the ground.
+  const requested=new URLSearchParams(window.location.search).get('floor') as FloorStyle|null;
+  let style:FloorStyle=requested&&FLOOR_STYLES.includes(requested)?requested:DEFAULT_FLOOR;
+  const glows=style==='glow'?mapAttractions.filter(isFeaturedMapPlace).map(place=>{const nation=getOccupation(place).nation;return{x:place.x,y:place.y,color:nation.soft,accent:nation.softAccent};}):[];
+  // ?flag=0.2..1 sets how strongly the flags cover the land (default .8).
+  const flagParam=Number(new URLSearchParams(window.location.search).get('flag'));
+  const flagOpacity=flagParam>0&&flagParam<=1?flagParam:DEFAULT_FLAG_OPACITY;
+  const mesh=new URLSearchParams(window.location.search).get('mesh')!=='0';
+  // The web floor is land only; ?dots=1 brings back the dots and lines.
+  const showDots=new URLSearchParams(window.location.search).get('dots')==='1';
+  let mine=options.mine;
+  // Floors that outline every nation's territory and flag each district name.
+  const territories=()=>style==='soft'||style==='kyro';
+  // Floors repainted when your nation changes.
+  const marksMine=()=>territories()||style==='mine'||isWeb();
+  // Preview: ?floor=web joins places into a web; triangles your nation holds are your land.
+  const isWeb=()=>style==='web'||style==='web-all'||isWire();
+  // The land web laid over the wireframe (the default floor's toggle).
+  const isWire=()=>style==='wire-mine'||style==='wire-all';
+  // The floor family the page opened with; the toggle stays inside it.
+  const family=style==='none'||isWire()?'wire':isWeb()?'web':'district';
+  const buildTerrain=()=>{
+    if(!isWeb())return buildDistrictFloor();
+    const group=createBusanTerrain(undefined,{style:'none',mesh:isWire()&&mesh,onUpdate:()=>requestRender()});
+    group.add(createPlaceWeb(mapAttractions.map(place=>({x:place.x,y:place.y,owner:getOccupation(place).nation.code})),{
+      mine:mine??'',mode:style==='web'||style==='wire-mine'?'mine':'all',mineColor:MINE_PINK,mineLine:'#e26aba',net:showDots,
+      // Every-nation view: each rival in its one saturated team colour, so no rival reads as your pink.
+      colorFor:code=>nationByCode(code)?.team??'#ffffff',
+    }));
+    return group;
+  };
+  const buildDistrictFloor=()=>createBusanTerrain(style==='none'?undefined:district=>{
+    const leader=districtLeader(district);
+    if(!leader)return undefined;
+    if(style==='mine')return leader.nation.code===mine?{color:MINE_PINK,mine:true}:undefined;
+    if(style==='soft')return{color:leader.nation.pastel,mine:leader.nation.code===mine};
+    if(style==='kyro')return{color:teamColor(leader.nation,mine),mine:leader.nation.code===mine};
+    return{color:leader.nation.soft,accent:leader.nation.softAccent,flag:flagImage(leader.nation)};
+  },{style,glows,flagOpacity,mesh,onUpdate:()=>requestRender()});
+  let terrain=buildTerrain();scene.add(terrain);
+  // The featured courses, the only lines on the home map (hidden while a card draws its route).
+  // On every floor, each in its own colour, with tappable name tags.
+  const placeById=new Map(mapAttractions.map(place=>[place.id,place]));
+  // Each tag carries the flag of the nation winning the course and its discount.
+  const featured=createFeaturedLayer(FEATURED_COURSES.map(course=>{
+    const leader=courseStanding(course).leader;
+    return{id:course.id,letter:course.letter,title:course.title,color:course.color,tag:course.tag,
+      leader:leader?{code:leader.nation.code,flag:flagImage(leader.nation),discount:leader.discount}:undefined,
+      stops:course.stops.flatMap(id=>{const place=placeById.get(id);return place?[{x:place.x,y:place.y}]:[];})};
+  }),()=>requestRender(),options.mine);
+  scene.add(featured.object);
+  const disposeTerrain=(group:THREE.Group)=>group.traverse(object=>{
+    if('geometry'in object)(object.geometry as THREE.BufferGeometry).dispose();
+    if('material'in object){const material=object.material as THREE.Material|THREE.Material[];(Array.isArray(material)?material:[material]).forEach(item=>{(item as THREE.MeshLambertMaterial).map?.dispose();item.dispose();});}
+  });
+  const buildDistricts=()=>createDistrictLayer(territories()?{
+    flagFor:district=>{const leader=districtLeader(district);return leader?flagImage(leader.nation):undefined;},
+    onUpdate:()=>{layoutDirty=true;requestRender();},
+  }:{});
+  // District names off by default (travellers don't think in 구); ?names=1 shows them.
+  // Like the shop map, the every-nation floor names each district with its flag; ?names=0 hides them.
+  const namesParam=new URLSearchParams(window.location.search).get('names');
+  const showNames=()=>namesParam==='1'||(namesParam!=='0'&&territories());
+  let districts=buildDistricts();districts.object.visible=showNames();scene.add(districts.object);
   scene.add(new THREE.HemisphereLight(0xffffff,0xc4b5e2,.9));
   const sunlight=new THREE.DirectionalLight(0xffffff,1.1);sunlight.position.set(-4,10,5);scene.add(sunlight);
   const camera=new THREE.OrthographicCamera(-5,5,7,-7,.1,70);camera.position.set(0,10.5,7.2);
@@ -41,7 +153,10 @@ export function createBusanScene(host: HTMLDivElement, compass: HTMLElement | nu
   controls.minZoom=.8;controls.maxZoom=MAX_MAP_ZOOM;controls.zoomToCursor=true;
   controls.minPolarAngle=.12;controls.maxPolarAngle=Math.PI/2.55;
   controls.screenSpacePanning=false;controls.cursor.copy(controls.target);controls.maxTargetRadius=7;
+  // Every floor opens wide enough to show all five courses.
+  camera.zoom=WEB_START_ZOOM;camera.updateProjectionMatrix();
   controls.update();controls.saveState();
+  let route:THREE.Group|null=null;
 
   let width=1,height=1,frame=0,rendered=0,disposed=false,visible=true,rendering=false;
   let interacting=false,settled=true,layoutDirty=true,snapshotDirty=true,settleTimer=0;
@@ -52,10 +167,10 @@ export function createBusanScene(host: HTMLDivElement, compass: HTMLElement | nu
   const labelStyles = new Map<string, LabelStyle>();
   const labelSizes = new Map<string, { width: number; height: number }>();
   const textContext = document.createElement('canvas').getContext('2d');
-  if (textContext) textContext.font = '600 11px Pretendard, -apple-system, sans-serif';
+  if (textContext) textContext.font = '600 10px Pretendard, -apple-system, sans-serif';
   let domLabelUpdates = 0;
   const projected=new THREE.Vector3(),north=new THREE.Vector3(),center=new THREE.Vector3();
-  const markerLayer=createMarkerLayer(()=>{snapshotDirty=true;requestRender();});scene.add(markerLayer.mesh);
+  const markerLayer=createMarkerLayer(relayout=>{if(relayout)layoutDirty=true;snapshotDirty=true;requestRender();});scene.add(markerLayer.mesh);
 
   function moving(value:boolean) {
     const next=String(value);
@@ -72,14 +187,20 @@ export function createBusanScene(host: HTMLDivElement, compass: HTMLElement | nu
       && item.y >= 0 && item.y - item.sprite.height <= height;
   }
   function screenSprites() { return sprites.map(screen).filter(inFrame); }
-  function sizeFor(place: Place) {
-    const cached = labelSizes.get(place.name);
+  function sizeFor(place: Place, kind: MapSprite['kind']) {
+    const detail = kind === 'landmark' && camera.zoom >= OVERVIEW_ZOOM;
+    const key = `${kind}:${detail}:${place.name}`;
+    const cached = labelSizes.get(key);
     if (cached) return cached;
-    const textWidth = textContext?.measureText(place.name).width ?? place.name.length * 11;
-    // Reserve the flag, gap, padding and border with a small rounding margin.
-    const labelWidth = Math.min(156, Math.max(76, Math.ceil(textWidth) + 44));
-    const size = { width: labelWidth, height: textWidth > labelWidth - 44 ? 44 : 30 };
-    labelSizes.set(place.name, size);
+    const name = mapLabelName(place.name);
+    const textWidth = textContext?.measureText(name).width ?? name.length * 10;
+    // Compact one-line pill. Landmark labels carry the occupier's flag; pins
+    // already show it on the map, so their labels are the name alone.
+    // Landmark labels also carry the occupier's discount chip.
+    const extra = detail ? 70 : 20;
+    const labelWidth = Math.min(160, Math.max(detail ? 88 : 40, Math.ceil(textWidth) + extra));
+    const size = { width: labelWidth, height: 16 };
+    labelSizes.set(key, size);
     return size;
   }
   function updateLabelPositions() {
@@ -110,7 +231,9 @@ export function createBusanScene(host: HTMLDivElement, compass: HTMLElement | nu
     sprites = visibleMapSprites(points, camera.zoom, selectedId, searching);
     markerLayer.setMarkers(sprites);
     const reserved: Box[] = [
-      { left: 0, top: 0, right: 158, bottom: 76 },
+      { left: 0, top: 0, right: 215, bottom: 138 },
+      // Live territory ticker above the rotate buttons.
+      { left: 0, top: height - 140, right: width - 62, bottom: height - 102 },
       { left: width - 65, top: 0, right: width, bottom: 70 },
       { left: width - 62, top: height - 174, right: width, bottom: height },
       { left: 0, top: height - 100, right: 94, bottom: height },
@@ -119,16 +242,58 @@ export function createBusanScene(host: HTMLDivElement, compass: HTMLElement | nu
     const occupied = [...reserved];
     const visibleSprites = screenSprites().sort((a, b) =>
       (a.sprite.place ? mapPriority(a.sprite.place, selectedId) : 30) - (b.sprite.place ? mapPriority(b.sprite.place, selectedId) : 30));
-    const artwork = visibleSprites.map(item => ({ id: item.sprite.id, box: {
+    const artTop = (item: ScreenSprite) => item.y - item.sprite.height * markerLayer.artHeight(item.sprite);
+    const artBox = (item: ScreenSprite): Box => ({
       left: item.x - item.sprite.width / 2 + 3, right: item.x + item.sprite.width / 2 - 3,
-      top: item.y - item.sprite.height + 3, bottom: item.y - 3,
-    } }));
+      top: artTop(item) + 3, bottom: item.y - item.sprite.height * markerLayer.artBottom(item.sprite) - 3,
+    });
     const placements: LabelPlacement[] = [];
-    let placeLabels = 0, clusterLabels = 0;
+    const placedArt: { id: string; box: Box }[] = [];
+    let placeLabels = 0, clusterLabels = 0, resized = false;
+    // Landmark name tags are stuck onto the lower part of their own art, the
+    // same spot for every landmark, never flipped above or below. When tags or
+    // art crowd, the lower-priority art shrinks (its tag moves with it); if it
+    // is still crowded, that tag is left out rather than moved elsewhere.
+    const tagOnArt = (item: ScreenSprite, size: { width: number; height: number }) => {
+      const cx = THREE.MathUtils.clamp(item.x, size.width / 2 + 5, width - size.width / 2 - 5);
+      const bottom = markerLayer.artBottom(item.sprite), top = markerLayer.artHeight(item.sprite);
+      const cy = item.y - item.sprite.height * (bottom + (top - bottom) * TAG_COVER);
+      return { x: cx, y: cy, box: { left: cx - size.width / 2 - 2, top: cy - 2, right: cx + size.width / 2 + 2, bottom: cy + size.height + 2 } };
+    };
+    const tagFits = (tag: { x: number; box: Box }, item: ScreenSprite) => Math.abs(tag.x - item.x) <= 42
+      && tag.box.left >= 2 && tag.box.right <= width - 2 && tag.box.top >= 2 && tag.box.bottom <= height - 2
+      && !occupied.some(other => overlaps(tag.box, other));
+    // Art may touch its neighbours; it is crowded when a tag lands on other art
+    // or a quarter of this art hides behind another.
+    const shared = (a: Box, b: Box) => Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
+    const crowdsArt = (item: ScreenSprite, tag: { box: Box }) => {
+      const own = artBox(item), area = Math.max(1, (own.right - own.left) * (own.bottom - own.top));
+      return placedArt.some(other => overlaps(tag.box, other.box) || shared(own, other.box) / area > .25);
+    };
+    for (const item of visibleSprites) {
+      if (item.sprite.kind !== 'landmark') continue;
+      const size = sizeFor(item.sprite.place!, 'landmark');
+      let tag = tagOnArt(item, size);
+      if (!tagFits(tag, item) || crowdsArt(item, tag)) {
+        const scaled = Math.round(item.sprite.width * CROWDED_ART);
+        item.sprite.width = item.sprite.height = scaled; resized = true;
+        tag = tagOnArt(item, size);
+      }
+      placedArt.push({ id: item.sprite.id, box: artBox(item) });
+      if (placeLabels >= 18 || !tagFits(tag, item)) continue;
+      occupied.push(tag.box);
+      const label: MapLabel = { id: item.sprite.id, kind: 'landmark', x: tag.x, y: tag.y, ...size, place: item.sprite.place, detail: camera.zoom >= OVERVIEW_ZOOM };
+      placements.push({ label, sprite: item.sprite, offsetX: tag.x - item.x, offsetY: tag.y - item.y });
+      placeLabels++;
+    }
+    if (resized) markerLayer.setMarkers(sprites);
+    const artwork = visibleSprites.map(item => ({ id: item.sprite.id, box: artBox(item) }));
     for (const item of visibleSprites) {
       const { sprite, x, y } = item;
+      if (sprite.kind === 'landmark') continue;
       if (sprite.kind === 'cluster' ? clusterLabels >= 6 : placeLabels >= 18) continue;
-      const size = sprite.kind === 'cluster' ? { width: 44, height: 44 } : sizeFor(sprite.place!);
+      const size = sprite.kind === 'cluster' ? { width: 44, height: 44 } : sizeFor(sprite.place!, sprite.kind);
+      // Pins keep the four-way search.
       const candidates = sprite.kind === 'cluster' ? [{ x, y: y - 39 }] : [
         { x, y: y + 4 },
         { x, y: y - sprite.height - size.height - 4 },
@@ -149,17 +314,61 @@ export function createBusanScene(host: HTMLDivElement, compass: HTMLElement | nu
       }
       if (!choice) continue;
       occupied.push(choice.box);
-      const label: MapLabel = { id: sprite.id, x: choice.x, y: choice.y, ...size,
+      const label: MapLabel = { id: sprite.id, kind: sprite.kind, x: choice.x, y: choice.y, ...size,
         ...(sprite.kind === 'cluster' ? { count: sprite.members.length } : { place: sprite.place }) };
       placements.push({ label, sprite, offsetX: choice.x - x, offsetY: choice.y - y });
       if (sprite.kind === 'cluster') clusterLabels++; else placeLabels++;
     }
     labelPlacements = placements;
     labels = placements.map(placement => placement.label);
+    // District names are ground text kept clear of art, pins, labels and the
+    // course lines and tags: a covered name moves to another spot in its district, else hides.
+    const toScreen=(position:THREE.Vector3)=>{projected.copy(position).project(camera);return{x:(projected.x+1)*width/2,y:(1-projected.y)*height/2};};
+    const blockers = [...artwork.map(item => item.box), ...placements.map(placement => ({
+      left: placement.label.x - placement.label.width / 2, right: placement.label.x + placement.label.width / 2,
+      top: placement.label.y, bottom: placement.label.y + placement.label.height,
+    }))];
+    measureCorners();
+    const course = featured.blockers(toScreen);
+    blockers.push(...course.tags, ...overlays());
+    const spotOf = districts.names().map(name => {
+      if (camera.zoom < name.minZoom) return 0;
+      const boxes = name.spots.map(position => {
+        const { x, y } = toScreen(position);
+        return { left: x - name.width / 2 - 2, right: x + name.width / 2 + 2, top: y - name.height / 2, bottom: y + name.height / 2 };
+      });
+      const inView = (box: Box) => box.left >= 4 && box.right <= width - 4 && box.top >= 4 && box.bottom <= height - 4;
+      // A spot clear of everything; failing that (a district a course runs right
+      // across, like 영도), one that sits only on a line: the tag is drawn over it there.
+      for (const lines of [course.lines, []]) {
+        const spot = boxes.findIndex(box => inView(box) && !blockers.some(other => overlaps(box, other)) && !lines.some(other => overlaps(box, other)));
+        if (spot >= 0) { blockers.push(boxes[spot]); return spot; }
+      }
+      // Nothing free on screen: a name whose usual spot is off screen keeps it.
+      const first = boxes[0];
+      return first.right < 0 || first.left > width || first.bottom < 0 || first.top > height ? 0 : -1;
+    });
+    districts.setPlacement(spotOf);
     callbacks.onLabels(labels);
     layoutDirty = false;
     snapshotDirty = true;
   }
+  /** The chips, buttons and ticker laid over the map (host px), which names keep clear of. */
+  function overlays():Box[] {
+    const frame=host.parentElement;if(!frame)return[];
+    const base=host.getBoundingClientRect();
+    return [...frame.querySelectorAll('.glass, .orbit-view-label')].filter(element=>!host.contains(element)).map(element=>{
+      const rect=element.getBoundingClientRect();
+      return{left:rect.left-base.left,right:rect.right-base.left,top:rect.top-base.top,bottom:rect.bottom-base.top};
+    }).filter(box=>box.right>box.left&&box.bottom>box.top);
+  }
+  /** The corner buttons (rotate, zoom) course tags move off, and the ticker they keep clear of. */
+  let corners:Box[]=[],ticker:Box[]=[];
+  const measureCorners=()=>{
+    const base=host.getBoundingClientRect();
+    const boxes=(selector:string)=>[...(host.parentElement?.querySelectorAll(selector)??[])].map(element=>{const rect=element.getBoundingClientRect();return{left:rect.left-base.left,right:rect.right-base.left,top:rect.top-base.top,bottom:rect.bottom-base.top};}).filter(box=>box.right>box.left&&box.bottom>box.top);
+    corners=boxes('.orbit-rotate, .orbit-zoom');ticker=boxes('.occ-ticker');
+  };
   function publishSnapshot() {
     const visibleSprites=screenSprites();
     const values:Record<string,string>={
@@ -179,6 +388,10 @@ export function createBusanScene(host: HTMLDivElement, compass: HTMLElement | nu
     if(disposed||!visible||document.hidden)return;
     rendering=true;const moved=controls.update();rendering=false;
     if(settled&&!interacting&&layoutDirty)rebuildMarkers();
+    const worldPerPixel=(camera.right-camera.left)/(Math.max(width,1)*camera.zoom);
+    districts.update({worldPerPixel,zoom:camera.zoom,azimuth:controls.getAzimuthalAngle(),polar:controls.getPolarAngle()});
+    // Course tags are kept inside the screen edges.
+    featured.update(worldPerPixel,position=>{projected.copy(position).project(camera);return{x:(projected.x+1)*width/2,y:(1-projected.y)*height/2};},width,corners,ticker);
     renderer.render(scene,camera);rendered++;
     updateLabelPositions();
     if(compass) {
@@ -196,18 +409,19 @@ export function createBusanScene(host: HTMLDivElement, compass: HTMLElement | nu
     if(!frame&&!disposed&&visible&&!document.hidden&&!rendering)frame=requestAnimationFrame(render);
   }
   function changed() {
-    settled=false;layoutDirty=true;snapshotDirty=true;moving(true);
+    settled=false;layoutDirty=true;snapshotDirty=true;moving(true);hoverAt(null);
     window.clearTimeout(settleTimer);
     settleTimer=window.setTimeout(()=>{settled=true;requestRender();},140);
     requestRender();
   }
-  function startInteraction() {interacting=true;moving(true);}
+  function startInteraction() {interacting=true;moving(true);hoverAt(null);}
   function endInteraction() {interacting=false;changed();}
   function resize() {
     width=host.clientWidth;height=host.clientHeight;if(!width||!height)return;
     const aspect=width/height,viewWidth=Math.max(9.8,8.5*aspect);
     camera.left=-viewWidth/2;camera.right=viewWidth/2;camera.top=viewWidth/aspect/2;camera.bottom=-camera.top;
     camera.updateProjectionMatrix();renderer.setSize(width,height);markerLayer.setViewport(width,height);
+    measureCorners();
     layoutDirty=true;snapshotDirty=true;requestRender();
   }
   function focus(position:THREE.Vector3,zoomLevel:number) {
@@ -233,6 +447,9 @@ export function createBusanScene(host: HTMLDivElement, compass: HTMLElement | nu
   function pick(clientX:number,clientY:number) {
     // Read geometry only on a deliberate tap, never once per animation frame.
     const rect=host.getBoundingClientRect(),x=clientX-rect.left,y=clientY-rect.top;
+    // A course name tag sits above the landmark art, so it wins the tap.
+    const course=callbacks.onCourse&&featured.tagAt(x,y,position=>{projected.copy(position).project(camera);return{x:(projected.x+1)*width/2,y:(1-projected.y)*height/2};});
+    if(course){callbacks.onCourse!(course);return;}
     const hits=screenSprites().filter(item=>{
       const padding=item.sprite.kind==='pin'?12:4;
       return Math.abs(item.x-x)<=item.sprite.width/2+padding&&y>=item.y-item.sprite.height-padding&&y<=item.y+padding;
@@ -258,7 +475,32 @@ export function createBusanScene(host: HTMLDivElement, compass: HTMLElement | nu
   }
   function pointerMove(event:PointerEvent) {
     if(pointers.has(event.pointerId)&&Math.hypot(event.clientX-gesture.x,event.clientY-gesture.y)>7)gesture.blocked=true;
+    // Mouse hover only (touch uses the tap preview): one lookup per frame at most.
+    if(!pointers.size&&event.pointerType==='mouse'&&callbacks.onHover) {
+      hoverPending={x:event.clientX,y:event.clientY,target:event.target as HTMLElement};
+      if(!hoverFrame)hoverFrame=requestAnimationFrame(()=>{hoverFrame=0;hoverAt(hoverPending);});
+    }
   }
+  let hoverFrame=0,hoverId='',hoverPending:{x:number;y:number;target:HTMLElement}|null=null;
+  function hoverAt(at:{x:number;y:number;target:HTMLElement}|null) {
+    let hit:ScreenSprite|undefined;
+    if(at&&!interacting&&settled) {
+      const markerId=at.target.closest('[data-marker-id]')?.getAttribute('data-marker-id');
+      const all=screenSprites();
+      if(markerId)hit=all.find(item=>item.sprite.id===markerId);
+      else {
+        const rect=host.getBoundingClientRect(),x=at.x-rect.left,y=at.y-rect.top;
+        hit=all.filter(item=>Math.abs(item.x-x)<=item.sprite.width/2&&y>=item.y-item.sprite.height*markerLayer.artHeight(item.sprite)&&y<=item.y+4)
+          .sort((a,b)=>Math.hypot(a.x-x,a.y-a.sprite.height/2-y)-Math.hypot(b.x-x,b.y-b.sprite.height/2-y))[0];
+      }
+    }
+    const place=hit&&hit.sprite.kind!=='cluster'?hit.sprite.place:undefined;
+    const id=place?hit!.sprite.id:'';
+    if(id===hoverId)return;
+    hoverId=id;
+    callbacks.onHover?.(place&&hit?{place,x:hit.x,y:hit.y-hit.sprite.height*markerLayer.artHeight(hit.sprite),bottom:hit.y,width:hit.sprite.width}:null);
+  }
+  function pointerLeave(){hoverPending=null;hoverAt(null);}
   function pointerUp(event:PointerEvent) {
     const tracked=pointers.delete(event.pointerId);
     if(tracked&&!pointers.size&&!gesture.blocked) {
@@ -295,14 +537,15 @@ export function createBusanScene(host: HTMLDivElement, compass: HTMLElement | nu
   const intersection=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;if(visible)requestRender();else if(frame){cancelAnimationFrame(frame);frame=0;}});intersection.observe(host);
   controls.addEventListener('change',changed);controls.addEventListener('start',startInteraction);controls.addEventListener('end',endInteraction);
   host.addEventListener('keydown',keyboard);
-  host.addEventListener('pointerdown',pointerDown,true);host.addEventListener('pointermove',pointerMove,true);host.addEventListener('pointerup',pointerUp,true);host.addEventListener('pointercancel',pointerCancel,true);
+  host.addEventListener('pointerdown',pointerDown,true);host.addEventListener('pointermove',pointerMove,true);host.addEventListener('pointerup',pointerUp,true);host.addEventListener('pointercancel',pointerCancel,true);host.addEventListener('pointerleave',pointerLeave);
   renderer.domElement.addEventListener('webglcontextlost',lost);document.addEventListener('visibilitychange',visibility);
   resize();
   // Font loading can change text widths; recompute once without any frame polling.
   void document.fonts?.ready.then(() => {
     if (disposed) return;
     labelSizes.clear();
-    if (textContext) textContext.font = '600 11px Pretendard, -apple-system, sans-serif';
+    districts.redraw();
+    if (textContext) textContext.font = '600 10px Pretendard, -apple-system, sans-serif';
     layoutDirty = true;
     requestRender();
   });
@@ -327,19 +570,68 @@ export function createBusanScene(host: HTMLDivElement, compass: HTMLElement | nu
       requestRender();
     },
     activate,zoom,
+    setMine(code) {
+      // Only the territory floors paint your own nation differently.
+      if(code===mine||disposed)return;
+      mine=code;
+      featured.setMine(code);
+      if(!marksMine())return;
+      scene.remove(terrain);disposeTerrain(terrain);
+      terrain=buildTerrain();scene.add(terrain);requestRender();
+    },
+    setFloor(requestedFloor) {
+      // Each family keeps to itself: the district floors (default), the wireframe
+      // web (?floor=wire-*) and the place web (?floor=web*).
+      const next:FloorStyle=family==='web'?(requestedFloor==='soft'?'web-all':'web')
+        :family==='wire'?(requestedFloor==='soft'?'wire-all':requestedFloor==='mine'?'wire-mine':'none')
+        :requestedFloor;
+      if(next===style||disposed)return;
+      const flags=territories();
+      style=next;
+      scene.remove(terrain);disposeTerrain(terrain);
+      terrain=buildTerrain();scene.add(terrain);
+      // District names carry flags only on the every-nation floors.
+      if(flags!==territories()){
+        scene.remove(districts.object);districts.dispose();
+        districts=buildDistricts();scene.add(districts.object);
+      }
+      districts.object.visible=showNames();
+      layoutDirty=true;snapshotDirty=true;requestRender();
+    },
+    setRoute(stops,options={}) {
+      if(disposed)return;
+      if(route){scene.remove(route);disposeTerrain(route);route=null;}
+      featured.object.visible=!(stops&&stops.length>1);
+      if(stops&&stops.length>1){
+        route=createRoutePath(stops,options.color);scene.add(route);
+        // Frame the whole route in the visible band above the card, at the current angle.
+        const from=THREE.MathUtils.clamp(options.from??0,0,.6),to=THREE.MathUtils.clamp(options.to??1,from+.2,1);
+        const middle=1-(from+to),half=to-from;
+        const world=stops.map(stop=>mapPosition(stop.x,stop.y));
+        const center=new THREE.Vector3();world.forEach(point=>center.add(point));center.multiplyScalar(1/world.length);
+        const right=new THREE.Vector3(1,0,0).applyQuaternion(camera.quaternion),up=new THREE.Vector3(0,1,0).applyQuaternion(camera.quaternion);
+        let halfX=.4,halfY=.3;
+        for(const point of world){const offset=point.clone().sub(center);halfX=Math.max(halfX,Math.abs(offset.dot(right)));halfY=Math.max(halfY,Math.abs(offset.dot(up)));}
+        const fit=Math.min(.8*camera.right/halfX,.82*half*camera.top/halfY);
+        // Stay in the clean overview (landmarks only, no pin clusters) while a route is shown.
+        const zoomLevel=THREE.MathUtils.clamp(fit,1.2,OVERVIEW_ZOOM-.05);
+        const forward=new THREE.Vector3();camera.getWorldDirection(forward);forward.y=0;forward.normalize();
+        const lean=forward.dot(up)||1;
+        const target=center.clone().sub(forward.multiplyScalar(middle*camera.top/(zoomLevel*lean)));
+        focus(target,zoomLevel);
+      }
+      requestRender();
+    },
     rotate(direction){controls.rotateLeft(direction*.25);requestRender();},
     reset,
     dispose() {
-      disposed=true;cancelAnimationFrame(frame);window.clearTimeout(settleTimer);
+      disposed=true;cancelAnimationFrame(frame);cancelAnimationFrame(hoverFrame);host.removeEventListener('pointerleave',pointerLeave);window.clearTimeout(settleTimer);
       observer.disconnect();intersection.disconnect();document.removeEventListener('visibilitychange',visibility);
       host.removeEventListener('keydown',keyboard);
       host.removeEventListener('pointerdown',pointerDown,true);host.removeEventListener('pointermove',pointerMove,true);host.removeEventListener('pointerup',pointerUp,true);host.removeEventListener('pointercancel',pointerCancel,true);
       renderer.domElement.removeEventListener('webglcontextlost',lost);
-      controls.removeEventListener('change',changed);controls.removeEventListener('start',startInteraction);controls.removeEventListener('end',endInteraction);controls.dispose();markerLayer.dispose();
-      terrain.traverse(object=>{
-        if('geometry'in object)(object.geometry as THREE.BufferGeometry).dispose();
-        if('material'in object){const material=object.material as THREE.Material|THREE.Material[];(Array.isArray(material)?material:[material]).forEach(item=>item.dispose());}
-      });
+      controls.removeEventListener('change',changed);controls.removeEventListener('start',startInteraction);controls.removeEventListener('end',endInteraction);controls.dispose();markerLayer.dispose();districts.dispose();
+      disposeTerrain(terrain);if(route)disposeTerrain(route);featured.dispose();
       renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();points=[];sprites=[];labelPlacements=[];labelElements.clear();labelStyles.clear();labelSizes.clear();
     },
   };

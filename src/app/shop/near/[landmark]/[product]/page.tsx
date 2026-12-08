@@ -12,6 +12,6 @@ export default function NearbyProductPage() {
   const navigate = useNavigate();
   if (!findShopLandmark(landmark) || !findProduct(product)) notFound();
   return <PageFrame title="여행의 작은 혜택" backHref={`/shop/near/${landmark}`}>
-    <ProductDetail key={product} id={product} onNavigate={navigate} />
+    <ProductDetail key={product} id={product} landmarkId={landmark} onNavigate={navigate} />
   </PageFrame>;
 }

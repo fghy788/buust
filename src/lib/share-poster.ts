@@ -1,5 +1,6 @@
 import { findPlace, findProduct, formatSol } from './data';
 import type { Itinerary, Product } from './types';
+import type { ShareStanding } from './share-standing';
 
 export const SHARE_PRICE_NOTE = '선택한 이용권의 데모 가격 합계예요. 교통·입장료와 할인권의 별도 식사·음료값은 포함하지 않아요.';
 
@@ -12,13 +13,13 @@ export function shareDetails(route: Itinerary) {
 }
 
 type Block = { height: number; draw: (ctx: CanvasRenderingContext2D, y: number) => void };
-type PosterInput = { route: Itinerary; author: string; photo: string; mapSvg: SVGSVGElement | null };
+type PosterInput = { route: Itinerary; author: string; photo: string; mapSvg: SVGSVGElement | null; standing?: ShareStanding };
 const WIDTH = 1080;
 const MARGIN = 72;
 const CONTENT = WIDTH - MARGIN * 2;
-const FONT = 'Pretendard, "Apple SD Gothic Neo", sans-serif';
+export const FONT = 'Pretendard, "Apple SD Gothic Neo", sans-serif';
 
-function loadImage(src: string): Promise<HTMLImageElement> {
+export function loadImage(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const image = new Image();
     image.onload = () => resolve(image);
@@ -27,7 +28,7 @@ function loadImage(src: string): Promise<HTMLImageElement> {
   });
 }
 
-async function embeddedMap(source: SVGSVGElement | null): Promise<HTMLImageElement | null> {
+export async function embeddedMap(source: SVGSVGElement | null): Promise<HTMLImageElement | null> {
   if (!source) return null;
   const clone = source.cloneNode(true) as SVGSVGElement;
   clone.setAttribute('width', '936');
@@ -55,7 +56,7 @@ async function embeddedMap(source: SVGSVGElement | null): Promise<HTMLImageEleme
   try { return await loadImage(url); } finally { URL.revokeObjectURL(url); }
 }
 
-export async function createSharePosters({ route, author, photo, mapSvg }: PosterInput): Promise<Blob[]> {
+export async function createSharePosters({ route, author, photo, mapSvg, standing }: PosterInput): Promise<Blob[]> {
   await Promise.all([400, 500, 600, 700].map(weight => document.fonts.load(`${weight} 30px Pretendard`)));
   const measure = document.createElement('canvas').getContext('2d');
   if (!measure) throw new Error('Canvas unavailable');
@@ -65,22 +66,31 @@ export async function createSharePosters({ route, author, photo, mapSvg }: Poste
     if (!cache.has(src)) cache.set(src, loadImage(src).catch(() => null));
     return cache.get(src)!;
   };
-  const [logo, map, userPhoto, landmarks] = await Promise.all([
+  const [logo, map, userPhoto, landmarks, flag] = await Promise.all([
     asset('/assets/brand/logo-lift.png'), embeddedMap(mapSvg), photo ? asset(photo) : null,
     Promise.all(route.stops.map(stop => asset(findPlace(stop.placeId)?.image || '/assets/landmarks/gwangalli.webp'))),
+    standing?.flagSrc ? asset(standing.flagSrc) : null,
   ]);
 
   function text(value: string, size: number, weight: number, width: number, color = '#302837', lineHeight = size * 1.55) {
     const font = `${weight} ${size}px ${FONT}`;
     measure!.font = font;
     const lines: string[] = [];
-    let line = '';
-    for (const char of value) {
-      if (char === '\n') { lines.push(line); line = ''; continue; }
-      if (line && measure!.measureText(line + char).width > width) { lines.push(line); line = ''; }
-      line += char;
-    }
-    if (line || !lines.length) lines.push(line);
+    const fits = (candidate: string) => measure!.measureText(candidate).width <= width;
+    // Wrap by words (Korean reads better with whole words, and a final "." never sits alone);
+    // a word wider than the line (Japanese, Chinese) still breaks by character.
+    value.split('\n').forEach(paragraph => {
+      let line = '';
+      for (const word of paragraph.split(/(?<= )/)) {
+        if (fits(line + word.trimEnd())) { line += word; continue; }
+        if (line.trim()) { lines.push(line.trimEnd()); line = ''; }
+        for (const char of word) {
+          if (line && !fits(line + char) && !/^[.,!?)」』、。！？]$/.test(char)) { lines.push(line); line = ''; }
+          line += char;
+        }
+      }
+      lines.push(line.trimEnd());
+    });
     return {
       height: value ? lines.length * lineHeight : 0,
       draw(ctx: CanvasRenderingContext2D, x: number, y: number) {
@@ -105,7 +115,8 @@ export async function createSharePosters({ route, author, photo, mapSvg }: Poste
 
   const title = text(route.title, 51, 700, CONTENT, '#211b29', 66);
   const subtitle = text(route.subtitle, 27, 400, CONTENT, '#776784', 42);
-  const headerHeight = 200 + title.height + (subtitle.height ? subtitle.height + 18 : 0) + 56;
+  // The nation line ("🇯🇵 Yuki · 일본 대표로 부산 5곳 · 일본 현재 2위") under the route meta.
+  const headerHeight = 200 + title.height + (subtitle.height ? subtitle.height + 18 : 0) + 56 + (standing ? 92 : 0);
   const blocks: Block[] = [];
   if (map) blocks.push({ height: 571, draw(ctx, y) {
     ctx.save();
@@ -198,6 +209,7 @@ export async function createSharePosters({ route, author, photo, mapSvg }: Poste
     let y = 200 + title.height;
     if (subtitle.height) { subtitle.draw(ctx, MARGIN, y + 12); y += subtitle.height + 18; }
     text(`${route.stops.length}곳  ·  ${route.duration}`, 23, 400, CONTENT, '#8f7c9c').draw(ctx, MARGIN, y + 12);
+    if (standing) drawStanding(ctx, measure!, standing, flag, MARGIN, y + 66, CONTENT);
     y = headerHeight;
     for (const block of page) { block.draw(ctx, y); y += block.height; }
     const footer = `${author}의 부산${pages.length > 1 ? `  ·  ${index + 1}/${pages.length}` : ''}`;
@@ -208,4 +220,33 @@ export async function createSharePosters({ route, author, photo, mapSvg }: Poste
     canvas.width = 0; canvas.height = 0;
   }
   return result;
+}
+
+/** The nation line as a white pill: flag, name, standing and a small 데모. */
+export function drawStanding(ctx: CanvasRenderingContext2D, measure: CanvasRenderingContext2D, standing: ShareStanding, flag: HTMLImageElement | null, x: number, y: number, maxWidth: number, scale = 1) {
+  const height = 68 * scale, pad = 22 * scale, flagWidth = 44 * scale, flagHeight = 33 * scale;
+  const name = standing.name, line = ` · ${standing.line}`, demo = '데모';
+  const nameFont = `700 ${27 * scale}px ${FONT}`, lineFont = `500 ${25 * scale}px ${FONT}`, demoFont = `500 ${18 * scale}px ${FONT}`;
+  measure.font = nameFont; const nameWidth = measure.measureText(name).width;
+  measure.font = lineFont; const lineWidth = measure.measureText(line).width;
+  measure.font = demoFont; const demoWidth = measure.measureText(demo).width + 20 * scale;
+  const width = Math.min(maxWidth, pad * 2 + flagWidth + 14 * scale + nameWidth + lineWidth + 14 * scale + demoWidth);
+  ctx.save();
+  ctx.fillStyle = '#ffffffe6'; ctx.strokeStyle = '#efd9ee'; ctx.lineWidth = 2 * scale;
+  ctx.beginPath(); ctx.roundRect(x, y, width, height, height / 2); ctx.fill(); ctx.stroke();
+  let cx = x + pad;
+  const mid = y + height / 2;
+  if (flag) {
+    ctx.save(); ctx.beginPath(); ctx.roundRect(cx, mid - flagHeight / 2, flagWidth, flagHeight, 6 * scale); ctx.clip();
+    ctx.drawImage(flag, cx, mid - flagHeight / 2, flagWidth, flagHeight); ctx.restore();
+  } else {
+    ctx.font = `${30 * scale}px ${FONT}`; ctx.textBaseline = 'middle'; ctx.fillText(standing.flag, cx, mid);
+  }
+  cx += flagWidth + 14 * scale;
+  ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+  ctx.font = nameFont; ctx.fillStyle = '#3a2c46'; ctx.fillText(name, cx, mid); cx += nameWidth;
+  ctx.font = lineFont; ctx.fillStyle = '#7d5f8c'; ctx.fillText(line, cx, mid, Math.max(0, x + width - pad - demoWidth - 14 * scale - cx)); cx = x + width - pad - demoWidth;
+  ctx.fillStyle = '#f6e6f2'; ctx.beginPath(); ctx.roundRect(cx, mid - 15 * scale, demoWidth, 30 * scale, 15 * scale); ctx.fill();
+  ctx.font = demoFont; ctx.fillStyle = '#a3678f'; ctx.textAlign = 'center'; ctx.fillText(demo, cx + demoWidth / 2, mid + 1);
+  ctx.restore();
 }
