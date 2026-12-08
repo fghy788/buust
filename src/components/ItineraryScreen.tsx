@@ -7,6 +7,7 @@ import { foodThemes } from '@/lib/catalog';
 import { distanceToProduct, formatStopDistance, stopLocation, type StopDistance } from '@/lib/itinerary-distance';
 import { useBuust } from '@/lib/store';
 import { RouteMap } from './BusanMap';
+import { RouteSnapshot } from './RouteSnapshot';
 import { Icon } from './Icon';
 import { MerchantOfferCard } from './MerchantOfferCard';
 import { RouteDeleteButton } from './RouteDeleteButton';
@@ -41,7 +42,8 @@ function MerchantDistance({distance,showOrigin=false}:{distance:StopDistance;sho
 export function ItineraryScreen({route,editable=false,onNavigate}:{route:Itinerary;editable?:boolean;onNavigate:(path:string)=>void}){
  const store=useBuust();
  const active=editable&&store.currentRoute?store.currentRoute:route;
- const celebrity=celebrityDetails[active.id.replace(/^(?:my-)+/,'')];
+ const celebrity=celebrityDetails[active.id.replace(/^(?:my-|ai-)+/,'')];
+ const isAi=active.source==='ai';
  const foodTheme=foodThemes.find(theme=>theme.id===active.id.replace(/^(?:my-|ai-)+/,''));
  const isCourse=!!celebrity||!!foodTheme||route.source==='course';
  const [pickerQuery,setPickerQuery]=useState('');const [pickerLimit,setPickerLimit]=useState(12);
@@ -101,9 +103,11 @@ export function ItineraryScreen({route,editable=false,onNavigate}:{route:Itinera
    <p>{celebrity.description}</p>
    {celebrity.url&&<a className="celebrity-cover-credit" href={celebrity.url} target="_blank" rel="noopener noreferrer">{celebrity.credit}<Icon name="arrow-right" size={12}/></a>}
   </section>}
-  {showMap&&<RouteMap route={active}/>}
+  {/* Round 20: long routes (a week, a TOP 10) don't fit the landmark strip; they show the photo card with the route line instead. */}
+  {showMap&&(active.stops.length>6?<div className="itinerary-snapshot"><RouteSnapshot route={active} size="hero"/></div>:<RouteMap route={active}/>)}
   {route.source==='travel'&&<div className="author-line"><span className="avatar">{route.avatar.startsWith('/')||route.avatar.startsWith('http')?<img src={route.avatar} alt=""/>:route.avatar||route.author.slice(0,1)}</span><div><strong>{route.author}의 부산</strong><p>{route.nation} · 직접 다녀온 여행 기록</p></div><button className="icon-button glass" aria-label="루트 좋아요" onClick={()=>store.toggleLike(route.id)}><Icon name="heart" className={store.likedRouteIds.includes(route.id)?'liked':''}/></button></div>}
-  {route.source==='ai'&&<p className="demo-note"><span className="ai-orb tiny"/> 요청한 지역을 바탕으로 구성한 데모 추천이에요.</p>}
+  {/* Round 20: the AI's answer sits above the route, like a reply. */}
+  {isAi&&<div className="ai-answer glass"><span className="ai-orb tiny"/><div><strong>BUUST AI</strong><p>{active.review||'요청한 지역을 바탕으로 구성한 추천이에요.'}</p><small>AI 추천 데모 · 정류장마다 식당과 카페를 바꿔 완성해요</small></div></div>}
   {(editable||route.source==='saved')&&<RouteCostSummary route={active}/>}
   <div className="section-title"><h2>{editable?'나의 이동 경로':isCourse?'코스 이동 경로':`${route.author}의 이동 경로`}</h2>{editable?<div className="itinerary-route-tools"><span>{active.stops.length}곳</span><button className="itinerary-add-place glass" onClick={openAttractions} disabled={active.stops.length>=24}><Icon name="plus" size={14}/>관광지 추가</button></div>:<span>{active.stops.length}곳</span>}</div>
   {deleteNotice&&<p className="route-delete-notice" role="status">{deleteNotice}</p>}
@@ -136,7 +140,7 @@ export function ItineraryScreen({route,editable=false,onNavigate}:{route:Itinera
    <ul>{celebrity.sources.map((source,index)=><li key={`${source.url}-${index}`}><a href={source.url} target="_blank" rel="noopener noreferrer">{source.label}<Icon name="arrow-right" size={13}/></a></li>)}</ul>
   </details>}
   {foodTheme&&<details className="catalog-sources glass food-theme-sources"><summary>미식 코스 자료와 출처<Icon name="chevron-down" size={15}/></summary><p>맛집과 관광 자료의 장소를 Buust가 연결한 추천 동선입니다.</p>{foodTheme.sourceUrls.map((url,index)=><a href={url} target="_blank" rel="noopener noreferrer" key={url}>참고 자료 {index+1} · {new URL(url).hostname}<Icon name="arrow-right" size={13}/></a>)}</details>}
-  {!celebrity&&active.review&&<div className="route-review glass"><span className="eyebrow">{isCourse?'ABOUT THIS COURSE':'AFTER THE JOURNEY'}</span><h3>{isCourse?'코스 안내':'여행 후기'}</h3><p>{isCourse?active.review:`“${active.review}”`}</p><span>— {active.author}</span></div>}
+  {!celebrity&&!isAi&&active.review&&<div className="route-review glass"><span className="eyebrow">{isCourse?'ABOUT THIS COURSE':'AFTER THE JOURNEY'}</span><h3>{isCourse?'코스 안내':'여행 후기'}</h3><p>{isCourse?active.review:`“${active.review}”`}</p><span>— {active.author}</span></div>}
   <div className="itinerary-footer-actions">{editable?<button className="btn glass" onClick={()=>{setSaved(!!store.saveRoute(active));}}><Icon name={saved?'check':'bookmark'} size={17}/>{saved?'내 일정에 저장했어요':'일정 저장하기'}</button>:<button className="btn btn-primary" onClick={importRoute}><Icon name="plus" size={18}/>이 루트로 일정 만들기</button>}<button className="btn glass" onClick={()=>{store.saveRoute(active);onNavigate(`/share/${active.id}`);}}><Icon name="share" size={16}/>루트 공유</button></div>
   {editable&&<div className="itinerary-delete-course"><RouteDeleteButton routeId={active.id} title={active.title} onDeleted={()=>onNavigate('/my/saved')}/></div>}
   {editable&&<div className="payment-tray glass"><div><small>이용권 {selected.length}장</small><strong>{formatSol(total)} <span>SOL</span></strong></div><button className="btn btn-primary" disabled={!selected.length} onClick={()=>{store.setCheckoutItems(selected.map(p=>({productId:p.id})),active.id);onNavigate('/checkout');}}>한 번에 결제<Icon name="arrow-right" size={18}/></button><p><span className="solana-mark">≋</span> Agentic Pay · Solana <span>DEMO</span></p></div>}

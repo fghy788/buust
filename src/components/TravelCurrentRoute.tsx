@@ -1,8 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { makeAiRoute } from '@/lib/data';
-import { nationTopRoute } from '@/lib/nation-picks';
+import { AI_DEMO_QUESTIONS, answerFor } from '@/lib/ai-answers';
 import { useBuust } from '@/lib/store';
 import { travelDemoRoute } from '@/lib/travel-demo';
 import { nationByCode } from '@/lib/map-nations';
@@ -12,7 +11,8 @@ import { FlagIcon } from './MapOccupation';
 import { RouteCostSummary } from './RouteCostSummary';
 import './travel-current-route.css';
 
-const suggestions = ['광안리 3시간 코스 짜줘', '부산 밀면 투어 짜줘', '해운대랑 송정 바다 코스 추천해줘'];
+// Round 20: the same prepared answers as the map's AI bar; the first four as examples.
+const suggestions = AI_DEMO_QUESTIONS.slice(0, 4);
 
 export function TravelCurrentRoute({ onNavigate }: { onNavigate: (path: string) => void }) {
   const { ready, currentRoute, setCurrentRoute, saveRoute } = useBuust();
@@ -21,7 +21,7 @@ export function TravelCurrentRoute({ onNavigate }: { onNavigate: (path: string) 
   function ask(value: string) {
     const clean = value.trim().slice(0, 160);
     if (!ready || !clean) return;
-    setCurrentRoute(nationTopRoute(clean) ?? makeAiRoute(clean));
+    setCurrentRoute(answerFor(clean));
     onNavigate('/itinerary/current');
   }
 

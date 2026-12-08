@@ -1,8 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { makeAiRoute } from '@/lib/data';
-import { nationTopRoute } from '@/lib/nation-picks';
+import { AI_DEMO_QUESTIONS, answerFor } from '@/lib/ai-answers';
 import { addMapPlaceToItinerary } from '@/lib/map-itinerary';
 import { nationFill, nationForProfile, type MapNation } from '@/lib/map-nations';
 import { getOccupation, josa, sharePercent, standingAt, withCheckin } from '@/lib/occupation';
@@ -26,6 +25,7 @@ export function MapHome({ onNavigate }: { onNavigate: (path: string) => void }) 
   const [prompt, setPrompt] = useState('');
   const [loading, setLoading] = useState(false);
   const [suggestions, setSuggestions] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
   const [selected, setSelected] = useState<Place | null>(null);
   const [routeId, setRouteId] = useState<string | null>(null);
   // Round 13: the featured course whose card is open (from its name tag on the map).
@@ -54,7 +54,8 @@ export function MapHome({ onNavigate }: { onNavigate: (path: string) => void }) 
     setLoading(true);
     timer.current = setTimeout(() => {
       // Round 14: "싱가포르 사람들이 좋아하는 관광지 TOP 10" answers from the nations' visit records.
-      store.setCurrentRoute(nationTopRoute(value) ?? makeAiRoute(value || '광안리 3시간 코스'));
+      // Round 20: ten prepared Busan answers first, then the keyword rules.
+      store.setCurrentRoute(answerFor(value));
       onNavigate('/itinerary/current');
     }, 650);
   }
@@ -103,11 +104,12 @@ export function MapHome({ onNavigate }: { onNavigate: (path: string) => void }) 
         onShop={shopId => onNavigate(`/shop/near/${shopId}`)} />}
     </div>
     <div className="home-bottom">
-      {suggestions && <div className="ai-suggestions glass"><span>이렇게 물어보세요</span>{['광안리 3시간 코스 짜줘', '싱가포르 사람들이 좋아하는 관광지 TOP 10', '부산 밀면 투어 짜줘', '돼지국밥과 시장 산책 코스'].map(value => <button key={value} onClick={() => ask(value)}>{value}<Icon name="plus" size={13} /></button>)}</div>}
-      <form className="ai-input glass" onSubmit={event => { event.preventDefault(); ask(prompt); }}>
-        <button type="button" className="orb-button" aria-label="AI 추천 질문 보기" onClick={() => setSuggestions(!suggestions)}><span className="ai-orb" /></button>
-        <input aria-label="AI에게 일정 요청" placeholder="광안리 3시간 코스 짜줘" value={prompt} onChange={event => setPrompt(event.target.value)} disabled={loading} />
-        <button className="ai-send" aria-label="AI 코스 만들기" disabled={loading}><Icon name={loading ? 'clock' : 'travel'} size={18} /></button>
+      {/* Round 20: tapping the bar opens the keyboard and these suggestions together. */}
+      {suggestions && !prompt.trim() && <div className="ai-suggestions glass" id="ai-suggestions"><span>이렇게 물어보세요</span><div className="ai-suggestion-chips">{AI_DEMO_QUESTIONS.map(value => <button key={value} type="button" onMouseDown={event => event.preventDefault()} onClick={() => { setPrompt(value); setSuggestions(false); ask(value); }}>{value}</button>)}</div></div>}
+      <form className="ai-input glass" onSubmit={event => { event.preventDefault(); setSuggestions(false); ask(prompt); }}>
+        <button type="button" className="orb-button" aria-label="AI 추천 질문 보기" aria-expanded={suggestions} onMouseDown={event => event.preventDefault()} onClick={() => { if (suggestions) { setSuggestions(false); inputRef.current?.blur(); } else { setSuggestions(true); inputRef.current?.focus(); } }}><span className="ai-orb" /></button>
+        <input ref={inputRef} aria-label="AI에게 일정 요청" aria-controls="ai-suggestions" placeholder="광안리 3시간 코스 짜줘" enterKeyHint="send" value={prompt} onChange={event => setPrompt(event.target.value)} onFocus={() => setSuggestions(true)} onBlur={() => setSuggestions(false)} onKeyDown={event => { if (event.key === 'Escape') event.currentTarget.blur(); }} disabled={loading} />
+        <button className="ai-send" aria-label="AI 코스 만들기" disabled={loading} onMouseDown={event => event.preventDefault()}><Icon name={loading ? 'clock' : 'travel'} size={18} /></button>
       </form>
     </div>
   </div>;

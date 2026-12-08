@@ -24,5 +24,5 @@
 /* Travel tab: the photo cards are taller than the old wireframe maps. */
 .ex-travel-map.has-snapshot{height:206px;background:#3a2c48}
 .ex-travel-map.has-snapshot .ex-map-tag{display:none}
-.travel-current-map.has-snapshot{display:block;width:auto;margin:0 12px;height:230px;padding:0;border:0;border-radius:20px;overflow:hidden;box-shadow:0 8px 20px #4a2f5f22}
+.travel-current-map.has-snapshot{display:block;width:calc(100% - 24px);margin:0 12px;height:230px;padding:0;border:0;border-radius:20px;overflow:hidden;box-shadow:0 8px 20px #4a2f5f22}
 @media(max-width:360px){.ex-travel-map.has-snapshot{height:186px}.travel-current-map.has-snapshot{height:205px}}
