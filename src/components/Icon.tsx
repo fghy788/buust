@@ -34,5 +34,9 @@ const paths:Record<string,string>={
 'locate':'M12 2v3m0 14v3M2 12h3m14 0h3M18 12a6 6 0 1 1-12 0 6 6 0 0 1 12 0Zm-4 0a2 2 0 1 1-4 0 2 2 0 0 1 4 0Z',
 'sparkles':'m12 2 2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5L12 2ZM20 2v4m-2-2h4',
 'info':'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM12 11v6m0-10h.01',
+'idcard':'M3 6h18v12H3V6Zm4 4a2 2 0 1 0 4 0 2 2 0 0 0-4 0Zm-1 6c.6-1.5 1.8-2.4 3-2.4s2.4.9 3 2.4m2-6h4m-4 3h3',
+'home':'M3 11 12 4l9 7M5 9.5V20h14V9.5M10 20v-5h4v5',
+'chat':'M21 12a8 8 0 0 1-11.7 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z',
+'shield':'M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6l-8-3Zm-3.5 9 2.5 2.5 4.5-4.5',
 };
 export function Icon({name,size=20,className='',strokeWidth=1.7,style}:{name:string;size?:number;className?:string;strokeWidth?:number;style?:CSSProperties}){return <svg className={`icon ${className}`} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={style}><path d={paths[name]||paths.map}/></svg>}

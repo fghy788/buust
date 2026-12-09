@@ -6,3 +6,5 @@ export type Itinerary = { id: string; title: string; subtitle: string; author: s
 export type Ticket = { id: string; productId: string; purchasedAt: string; status: 'available' | 'used'; booking?: {date: string; guests: number}; rating?: number; review?: string };
 export type CheckoutItem = { productId: string; booking?: {date: string; guests: number} };
 export type Profile = { name: string; nation: string; language: string };
+/** What a traveller registers once and shows instead of a Korean phone number or ID card (demo, like Visit Japan Web). */
+export type TravelPass = { verified: boolean; adult: boolean; stay: string; stayArea: string; checkIn: string; checkOut: string; contactType: string; contact: string };

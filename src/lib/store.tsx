@@ -2,7 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { findPlace, findProduct } from './data';
-import type { CheckoutItem, Itinerary, Profile, Ticket } from './types';
+import type { CheckoutItem, Itinerary, Profile, Ticket, TravelPass } from './types';
 
 const STORAGE_KEY = 'buust.client.v1';
 const LAMPORTS = 1_000_000_000;
@@ -24,6 +24,8 @@ type DemoState = {
   checkins: string[];
   /** Yuki's sample check-ins are added once, like the sample vouchers. */
   demoCheckinsSeeded: boolean;
+  /** Travel pass: ID check, stay and contact registered once (demo). */
+  pass: TravelPass;
 };
 type PurchaseResult = { ok: boolean; error?: string; ticketIds?: string[] };
 type BuustContextValue = DemoState & {
@@ -42,6 +44,7 @@ type BuustContextValue = DemoState & {
   rateTicket: (id: string, rating: number, review: string) => boolean;
   resetDemo: () => void;
   checkIn: (placeId: string) => boolean;
+  setPass: (pass: TravelPass) => void;
 };
 
 // Three sample vouchers so "나의 이용권" is not empty on first visit (demo only).
@@ -50,6 +53,9 @@ const demoTickets = (): Ticket[] => [
   { id: 'demo-ticket-dinner', productId: 'seafood-table', purchasedAt: '2026-12-04T09:05:00.000Z', status: 'available', booking: { date: '2026-12-15', guests: 2 } },
   { id: 'demo-ticket-stay', productId: 'ananti-stay', purchasedAt: '2026-12-03T14:40:00.000Z', status: 'available', booking: { date: '2026-12-16', guests: 2 } },
 ];
+// Yuki's pass: the stay matches her sample 아난티 코브 voucher. Contact is a made-up LINE id.
+const demoPass = (): TravelPass => ({ verified: true, adult: true, stay: '아난티 코브', stayArea: '부산 기장군', checkIn: '2026-12-16', checkOut: '2026-12-17', contactType: 'LINE', contact: 'yuki.busan' });
+export const passContactTypes = ['LINE', 'WhatsApp', 'KakaoTalk', 'WeChat', '이메일', '해외 전화번호'];
 // The demo traveller is Yuki from Japan (hidden spots first), so the map reads as a visitor's.
 const demoCheckins = (): string[] => ['vb-place-325', 'vb-place-255', 'gamcheon'];
 const demoPersona = (profile: Profile): Profile => profile.name === '여행자' && profile.nation === '대한민국' ? initialState().profile : profile;
@@ -66,6 +72,7 @@ const initialState = (): DemoState => ({
   demoTicketsSeeded: true,
   checkins: demoCheckins(),
   demoCheckinsSeeded: true,
+  pass: demoPass(),
 });
 const record = (value: unknown): value is Record<string, unknown> => Boolean(value && typeof value === 'object' && !Array.isArray(value));
 const cleanText = (value: unknown, fallback: string, max = 160) => typeof value === 'string' ? value.trim().slice(0, max) || fallback : fallback;
@@ -76,6 +83,20 @@ function sanitizeProfile(value: unknown): Profile {
   const base = initialState().profile;
   if (!record(value)) return base;
   return { name: cleanText(value.name, base.name, 30), nation: cleanText(value.nation, base.nation, 30), language: cleanText(value.language, base.language, 30) };
+}
+const passDate = (value: unknown, fallback: string) => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) && Number.isFinite(Date.parse(value)) ? value : fallback;
+function sanitizePass(value: unknown): TravelPass {
+  const base = demoPass();
+  if (!record(value)) return base;
+  const checkIn = passDate(value.checkIn, base.checkIn);
+  const checkOut = passDate(value.checkOut, base.checkOut);
+  return {
+    verified: value.verified === true, adult: value.verified === true && value.adult === true,
+    stay: cleanText(value.stay, '', 40), stayArea: cleanText(value.stayArea, '', 40),
+    checkIn, checkOut: checkOut < checkIn ? checkIn : checkOut,
+    contactType: typeof value.contactType === 'string' && passContactTypes.includes(value.contactType) ? value.contactType : base.contactType,
+    contact: cleanText(value.contact, '', 60),
+  };
 }
 function sanitizeBooking(value: unknown): CheckoutItem['booking'] {
   if (!record(value) || typeof value.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value.date)) return undefined;
@@ -163,6 +184,7 @@ function hydrateState(value: unknown): DemoState {
     demoTicketsSeeded: true,
     checkins: seeded ? checkins : [...checkins, ...demoCheckins().filter(id => !checkins.includes(id))],
     demoCheckinsSeeded: true,
+    pass: 'pass' in data ? sanitizePass(data.pass) : demoPass(),
   };
 }
 function todayLocal(): string {
@@ -288,7 +310,8 @@ export function BuustProvider({ children }: { children: ReactNode }) {
     commit({ ...current, checkins: [placeId, ...current.checkins].slice(0, 300) });
     return true;
   }, [commit]);
-  const value = useMemo<BuustContextValue>(() => ({ ...state, ready, setProfile, connectWallet, topUp, toggleLike, saveRoute, deleteRoute, setCurrentRoute, setCheckoutItems, purchase, useTicket, rateTicket, resetDemo, checkIn }), [state, ready, setProfile, connectWallet, topUp, toggleLike, saveRoute, deleteRoute, setCurrentRoute, setCheckoutItems, purchase, useTicket, rateTicket, resetDemo, checkIn]);
+  const setPass = useCallback((pass: TravelPass) => commit({ ...stateRef.current, pass: sanitizePass(pass) }), [commit]);
+  const value = useMemo<BuustContextValue>(() => ({ ...state, ready, setProfile, connectWallet, topUp, toggleLike, saveRoute, deleteRoute, setCurrentRoute, setCheckoutItems, purchase, useTicket, rateTicket, resetDemo, checkIn, setPass }), [state, ready, setProfile, connectWallet, topUp, toggleLike, saveRoute, deleteRoute, setCurrentRoute, setCheckoutItems, purchase, useTicket, rateTicket, resetDemo, checkIn, setPass]);
   return <BuustContext.Provider value={value}>{children}</BuustContext.Provider>;
 }
 
